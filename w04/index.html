@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 4: Complexity and the Bias-Variance Tradeoff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F4F6F4; --panel:#FFFFFF; --ink:#1C2426; --muted:#5E6B6E; --rule:#D9DFDD; --rule-soft:#EAEEEC;
+  --truth:#C8372D; --fit:#1E3A8A; --const:#2E7D32; --dots:#6F7E83; --mean:#B45309; --median:#6D28D9; --bar:#C9D2D5; --noise:#6D28D9;
+  --accent:#0E7C7B; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0E7C7B;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121617; --panel:#1A2022; --ink:#E6EBE9; --muted:#9AA6A9; --rule:#2D3639; --rule-soft:#232B2E;
+    --truth:#F0564A; --fit:#8FB0FF; --const:#7BD38F; --dots:#93A3A8; --mean:#F2B46A; --median:#C4A6FF; --bar:#3A4549; --noise:#C4A6FF;
+    --accent:#2FA7A5; --accent-ink:#0E1415; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#4FC3C1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121617; --panel:#1A2022; --ink:#E6EBE9; --muted:#9AA6A9; --rule:#2D3639; --rule-soft:#232B2E;
+  --truth:#F0564A; --fit:#8FB0FF; --const:#7BD38F; --dots:#93A3A8; --mean:#F2B46A; --median:#C4A6FF; --bar:#3A4549; --noise:#C4A6FF;
+  --accent:#2FA7A5; --accent-ink:#0E1415; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#4FC3C1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+</style>
+</head>
+<body>
+<main>
+<h1>Week 4: Complexity and the bias–variance tradeoff</h1>
+<p class="lede">Predictive Analytics, Week 4. Three parts, on simulation and on what a model’s complexity costs out of sample. First you draw random numbers from distributions you choose and find out what a random seed does. Then you build a data generating process yourself: a line you pick plus normal noise, and you watch two points fit it perfectly while telling the wrong story. Last, you repeat a learning experiment ten thousand times and see why a one-parameter model can beat a two-parameter model out of sample.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. Drawing from distributions</a></li>
+  <li><a href="#part2">Part 2. A line plus noise</a></li>
+  <li><a href="#part3">Part 3. Complexity and the bias–variance tradeoff</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This activity follows the Week 4 deck. Parts 1 and 2 build the tool the rest of the course leans on: a data generating process you control, so that the error of a fitted model on data it has never seen can be computed instead of guessed. Part 3 uses that tool to run the experiment from the deck. Throughout, the complexity of a model is the number of parameters used to describe it; for a polynomial, raising the order raises that number.</p>
+<p><span class="math">E<sub>in</sub></span> is the expected in-sample error, measured on the points a model was fitted to. <span class="math">E<sub>out</sub></span> is the expected out-of-sample error, measured on points the model has never seen. The gap between them, <span class="math">E<sub>out</sub> − E<sub>in</sub></span>, is the <b>generalization error</b>.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. The solutions quote the numbers for the seeds the settings buttons load; with the seed unlocked your numbers will differ, and the solution says what should stay the same.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Drawing random numbers: distributions and the seed</h2>
+<p>Every simulation starts with a stream of random numbers. Pick a distribution and its parameters, choose how many draws to take, and compare the picture you would get from infinitely many draws (the pdf or pmf, drawn in red) with the picture you actually got (the histogram of your draws). The dotted lines mark the sample mean and the sample median; the table underneath puts them next to the population values.</p>
+
+<section class="lab" id="lab-dist" aria-label="Interactive: draws from a distribution">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Distribution</span>
+      <div class="seg wrap" role="group" aria-label="Choose a distribution" id="d-dist">
+        <button type="button" data-dist="uniform">Uniform</button>
+        <button type="button" data-dist="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-dist="triangular">Triangular</button>
+        <button type="button" data-dist="exponential">Exponential</button>
+        <button type="button" data-dist="chisq">Chi-squared</button>
+        <button type="button" data-dist="binomial">Binomial</button>
+        <button type="button" data-dist="poisson">Poisson</button>
+        <button type="button" data-dist="bernoulli">Bernoulli</button>
+        <button type="button" data-dist="geometric">Geometric</button>
+      </div>
+      <div class="hint" id="d-formula"></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Parameters</span>
+      <div class="params" id="d-params"></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-n">Sample size <span class="math">n</span></label>
+      <input type="number" id="d-n" min="2" max="1000000" step="1" value="100">
+      <div class="seg" role="group" aria-label="Quick sample sizes" id="d-nseg" style="margin-top:6px">
+        <button type="button" data-n="10">10</button>
+        <button type="button" data-n="100" aria-pressed="true">100</button>
+        <button type="button" data-n="1000">1,000</button>
+        <button type="button" data-n="10000">10,000</button>
+        <button type="button" data-n="100000">100,000</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-bins">Histogram bins: <span id="d-bins-v">30</span></label>
+      <input type="range" id="d-bins" min="5" max="100" step="1" value="30">
+      <div class="hint">Ignored for discrete distributions, which get one bar per value.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="d-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="d-lock"> Lock seed</label>
+      </div>
+      <div class="hint">Locked: Re-sample reuses this seed and the data do not change. Unlocked: Re-sample draws a new seed each press and shows it here. Changing any other setting redraws with the seed shown.</div>
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="d-resample">Re-sample</button>
+    </div>
+    <div class="statusline" id="d-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="d-hist-title">Histogram of 100 draws</h3>
+      <canvas id="d-hist" class="hero" role="img" aria-label="Histogram of the synthesized draws with the density or mass function overlaid and the sample mean and median marked"></canvas>
+      <div class="legend toggles" data-for="d-hist"><label><input type="checkbox" data-layer="bar" checked><i class="bar"></i><span>empirical (your draws)</span></label><label><input type="checkbox" data-layer="pdf" checked><i class="truth"></i><span>pdf / pmf (population)</span></label><label><input type="checkbox" data-layer="mean" checked><i class="mean"></i><span>sample mean</span></label><label><input type="checkbox" data-layer="median" checked><i class="median"></i><span>sample median</span></label></div>
+      <p class="cap" id="d-note"></p>
+    </div>
+    <div class="panel">
+      <h3>Population vs. sample</h3>
+      <div class="cmp-wrap"><table class="cmp" id="d-table">
+        <thead><tr><th></th><th>Population</th><th>Sample</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td class="truth" id="d-pmean"></td><td id="d-smean"></td><td id="d-dmean"></td></tr>
+          <tr><td>Median</td><td class="truth" id="d-pmed"></td><td id="d-smed"></td><td id="d-dmed"></td></tr>
+          <tr><td>Standard deviation</td><td class="truth" id="d-psd"></td><td id="d-ssd"></td><td id="d-dsd"></td></tr>
+        </tbody>
+      </table></div>
+      <div class="draws" id="d-first"></div>
+    </div>
+  </div>
+</section>
+
+<h3>What the controls are doing</h3>
+<p>A random number generator is not random. It is a deterministic rule that turns its current state into the next number and a new state. The seed is the starting state. Give the rule the same seed and it produces the same sequence of numbers, draw after draw, for as long as you ask. The numbers look random because the rule is designed so that nothing about one draw predicts the next, but anyone with the seed and the rule gets your exact numbers.</p>
+<div class="elements">
+  <div><b>Distribution and parameters</b><span>The population rule. Its pdf (continuous) or pmf (discrete) is the shape the histogram would take with infinitely many draws.</span></div>
+  <div><b>Sample size</b><span>How many draws make up the synthesized data. With the seed locked, a larger sample keeps the first draws and adds more after them.</span></div>
+  <div><b>Lock seed</b><span>Locked, Re-sample starts the generator from the seed in the box every time, so the data are identical. Unlocked, Re-sample picks a fresh seed and writes it into the box, so you can lock it later and get the same sample back.</span></div>
+  <div><b>Mean and median</b><span>The dotted amber line is the sample mean, the dotted purple line is the sample median; the table underneath gives the population values next to them. They coincide for symmetric distributions and separate for skewed ones.</span></div>
+</div>
+<p>The histogram is drawn on the density scale so that the pdf can be laid on top of it. Each bar's height is its count divided by the sample size and the bin width, which makes the areas of the bars sum to one, exactly as the area under a pdf does:</p>
+<div class="formula"><p><span class="math"><span class="r">bar height for bin</span> j <span class="r">=</span> count<sub>j</sub> <span class="r">/</span> (n · w)</span>, <span class="r">where</span> <span class="math">w</span> <span class="r">is the bin width.</span></p></div>
+<p>For a discrete distribution there is one bar per value and its height is the relative frequency, which the pmf overlays directly. The axes are set by the distribution, its parameters, the sample size and the bin count, never by the particular draws, so re-sampling moves the bars inside a fixed frame. The table underneath compares the population mean, median and standard deviation with the sample versions; the difference column is sampling error, and it shrinks as the sample grows.</p>
+<div class="block gotcha"><p class="tag">Gotcha</p><p>"Same seed, same numbers" holds within one generator. Different software, and sometimes different versions of the same software, implement different rules, so seed 123 on this page is not seed 123 in your IDE, and an R script and a Python script seeded identically will not agree. What a seed makes reproducible is your own work: anyone who runs your script, with your seed, in your software, gets your numbers.</p></div>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. Lock it, then re-sample</h3>
+  <div class="settings"><span>Normal(μ = 0, σ = 1)</span><span>n = 100</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="dist" data-load='{"dist":"normal","params":{"mu":0,"sigma":1},"n":100,"bins":30,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The settings button locks the seed at 123 (the page starts unlocked). Press Re-sample five times and watch the histogram and the first draws under the table. Untick Lock seed and press Re-sample again, twice. Then type 123 back into the seed box, tick Lock seed, and press Re-sample once more.</p><details class="sol"><summary>Solution</summary><p>With seed 123 locked, every press of Re-sample gives the same 100 draws: first draws 0.764, 0.137, 0.486, 1.802, −1.473, 1.378; sample mean 0.030, median 0.019, standard deviation 0.873. Unticking Lock seed and pressing Re-sample replaces the seed in the box with a fresh one and every number changes. Typing 123 back (the page redraws as soon as the box changes) restores the original sample exactly, whether or not the box is ticked; ticking it only guarantees that the next press keeps it.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With the seed locked, nothing changes: not the bars, not the dotted lines, not the first draws. Unlocked, everything changes and the seed box shows a new number. Typing 123 back brings back the original sample exactly, down to the first draw.</p><details class="sol"><summary>Solution</summary><p>The generator is a deterministic function of its state, and locking the seed resets that state to 123 before every sample, so the same sequence comes out. Unlocked, the page draws a new seed, so the state is different and so are the draws; the new seed is shown so that the sample is still recoverable. Nothing about the distribution changed in any of this: the population is Normal(0, 1) throughout, and only which 100 draws you got from it moved.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In what sense are these draws random, given that you can bring the same ones back on demand? If a classmate has your seed and this page, what can they reproduce, and what can they not? Name one reason an analyst would want synthesized data to be random and one reason they would want it to be reproducible, and explain why the seed gives you both.</p><details class="sol"><summary>Solution</summary><p>The draws are random in the statistical sense: nothing about one draw predicts the next, and the sample has the properties a sample from the population should have (its mean, spread and shape converge to the population's). They are not random in the sense of being unrepeatable. A classmate with the seed and this page reproduces the exact draws; with the seed in R or Python they do not, because the generator is different. An analyst wants randomness so that the synthetic sample is representative rather than hand-picked, and so that re-running reveals sampling variability; the analyst wants reproducibility so that a result can be checked, debugged, graded or compared across methods on identical data. The seed delivers both because the sequence it starts is statistically indistinguishable from random yet fully determined by one number.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. How many draws until the histogram looks like the pdf?</h3>
+  <div class="settings"><span>Chi-squared(k = 3)</span><span>n = 10</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="dist" data-load='{"dist":"chisq","params":{"k":3},"n":10,"bins":30,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Step the sample size through 10, 100, 1,000, 10,000 and 100,000 with the seed locked. At each size, read the difference column in the table and look at where the dotted sample mean and median land relative to the population values in the table.</p><details class="sol"><summary>Solution</summary><p>With seed 123 locked: n = 10 gives mean 3.578 (+0.578) and median 2.772 (+0.406); n = 100 gives 2.704 (−0.296) and 2.118 (−0.248); n = 1,000 gives 3.053 (+0.053) and 2.412 (+0.046); n = 10,000 gives 3.002 (+0.002) and 2.381 (+0.015); n = 100,000 gives 2.995 (−0.005) and 2.369 (+0.003). Because the seed is locked, each larger sample contains the smaller one as its first draws.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The population mean of a chi-squared with 3 degrees of freedom is 3.000 and its median is about 2.366. At n = 100,000 the sample mean should land within about 0.03 of 3 and the histogram should be hard to tell from the pdf. At n = 10 both dotted lines can be well off and the histogram is a few jagged bars.</p><details class="sol"><summary>Solution</summary><p>The population values are mean = k = 3 and median = 2.366 (the point where the chi-squared(3) cdf reaches one half). The standard error of the sample mean is σ/√n = 2.449/√n: 0.77 at n = 10, 0.077 at n = 1,000, 0.008 at n = 100,000, so a gap of 0.03 at n = 100,000 would already be four standard errors. The jagged histogram at n = 10 is 10 draws spread over 30 bins; most bins are empty and the occupied ones are single draws.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Which converges to which: the population mean to the sample mean, or the sample mean to the population mean? Roughly how much does the error in the sample mean fall when the sample is 100 times larger? Does the median settle down faster or slower than the mean for this distribution?</p><details class="sol"><summary>Solution</summary><p>The sample mean converges to the population mean. The population mean is a fixed number that does not depend on any sample; it is the sample statistic that moves and settles (the law of large numbers). The error falls by about √100 = 10 for each hundredfold increase in n, because the standard error scales as 1/√n. The median settles at about the same rate: its standard error is roughly 1/(2 f(m)√n) ≈ 2.7/√n for this distribution, against 2.4/√n for the mean, so in theory slightly slower; one seed will not show the difference reliably.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Mean versus median</h3>
+  <div class="settings"><span>Exponential(λ = 1)</span><span>n = 10,000</span><span>seed 123</span><button class="b link" data-lab="dist" data-load='{"dist":"exponential","params":{"lambda":1},"n":10000,"bins":40,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Look at the order of the two dotted lines. Then switch to Uniform, then Normal, then Triangular with a = 0, b = 10 and the peak c = 9, and finally Chi-squared with k = 1. Note which line is to the right in each case.</p><details class="sol"><summary>Solution</summary><p>Exponential(1): mean 1.000, median 0.693, mean to the right. Uniform(0, 1): both 0.500. Normal(0, 1): both 0.000. Triangular(0, 10, peak 9): mean 6.333, median 6.708, mean to the left. Chi-squared(1): mean 1.000, median 0.455, mean to the right. The sample values at n = 10,000 sit within a few hundredths of these.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>For the exponential and the chi-squared the mean sits to the right of the median; for the triangular with its peak near the top it sits to the left. Explain, using the shape of the pdf, what pulls the mean away from the median. If you had to report a typical value for household income, which of the two would you report and why?</p><details class="sol"><summary>Solution</summary><p>The mean is the balance point of the density: every draw pulls on it in proportion to how far away it is, so a long tail on one side drags the mean toward that tail. The median only counts how much probability lies on each side, so a tail's length does not move it. A right tail (exponential, chi-squared) pulls the mean right of the median; a left tail (the triangular with its peak near the top) pulls it left; a symmetric density has no net pull and the two coincide. Household income is strongly right-skewed, so the mean is inflated by a few very high incomes and the median is the better "typical" value; the mean is still the right number when the question is about totals (for example total tax revenue).</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. A mass function, not a density</h3>
+  <div class="settings"><span>Poisson(λ = 4.5)</span><span>n = 1,000</span><span>seed 123</span><button class="b link" data-lab="dist" data-load='{"dist":"poisson","params":{"lambda":4.5},"n":1000,"bins":30,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Every draw is a whole number, so the histogram has one bar per value and the pmf is drawn as a point on each. Read the sample mean. Then switch to Binomial with n = 20 and p = 0.3, then Bernoulli with p = 0.3, then Geometric with p = 0.3.</p><details class="sol"><summary>Solution</summary><p>Poisson(4.5), n = 1,000, seed 123: sample mean 4.536, median 4, standard deviation 2.021, against population values 4.5, 4 and 2.121. Binomial(20, 0.3): mean 6, median 6, sd 2.049. Bernoulli(0.3): mean 0.3, median 0, sd 0.458. Geometric(0.3), counted as trials up to and including the first success: mean 1/p = 3.333, median 2, sd 2.789.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The mean of the Poisson draws is about 4.5, a value no draw can take. What does a mean of 4.5 tell you about a sample of integers? The Bernoulli has only two possible values: what are its mean and its median, and why can the median of a Bernoulli jump from 0 to 1 when p crosses one half while the mean moves smoothly?</p><details class="sol"><summary>Solution</summary><p>A mean of 4.5 is the total count divided by the number of draws: on average 4.5 events per draw, even though each draw is a whole number. The expected value is a long-run average rate, not a typical outcome, and need not be a value the variable can take. For a Bernoulli(p), the mean is p and the median is the smallest value at which the cdf reaches one half: 0 when 1 − p ≥ ½ (p &lt; ½), 1 when p &gt; ½, and the page reports 0.5 at exactly p = ½. The median jumps because it is defined by a threshold on the cdf, and the cdf of a two-valued variable is a step; the mean is a continuous function of p.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Synthesizing a data generating process: a line plus noise</h2>
+<p>Now the random draws become the ingredients of a data generating process, a DGP. You choose the target, the population function of the DGP: an intercept <span class="math">β<sub>0</sub></span> and a slope <span class="math">β<sub>1</sub></span>, and a noise level <span class="math">σ</span>. When you press Simulate draws, the page draws inputs uniformly on 0 to 5, draws normal noise, adds the two, and fits a line to the result by least squares. Until then only the target function is drawn. The red dotted line is the target you chose, the population function of the DGP. The blue line is what the data say.</p>
+
+<section class="lab" id="lab-line" aria-label="Interactive: a linear data generating process with noise">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Target / population function (DGP) <span class="math">y = β<sub>0</sub> + β<sub>1</sub> x + ε</span></span>
+      <div class="params">
+        <div class="g"><span><span class="math">β<sub>0</sub></span> intercept</span><input type="number" id="l-b0" step="0.5" value="2"></div>
+        <div class="g"><span><span class="math">β<sub>1</sub></span> slope</span><input type="number" id="l-b1" step="0.5" value="1"></div>
+        <div class="g"><span><span class="math">σ</span> noise sd</span><input type="number" id="l-sigma" step="0.5" min="0" value="1"></div>
+        <div class="g"><span><span class="math">x</span> range</span><input type="text" value="0 to 5" disabled aria-label="x range, fixed at 0 to 5"></div>
+      </div>
+      <div class="hint">Noise is <span class="math">ε ~ N(0, σ<sup>2</sup>)</span>, independent of <span class="math">x</span>.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="l-n">Sample size <span class="math">n</span></label>
+      <input type="number" id="l-n" min="2" max="100000" step="1" value="2">
+      <div class="seg" role="group" aria-label="Quick sample sizes" id="l-nseg" style="margin-top:6px">
+        <button type="button" data-n="2" aria-pressed="true">2</button>
+        <button type="button" data-n="5">5</button>
+        <button type="button" data-n="10">10</button>
+        <button type="button" data-n="50">50</button>
+        <button type="button" data-n="100">100</button>
+        <button type="button" data-n="1000">1,000</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="l-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="l-seed" min="0" max="999999999" step="1" value="1238">
+        <label class="check"><input type="checkbox" id="l-lock"> Lock seed</label>
+      </div>
+      <div class="hint">The first press of Simulate draws uses this seed. After that, locked reuses it; unlocked draws a new seed each press and shows it here. Changing a setting redraws with the seed shown.</div>
+    </div>
+    <div class="ctl">
+      <label class="check"><input type="checkbox" id="l-overlay"> Overlay 100 more samples of the same size (faint lines)</label>
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="l-resample">Simulate draws</button>
+    </div>
+    <div class="statusline" id="l-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="l-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="l-title">The sample, the target function, and the fitted line</h3>
+      <canvas id="l-plot" class="hero" role="img" aria-label="Scatter of the synthesized sample with the target population function and the least-squares fitted line"></canvas>
+      <div class="legend toggles" data-for="l-plot"><label><input type="checkbox" data-layer="sample" checked><i class="dot"></i><span>sample</span></label><label><input type="checkbox" data-layer="target" checked><i class="truth dgp"></i><span>target / population function (DGP)</span></label><label><input type="checkbox" data-layer="fit" checked><i class="fit"></i><span>fitted line</span></label><label><input type="checkbox" data-layer="over" checked><i class="faint"></i><span>100 more fitted lines</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">In-sample RMSE</div><div class="v" id="l-ein"></div></div>
+        <div class="stat"><div class="k">Distance from the target</div><div class="v fit" id="l-dist"></div></div>
+        <div class="stat"><div class="k">Holdout RMSE (10,000 new draws)</div><div class="v" id="l-eout"></div></div>
+        <div class="stat"><div class="k">Noise floor σ</div><div class="v truth" id="l-floor"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Coefficients: target vs. estimate</h3>
+      <div class="cmp-wrap"><table class="cmp">
+        <thead><tr><th></th><th>Target (DGP)</th><th>Estimate</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr><td>Intercept <span class="math">β<sub>0</sub></span></td><td class="truth" id="l-t0"></td><td class="fit" id="l-e0"></td><td id="l-d0"></td></tr>
+          <tr><td>Slope <span class="math">β<sub>1</sub></span></td><td class="truth" id="l-t1"></td><td class="fit" id="l-e1"></td><td id="l-d1"></td></tr>
+        </tbody>
+      </table></div>
+      <div class="popref" id="l-overlaystats"></div>
+    </div>
+  </div>
+</section>
+
+<h3>What the controls are doing</h3>
+<p>The data generating process has <b class="det">a deterministic part, the line</b>, and <b class="sto">a stochastic part, the noise</b>. Each observation is built the same way:</p>
+<div class="formula"><p><span class="math">y<sub>i</sub> = <span class="det">β<sub>0</sub> + β<sub>1</sub> x<sub>i</sub></span> + <span class="sto">ε<sub>i</sub></span></span>, <span class="r">with</span> <span class="math"><span class="det">x<sub>i</sub> ~ <span class="r">Uniform</span>(0, 5)</span></span> <span class="r">and</span> <span class="math"><span class="sto">ε<sub>i</sub> ~ N(0, σ<sup>2</sup>)</span></span></p></div>
+<p><span class="det">The line is the target</span>: the part of <span class="math">y</span> that can be learned from <span class="math">x</span>, drawn in red on the plot. <span class="sto">The noise is the part that cannot</span>; it is what scatters the points around the line. The model fitted to the sample is also a line, so the model is correctly specified: the only question is whether the sample is good enough to recover the two numbers you typed. Least squares picks the intercept and slope that minimize the sum of squared residuals on the sample:</p>
+<div class="formula"><p><span class="math">β̂<sub>1</sub> = Σ<sub>i</sub>(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) / Σ<sub>i</sub>(x<sub>i</sub> − x̄)<sup>2</sup></span>, <span class="math">β̂<sub>0</sub> = ȳ − β̂<sub>1</sub> x̄</span></p></div>
+<p>Four numbers summarize each fit.</p>
+<div class="elements">
+  <div><b>In-sample RMSE</b><span>The root mean squared residual on the sample itself, the <span class="math">E<sub>in</sub></span> of the slides. Two points always lie on some line, so at <span class="math">n</span> = 2 it is exactly zero whatever the DGP.</span></div>
+  <div><b>Distance from the target</b><span>The root mean squared gap between the fitted line and the target population function over the whole input range 0 to 5. This is the part of the error that is the model's fault, and it does not depend on the noise in any particular new observation.</span></div>
+  <div><b>Holdout RMSE</b><span>The root mean squared error of the fitted line on 10,000 fresh draws from the same DGP, an estimate of the expected out-of-sample error <span class="math">E<sub>out</sub></span>. It includes the noise in those new observations.</span></div>
+  <div><b>Noise floor</b><span>The <span class="math">σ</span> you chose. New observations carry noise that no line can predict, so on average the holdout RMSE satisfies <span class="math">E<sub>out</sub><sup>2</sup> ≈ σ<sup>2</sup> + <span class="r">distance</span><sup>2</sup></span>. It can approach <span class="math">σ</span>; it cannot systematically beat it.</span></div>
+</div>
+<p>Simulate draws synthesizes a sample of size <span class="math">n</span> from the DGP and fits it. The first press uses the seed in the box; after that, a locked seed reproduces the same sample every press and an unlocked seed draws a new one. The page starts with seed 1,238 and <span class="math">n</span> = 2, and with the default line and noise that seed happens to produce two points whose fitted slope has the wrong sign. Growing <span class="math">n</span> keeps the seed shown, so those two points stay in place and new ones are added after them; lock the seed if you want the button itself to keep reproducing them. The overlay draws 100 further samples of the same size, each with its own seed, fits a line to each, and reports the mean and standard deviation of the fitted slopes and the share with the wrong sign.</p>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp5">
+  <h3>5. Two points, a perfect fit, and the wrong sign</h3>
+  <div class="settings"><span>β<sub>0</sub> = 2</span><span>β<sub>1</sub> = 1</span><span>σ = 1</span><span>n = 2</span><span>seed 1238</span><button class="b link" data-lab="line" data-load='{"b0":2,"b1":1,"sigma":1,"n":2,"seed":1238,"lock":false,"overlay":false,"clear":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Before pressing anything, look at the plot: only the red dotted target function is drawn, sloping upward with slope 1. Now press Simulate draws once. Note the two points, the fitted line, the estimated slope, the in-sample RMSE and the holdout RMSE.</p><details class="sol"><summary>Solution</summary><p>Seed 1,238 draws the points (0.521, 4.485) and (3.527, 3.531): the first sits about two noise standard deviations above the target, the second about two below it. The fitted line is ŷ = 4.650 − 0.317x. In-sample RMSE 0.000, distance from the target 2.007, holdout RMSE 2.225 against a noise floor of 1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The blue line runs through both points exactly, so the in-sample RMSE reads 0.000. Its slope is about −0.32 against a true slope of 1, and the holdout RMSE is about 2.2, more than double the noise floor of 1.</p><details class="sol"><summary>Solution</summary><p>Two points determine a line, so the residuals are exactly zero. The estimated slope is −0.317 because the noise moved the left point up and the right point down by about 2 each, enough to overturn a rise of 3 along the target between the two inputs. The holdout number follows from <span class="math">E<sub>out</sub></span>² ≈ σ² + distance² = 1 + 2.007² ≈ 5.03, whose square root is 2.24.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>If these two points were the only data you had, what would you conclude about the effect of <span class="math">x</span> on <span class="math">y</span>? Nothing in the sample itself tells you the sign is wrong: the residuals are zero and the fit is as good as a fit can be. What, apart from the sample, could tell you?</p><details class="sol"><summary>Solution</summary><p>From these two points alone you would conclude that y falls as x rises, with no residual to warn you. The sample cannot tell you otherwise: with two parameters and two observations there are zero degrees of freedom, so even a standard error cannot be computed. What could tell you is anything outside the sample: more observations, a holdout set, a replication with a new sample, or prior knowledge of the process that generated the data. The holdout RMSE on this page plays that role.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The two points are not unusual. Look at where they fall relative to the red dotted line: each is about two noise standard deviations from it, large but not freakish, and in opposite directions. The wrong sign comes from the noise being large relative to the spread of the two inputs, not from the points being outliers. A sign flip is more likely when the two inputs are close together; experiment 6 lets you check this.</p></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. Perfect fits, every time</h3>
+  <div class="settings"><span>same settings</span><span>n = 2</span><span>unlocked</span><button class="b link" data-lab="line" data-load='{"b0":2,"b1":1,"sigma":1,"n":2,"lock":false,"overlay":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the seed unlocked, press Simulate draws ten more times. Each press draws a fresh pair of points and shows its seed in the box. Watch the in-sample RMSE, the fitted line and the holdout RMSE, and count how many of the ten slopes have the wrong sign. When the slope flips, look at how far apart the two inputs are.</p><details class="sol"><summary>Solution</summary><p>Each press gives in-sample RMSE 0.000 and a different fitted line; the holdout RMSE is typically 1.3 to 3, occasionally close to 1 when the two points happen to straddle the target well. About two presses in ten give a negative slope, and those presses are usually the ones whose inputs are within about a unit of each other. The probability of a wrong sign at these settings is about 0.19.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The in-sample RMSE reads 0.000 on every press. The fitted line swings from sample to sample, the holdout RMSE is rarely close to 1, and roughly one or two presses in ten give a downward slope, most often when the two inputs are close together.</p><details class="sol"><summary>Solution</summary><p>The fitted slope is 1 + (ε₂ − ε₁)/(x₂ − x₁): the target slope plus the difference of the two noise draws divided by the gap between the inputs. The sign flips when the noise difference is more negative than the gap. The noise difference has standard deviation √2 ≈ 1.41 whatever the inputs, so a gap of 0.5 is overturned far more often than a gap of 4. Averaged over inputs drawn uniformly on 0 to 5, the flip probability is about 19%.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The fit is perfect every time. Perfect for what? Write down what the expected in-sample error can and cannot tell you when the number of observations equals the number of parameters.</p><details class="sol"><summary>Solution</summary><p>Perfect for the two points it was fitted to, and for nothing else. When the number of observations equals the number of parameters, any data set is fitted exactly, so <span class="math">E<sub>in</sub></span> = 0 is guaranteed before the data are seen and carries no information about the data generating process or about how the line will do on new observations. In general <span class="math">E<sub>in</sub></span> measures how well the model reproduces the sample it was fitted to; it says nothing about the truth unless the sample is large relative to the number of parameters.</p></details></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. Overcoming the noise</h3>
+  <div class="settings"><span>seed 1238</span><span>locked</span><span>n = 2, then 5, 10, 50, 100, 1,000</span><button class="b link" data-lab="line" data-load='{"b0":2,"b1":1,"sigma":1,"n":2,"seed":1238,"lock":true,"overlay":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Back on seed 1,238 (locked, so that Simulate draws reproduces it), press Simulate draws to get the wrong-sign pair again, then step the sample size through 5, 10, 50, 100 and 1,000. Changing <span class="math">n</span> keeps the seed, so the first two points stay exactly where they were; the new points are added after them. Watch the estimate column, the distance from the target, and the holdout RMSE.</p><details class="sol"><summary>Solution</summary><p>Seed 1,238, locked: n = 2 gives 4.650 / −0.317, distance 2.007, holdout 2.225; n = 5 gives 3.992 / 0.338, <span class="math">E<sub>in</sub></span> 1.097, distance 1.013, holdout 1.406; n = 10 gives 3.424 / 0.612, 1.037, 0.721, 1.222; n = 50 gives 2.257 / 1.012, 0.965, 0.288, 1.045; n = 100 gives 2.073 / 1.008, 1.131, 0.094, 1.010; n = 1,000 gives 2.113 / 0.972, 0.992, 0.059, 1.007. The slope has the right sign by n = 5 and is within a few hundredths of 1 from n = 50 on.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>By n = 1,000 the estimated intercept is within about a tenth of 2 and the slope within a few hundredths of 1, the distance from the target is about 0.06, and the holdout RMSE is close to 1, not to zero.</p><details class="sol"><summary>Solution</summary><p><span class="math">E<sub>out</sub></span>² ≈ σ² + distance²: at n = 1,000 that is 1 + 0.059² = 1.0035, so <span class="math">E<sub>out</sub></span> ≈ 1.002, and the page reads 1.007. As the distance shrinks the holdout RMSE converges to σ from above, while the in-sample RMSE rises from 0 and converges to σ from below (a line fitted to many noisy points can no longer absorb their noise). Both errors meeting at the noise floor is the signature of a correctly specified model with enough data.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The holdout RMSE never goes to zero. The noise floor <span class="math">σ</span> is the best any model can do on new observations from this DGP, because those observations carry their own noise. More data removes the estimation error in the coefficients; it cannot remove the noise. When a fitted model's holdout error approaches the noise floor, it has learned everything there was to learn.</p></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Turn up the noise</h3>
+  <div class="settings"><span>β<sub>0</sub> = 2</span><span>β<sub>1</sub> = 1</span><span>σ = 3</span><span>n = 10</span><span>unlocked</span><button class="b link" data-lab="line" data-load='{"b0":2,"b1":1,"sigma":3,"n":10,"seed":1238,"lock":false,"overlay":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Press Simulate draws a few times at n = 10, then at n = 100, then at n = 1,000. Then set σ back to 1 and repeat the same three sizes. Compare how far the estimated slope wanders from 1 in the two cases.</p><details class="sol"><summary>Solution</summary><p>The spread of the estimated slope is σ divided by √n times the spread of the inputs (the standard deviation of a Uniform(0, 5) input is 5/√12 = 1.44): with σ = 3 it is about 0.66 at n = 10, 0.21 at n = 100 and 0.07 at n = 1,000; with σ = 1 it is 0.22, 0.07 and 0.02. So at σ = 3 the slope at n = 10 wanders by several tenths and occasionally flips sign, and at n = 1,000 it is pinned to within about a tenth; at σ = 1 each size is three times tighter. Your numbers will differ because the seed is unlocked, but the spread should match these.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>How does the sample size needed to pin down the slope to within, say, 0.1 depend on the noise level? Does tripling <span class="math">σ</span> triple the sample size you need, or more than triple it? (Look at how the spread of the estimates changes with each tenfold increase in n.)</p><details class="sol"><summary>Solution</summary><p>The standard deviation of the slope estimate is proportional to σ/√n. To hold the precision fixed while σ triples, n must grow by 3² = 9, so tripling the noise more than triples the sample size you need. Each tenfold increase in n cuts the spread by √10 ≈ 3.2, which is what the three sizes show.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. One hundred re-samples</h3>
+  <div class="settings"><span>β<sub>0</sub> = 2</span><span>β<sub>1</sub> = 1</span><span>σ = 1</span><span>n = 2</span><span>overlay on</span><button class="b link" data-lab="line" data-load='{"b0":2,"b1":1,"sigma":1,"n":2,"seed":1238,"lock":true,"overlay":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the overlay on, press Simulate draws: the plot shows your sample's fitted line plus 100 fitted lines from 100 different samples of size 2. Read the median, mean and standard deviation of the fitted slopes and the share with the wrong sign under the coefficient table. Then set n to 5, then 20, then 100.</p><details class="sol"><summary>Solution</summary><p>Seed 1,238 locked, overlay on: n = 2 gives median slope 1.091, mean −0.617, standard deviation 10.49, 16% wrong sign; n = 5 gives median 1.002, mean 0.963, sd 0.435, 3% wrong; n = 20 gives median 1.028, mean 1.011, sd 0.173, 0% wrong; n = 100 gives median 0.995, mean 0.998, sd 0.063, 0% wrong.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>At n = 2 the fan of lines is wide, but its center runs along the red dotted line: the median slope is near 1. The mean slope can be far from 1 and the standard deviation in the tens, because one sample out of the hundred had two inputs almost on top of each other and its fitted slope is enormous. Why can one such sample dominate the mean but not the median? At n = 100 the fan has collapsed onto the target. The width of the fan is the variance of the learning procedure; the position of its center relative to the target is its bias. Which of the two does more data fix here? Why is the bias zero in this part, and what would make it nonzero? Part 3 answers the last question.</p><details class="sol"><summary>Solution</summary><p>One of the 100 samples of size 2 has inputs almost on top of each other, so its slope is (ε₂ − ε₁) divided by a tiny number, a value in the tens or hundreds. The mean adds that value in; the median only notices that it is above the middle, so it stays near 1. With more data the spread (the variance of the learning procedure) collapses: 10.5, 0.44, 0.17, 0.06. The center (the bias) was never off: 1.09, 1.00, 1.03, 0.99. More data fixes variance. The bias is zero here because the fitted model is a line and the target is a line, so the hypothesis set contains the target and least squares is unbiased for it. It becomes nonzero when the hypothesis set cannot represent the target, which is exactly the situation in Part 3.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Complexity and the bias–variance tradeoff</h2>
+<p>This part reproduces the experiment from the Week 4 deck. The target is deterministic, with no noise at all: <span class="math">f(x) = <span class="r">sin</span>(πx)</span> on the interval from −1 to 1. Two candidate models compete. The constant hypothesis <span class="math">h(x) = b</span> has one parameter. The linear hypothesis <span class="math">h(x) = a + bx</span> has two. You draw a small sample from the target, fit both, and ask which predicts the rest of the interval better. Then you repeat the experiment thousands of times and average.</p>
+<p>The linear hypothesis has more parameters, so it is the more complex of the two. The table under the panels reports, for each hypothesis, the expected in-sample error <span class="math">E<sub>in</sub></span>, the expected out-of-sample error <span class="math">E<sub>out</sub></span>, and the gap between them, <span class="math">E<sub>out</sub> − E<sub>in</sub></span>: the generalization error. Watch which hypothesis has the smaller gap.</p>
+
+<section class="lab" id="lab-sin" aria-label="Interactive: constant vs. linear hypothesis on a sinusoid target">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="s-n">Sample size <span class="math">n</span></label>
+      <input type="number" id="s-n" min="2" max="500" step="1" value="2">
+      <div class="seg" role="group" aria-label="Quick sample sizes" id="s-nseg" style="margin-top:6px">
+        <button type="button" data-n="2" aria-pressed="true">2</button>
+        <button type="button" data-n="3">3</button>
+        <button type="button" data-n="5">5</button>
+        <button type="button" data-n="10">10</button>
+        <button type="button" data-n="20">20</button>
+        <button type="button" data-n="100">100</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="t">Number of trials</span>
+      <div class="seg" role="group" aria-label="Number of trials" id="s-trials">
+        <button type="button" data-t="100">100</button>
+        <button type="button" data-t="1000">1,000</button>
+        <button type="button" data-t="10000" aria-pressed="true">10,000</button>
+        <button type="button" data-t="100000">100,000</button>
+      </div>
+      <div class="hint">Each trial draws a fresh sample of size <span class="math">n</span>, fits both hypotheses, and scores them in and out of sample.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="s-speed">Trial speed: <span id="s-speed-v">3 trials per second</span></label>
+      <input type="range" id="s-speed" min="0" max="6" step="1" value="1">
+      <div class="hint">Slow enough to watch each trial's points appear and the two hypotheses fitted through them. Drag to the right end to finish the run instantly; you can change it while a run is going.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="s-seed">Random seed</label>
+      <div class="seedbox">
+        <input type="number" id="s-seed" min="0" max="999999999" step="1" value="123">
+        <label class="check"><input type="checkbox" id="s-lock"> Lock seed</label>
+      </div>
+      <div class="hint">The seed drives both the single sample and the trials. Locked, Re-sample once and Run trials reuse it; unlocked, each press draws a new seed and shows it here.</div>
+    </div>
+    <div class="btns">
+      <button class="b" type="button" id="s-resample">Re-sample once</button>
+      <button class="b primary" type="button" id="s-run">Run trials</button>
+      <button class="b secondary" type="button" id="s-curves" style="grid-column:1 / -1">Draw learning curves (n = 2 to 100)</button>
+    </div>
+    <div class="statusline" id="s-status"></div>
+    <div class="resetrow"><button class="b link" type="button" id="s-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="s-one-title">One sample of 2 points</h3>
+      <canvas id="s-one" class="mid" role="img" aria-label="The sinusoid target with one sample and the constant and linear hypotheses fitted to it"></canvas>
+      <div class="legend toggles" data-for="s-one"><label><input type="checkbox" data-layer="target" checked><i class="truth dash"></i><span>target sin(πx)</span></label><label><input type="checkbox" data-layer="sample" checked><i class="dot"></i><span>sample</span></label><label><input type="checkbox" data-layer="const" checked><i class="const"></i><span>constant hypothesis</span></label><label><input type="checkbox" data-layer="lin" checked><i class="fit"></i><span>linear hypothesis</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">E<sub>in</sub> constant</div><div class="v const" id="s1-einc"></div></div>
+        <div class="stat"><div class="k">E<sub>in</sub> linear</div><div class="v fit" id="s1-einl"></div></div>
+        <div class="stat"><div class="k">E<sub>out</sub> constant</div><div class="v const" id="s1-eoutc"></div></div>
+        <div class="stat"><div class="k">E<sub>out</sub> linear</div><div class="v fit" id="s1-eoutl"></div></div>
+      </div>
+      <div class="popref" id="s-popref"></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Constant hypothesis across the trials</h3>
+        <canvas id="s-const" role="img" aria-label="Average constant hypothesis with a one standard deviation band and a few individual trials"></canvas>
+        <div class="legend toggles" data-for="s-const"><label><input type="checkbox" data-layer="target" checked><i class="truth dash"></i><span>target</span></label><label><input type="checkbox" data-layer="avg" checked><i class="const"></i><span>average hypothesis</span></label><label><input type="checkbox" data-layer="band" checked><i class="band" style="background:var(--const)"></i><span>± 1 sd</span></label><label><input type="checkbox" data-layer="lines" checked><i class="faint" style="border-top-color:var(--const)"></i><span>first 60 trials</span></label></div>
+      </div>
+      <div class="panel">
+        <h3>Linear hypothesis across the trials</h3>
+        <canvas id="s-lin" role="img" aria-label="Average linear hypothesis with a one standard deviation band and a few individual trials"></canvas>
+        <div class="legend toggles" data-for="s-lin"><label><input type="checkbox" data-layer="target" checked><i class="truth dash"></i><span>target</span></label><label><input type="checkbox" data-layer="avg" checked><i class="fit"></i><span>average hypothesis</span></label><label><input type="checkbox" data-layer="band" checked><i class="band"></i><span>± 1 sd</span></label><label><input type="checkbox" data-layer="lines" checked><i class="faint"></i><span>first 60 trials</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 id="s-table-title">Averages across the trials</h3>
+      <div class="cmp-wrap"><table class="cmp" id="s-table">
+        <thead><tr><th></th><th>Constant hypothesis</th><th>Linear hypothesis</th><th>Which is lower?</th></tr></thead>
+        <tbody>
+          <tr><td>E<sub>in</sub> (in-sample MSE)</td><td class="const" id="st-einc">–</td><td class="fit" id="st-einl">–</td><td id="st-einw"></td></tr>
+          <tr><td>E<sub>out</sub> (out-of-sample MSE)</td><td class="const" id="st-eoutc">–</td><td class="fit" id="st-eoutl">–</td><td id="st-eoutw"></td></tr>
+          <tr><td>Generalization error (E<sub>out</sub> − E<sub>in</sub>)</td><td class="const" id="st-genc">–</td><td class="fit" id="st-genl">–</td><td id="st-genw"></td></tr>
+          <tr><td>Bias<sup>2</sup></td><td class="const" id="st-biasc">–</td><td class="fit" id="st-biasl">–</td><td id="st-biasw"></td></tr>
+          <tr><td>Variance</td><td class="const" id="st-varc">–</td><td class="fit" id="st-varl">–</td><td id="st-varw"></td></tr>
+          <tr class="sum"><td>Bias<sup>2</sup> + variance</td><td class="const" id="st-sumc">–</td><td class="fit" id="st-suml">–</td><td id="st-sumw"></td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap" id="s-table-cap">Press Run trials to fill this table.</p>
+    </div>
+    <div class="panel">
+      <h3>Learning curves: average error against sample size</h3>
+      <canvas id="s-lc" class="mid" role="img" aria-label="Expected in-sample and out-of-sample error of both hypotheses as a function of sample size"></canvas>
+      <div class="legend toggles" data-for="s-lc"><label><input type="checkbox" data-layer="einC" checked><i class="const dash"></i><span>E<sub>in</sub> constant</span></label><label><input type="checkbox" data-layer="eoutC" checked><i class="const"></i><span>E<sub>out</sub> constant</span></label><label><input type="checkbox" data-layer="einL" checked><i class="fit dash"></i><span>E<sub>in</sub> linear</span></label><label><input type="checkbox" data-layer="eoutL" checked><i class="fit"></i><span>E<sub>out</sub> linear</span></label></div>
+      <p class="cap" id="s-lc-cap">Press Draw learning curves to run 2,000 trials at each of twelve sample sizes.</p>
+    </div>
+  </div>
+</section>
+
+<h3>What the controls are doing</h3>
+<p>Because the target has no noise, the whole population is known: it is the curve itself, evaluated on a grid of 2,001 points from −1 to 1 in steps of 0.001. That makes the expected out-of-sample error of any hypothesis exactly computable, which is what makes this a clean experiment.</p>
+<div class="formula">
+  <p><span class="math">E<sub>in</sub>(h) = <span class="r">(1/n)</span> Σ<sub>i</sub> (h(x<sub>i</sub>) − y<sub>i</sub>)<sup>2</sup></span> <span class="r">over the sample</span></p>
+  <p><span class="math">E<sub>out</sub>(h) = <span class="r">(1/2001)</span> Σ<sub>x <span class="r">in grid</span></sub> (h(x) − f(x))<sup>2</sup></span> <span class="r">over the whole population</span></p>
+</div>
+<p>If you could fit both hypotheses to the entire population, the best constant would be 0 with <span class="math">E<sub>out</sub></span> = 0.50, and the best line would have slope 3/π ≈ 0.95 with <span class="math">E<sub>out</sub></span> ≈ 0.20. The line is the better approximation to the curve. That is not the question. The question is which hypothesis set learns better from the <span class="math">n</span> points you actually get.</p>
+<div class="elements">
+  <div><b>Re-sample once</b><span>Draws one sample of <span class="math">n</span> inputs, computes the exact target value at each, fits the best constant (the mean of the <span class="math">y</span>'s) and the best line (least squares), and scores both in and out of sample.</span></div>
+  <div><b>Run trials</b><span>Repeats that experiment as many times as you asked and averages <span class="math">E<sub>in</sub></span> and <span class="math">E<sub>out</sub></span> for each hypothesis. The top panel replays each trial as it happens: the points appear, then the constant and the line are fitted through them. The two middle panels and the table accumulate as the trials run, showing the first 60 fitted hypotheses faintly, the running average hypothesis thickly, and a band of one standard deviation around it.</span></div>
+  <div><b>Trial speed</b><span>How many trials run per second while you watch. At the slowest settings each trial is drawn in two steps, points first and then the fits. The right end of the slider runs every remaining trial at once. Run trials becomes Stop while a run is going; stopping keeps the averages over the trials completed so far.</span></div>
+  <div><b>Learning curves</b><span>Runs 2,000 trials at each sample size from 2 to 100 and plots the four averages against <span class="math">n</span>. This is the picture from the slides on how sample error changes with the size of the data set.</span></div>
+</div>
+<p>The average hypothesis <span class="math">ḡ(x)</span> is the average, point by point, of the hypotheses fitted in all the trials. It is the model you would get if you could average away the luck of the draw. Two quantities describe how a hypothesis set performs on average:</p>
+<div class="formula">
+  <p><span class="math"><span class="r">bias</span><sup>2</sup> = <span class="r">mean over</span> x <span class="r">of</span> (ḡ(x) − f(x))<sup>2</sup></span>: <span class="r">how far the average hypothesis is from the target</span></p>
+  <p><span class="math"><span class="r">variance</span> = <span class="r">mean over</span> x <span class="r">of</span> <span class="r">Var</span>[h(x)] <span class="r">across trials</span></span>: <span class="r">how much the fitted hypothesis depends on which sample you got</span></p>
+  <p><span class="math"><span class="r">average</span> E<sub>out</sub> = <span class="r">bias</span><sup>2</sup> + <span class="r">variance</span></span></p>
+</div>
+<p>The last line is an identity when the target has no noise, and the table checks it for you. Bias is a property of the hypothesis set: the simplest constant cannot bend, so it is far from the curve on average no matter how much data you have. Variance is a property of the learning procedure and the sample size: a line through two points can be almost anything, so its variance at <span class="math">n</span> = 2 is enormous.</p>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp10">
+  <h3>10. Two points, two hypotheses</h3>
+  <div class="settings"><span>n = 2</span><span>seed 123</span><span>unlocked</span><button class="b link" data-lab="sin" data-load='{"n":2,"trials":10000,"seed":123,"lock":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Press Re-sample once about ten times and watch the top panel. Each time, compare the four errors under it.</p><details class="sol"><summary>Solution</summary><p>With seed 123 the first sample gives constant h(x) = 0.036 and line h(x) = 0.089 + 1.539x: <span class="math">E<sub>in</sub></span> 0.878 against 0.000, <span class="math">E<sub>out</sub></span> 0.501 against 0.319, so on this draw the line wins out of sample. On other presses the line's <span class="math">E<sub>out</sub></span> ranges from about 0.2 to several units; the constant's stays between 0.5 and 1.5.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p><span class="math">E<sub>in</sub></span> for the linear hypothesis is 0.000 on every press. <span class="math">E<sub>out</sub></span> for the linear hypothesis is sometimes small and sometimes several times larger than the constant's, especially when the two inputs are close together.</p><details class="sol"><summary>Solution</summary><p>The line through two points has zero residuals by construction, so its <span class="math">E<sub>in</sub></span> is always 0.000. Its <span class="math">E<sub>out</sub></span> depends on where the two inputs fall: two points on opposite sides of zero and well separated give a slope near the population-best 0.95 and <span class="math">E<sub>out</sub></span> near 0.2; two points close together, or both near a peak where the curve is flat, give a slope far from it; nearly coincident inputs give an almost vertical line and an enormous <span class="math">E<sub>out</sub></span>. The constant's <span class="math">E<sub>out</sub></span> is c² + 0.5 with c the mean of the two target values, and since |c| ≤ 1 it can never exceed 1.5.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Describe a pair of points for which the line does well out of sample and a pair for which it does terribly. The constant never does terribly: what bounds how bad it can be?</p><details class="sol"><summary>Solution</summary><p>A good pair for the line: inputs such as −0.7 and 0.7, whose targets are about −0.81 and 0.81, giving a slope of 1.16 and <span class="math">E<sub>out</sub></span> ≈ 0.22. A terrible pair: inputs such as 0.48 and 0.52, both near the peak, whose targets are nearly equal but whose tiny input gap makes the slope a matter of rounding; or 0.2 and 0.9, both on the same side, where the slope is negative. The constant is bounded because the best constant for any sample is the mean of two values that each lie in [−1, 1], so |c| ≤ 1 and <span class="math">E<sub>out</sub></span> = c² + 0.5 ≤ 1.5; the worst case is both points at a peak.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. Ten thousand trials</h3>
+  <div class="settings"><span>n = 2</span><span>10,000 trials</span><span>seed 123</span><span>locked</span><button class="b link" data-lab="sin" data-load='{"n":2,"trials":10000,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Leave the trial speed at 3 trials per second and press Run trials. Watch the top panel through a dozen or so trials: each trial draws a fresh pair of points, then fits the constant and the line through them, while the middle panels and the table accumulate. Then drag the speed to instant to finish all 10,000 and read the table. Finally look at the two middle panels: the fan of faint lines, the thick average hypothesis, and the shaded band.</p><details class="sol"><summary>Solution</summary><p>Seed 123, n = 2, 10,000 trials: <span class="math">E<sub>in</sub></span> 0.249 (constant) against 0.000 (line); <span class="math">E<sub>out</sub></span> 0.752 against 1.821; generalization error 0.504 against 1.821; bias² 0.500 against 0.205; variance 0.253 against 1.616; bias² + variance 0.752 against 1.821. The average constant is 0.012 and the average line is 0.013 + 0.796x. In the middle panels the constant's fan is a band of horizontal lines between about −1 and 1, while the line's fan contains near-vertical members; its ±1 sd band is narrow at x = 0 and flares to more than ±1 at the ends.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In sample the linear hypothesis wins, 0.000 against about 0.25. Out of sample the constant wins, about 0.75 against about 1.8 (seed 123 gives 1.82; other seeds land anywhere from about 1.8 to 1.9, because a handful of trials whose two inputs nearly coincide produce enormous slopes and pull the average around). The bias<sup>2</sup> row favors the line (about 0.20 against 0.50) and the variance row favors the constant (about 0.25 against 1.6). Each column's bias<sup>2</sup> + variance matches its <span class="math">E<sub>out</sub></span> exactly.</p><details class="sol"><summary>Solution</summary><p>The decomposition is an identity because the target has no noise: for each x, the mean over trials of (h(x) − f(x))² equals (ḡ(x) − f(x))² plus the variance of h(x), and averaging over x gives <span class="math">E<sub>out</sub></span> = bias² + variance to the last digit. The line's advantage in bias (0.205 against 0.500) is worth about 0.3; its disadvantage in variance (1.616 against 0.253) costs about 1.36. Other seeds give a linear <span class="math">E<sub>out</sub></span> anywhere from about 1.8 to 1.9 because a few trials with nearly coincident inputs contribute slopes in the hundreds; the constant's numbers barely move between seeds.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The line has the lower bias: its average is closer to the curve. The constant has the lower variance by a factor of more than six. Which quantity decides who predicts better, and by how much? The slides say to choose the model complexity based on the data resources available rather than on the complexity of the target. Explain that sentence using the numbers in your table.</p><details class="sol"><summary>Solution</summary><p>Variance decides, and by a wide margin: the constant gives up 0.30 in bias² and gains 1.36 in variance, a net 1.07 in <span class="math">E<sub>out</sub></span>. With two data points the data cannot support two parameters: the line is free to pass through any two points, so it reproduces the noise of the draw (here the sampling of the inputs) rather than the shape of the target. Choosing complexity by the target would say "the target is curved, so use the more flexible model"; choosing it by the data says "two points can pin down one number, not two", and the table shows the second rule wins by a factor of more than two in <span class="math">E<sub>out</sub></span>.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The average linear hypothesis has a slope of about 0.8, not the 0.95 of the best line fitted to the whole population. Averaging the fitted lines is not the same as fitting a line to everything, and the bias<sup>2</sup> of the linear hypothesis set (about 0.205) is correspondingly a little larger than the 0.196 of the population-best line. The bias is a property of the learning procedure, not only of the hypothesis set.</p></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. More data</h3>
+  <div class="settings"><span>n = 3, then 5, 10, 20, 100</span><span>10,000 trials</span><span>locked</span><button class="b link" data-lab="sin" data-load='{"n":3,"trials":10000,"seed":123,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Run the trials at each sample size (watch the first few at a slow speed, then drag to instant) and record both <span class="math">E<sub>out</sub></span> values. Find the smallest n at which the line beats the constant out of sample. Then press Draw learning curves and check your answer against the crossing point.</p><details class="sol"><summary>Solution</summary><p>Seed 123, 10,000 trials, <span class="math">E<sub>out</sub></span> constant / line: n = 3 gives 0.670 / 0.916; n = 4 gives 0.626 / 0.550; n = 5 gives 0.597 / 0.409; n = 10 gives 0.550 / 0.257; n = 20 gives 0.524 / 0.222; n = 100 gives 0.505 / 0.201. The line first wins at n = 4, and the learning-curve panel (2,000 trials per size) reports the same crossing. Bias² stays at 0.500 and about 0.197–0.205 throughout; the line's variance falls 1.62, 0.72, 0.35, 0.21, 0.06, 0.025, 0.005.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The line overtakes the constant out of sample at n = 4. By n = 100 the linear <span class="math">E<sub>out</sub></span> is within a few hundredths of 0.20 and the constant's is just above 0.50.</p><details class="sol"><summary>Solution</summary><p>The line's variance falls roughly like 1/n (0.35 at n = 4, 0.059 at n = 10, 0.005 at n = 100) while its bias² is fixed near 0.20. The constant's variance also falls like 1/n but from a much lower start, and its bias² is fixed at 0.50. The crossing happens where the line's variance has fallen below its bias advantage of 0.30, which is between n = 3 and n = 4. By n = 100 both variances are negligible and each <span class="math">E<sub>out</sub></span> has converged to its bias²: 0.505 and 0.201, the two population-best values from the explanation above the experiments.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>As n grows, <span class="math">E<sub>in</sub></span> rises and <span class="math">E<sub>out</sub></span> falls for both hypotheses: a model fitted to more points can no longer memorize them, and a model fitted to more points is less at the mercy of any one draw. Watch the bias<sup>2</sup> row as you increase n. It barely moves. More data drives the variance down; it never repairs the bias, because the bias comes from what the hypothesis set is unable to represent.</p></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. Monte Carlo error</h3>
+  <div class="settings"><span>n = 2</span><span>100 trials, then 1,000, 10,000, 100,000</span><button class="b link" data-lab="sin" data-load='{"n":2,"trials":100,"seed":123,"lock":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Set the trial speed to instant. With the seed unlocked, run 100 trials three times and watch the linear <span class="math">E<sub>out</sub></span> change between runs. Repeat at 1,000, 10,000 and 100,000 trials. Then lock the seed and run 100,000 trials twice.</p><details class="sol"><summary>Solution</summary><p>At 100 trials with the seed unlocked, successive runs gave linear <span class="math">E<sub>out</sub></span> values such as 1.68, 1.63, 2.09, 1.65, 1.88: a spread of several tenths. At 1,000 trials the spread is about a tenth, at 10,000 a few hundredths (1.82 to 1.88 across seeds), and at 100,000 about a hundredth (1.873, 1.885, 1.873). With the seed locked, two runs of 100,000 trials agree to every digit.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The table is itself an estimate: an average over a finite number of random experiments. Roughly how does the run-to-run wobble shrink as the number of trials grows by a factor of ten? With the seed locked the two runs agree to every digit. Does that mean the locked answer is more correct than the unlocked ones?</p><details class="sol"><summary>Solution</summary><p>The table is a Monte Carlo estimate, so it has its own standard error, which falls like 1/√trials: ten times the trials cuts the wobble by about √10 ≈ 3.2. The linear <span class="math">E<sub>out</sub></span> at n = 2 is noisier than that rule suggests because its per-trial distribution has a very heavy tail (the near-coincident-input trials), so even 100,000 trials leave the second decimal uncertain; the constant's <span class="math">E<sub>out</sub></span> settles much faster. Locking the seed makes the two runs identical, but that only fixes one realization of the same 100,000 random trials; the Monte Carlo error is exactly the same size as before, just hidden. A locked result is reproducible, not more correct.</p></details></div>
+</div>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>In three or four sentences, explain to a classmate what a random seed is and why locking it does not make the synthesized data any less random. Give one situation in which you would lock the seed and one in which you would deliberately not.<details class="sol"><summary>Solution</summary><p>A random seed is the starting state of a pseudo-random number generator, a deterministic rule that produces a sequence with the statistical properties of random draws. Locking the seed does not change the distribution the draws come from or the properties of the sequence; it only fixes which sequence you get, the way choosing a page of a random-number table fixes which numbers you read without making them less random. Lock it when a result must be checked, debugged, graded or compared across methods on identical data. Leave it unlocked when the point is to see how results vary from sample to sample, for example to judge the spread of an estimate or the Monte Carlo error of a simulation.</p></details></li>
+  <li>From experiment 2, report the sample mean and median of the chi-squared(3) draws at n = 10, 1,000 and 100,000, next to the population values. Describe how the gap changed with each hundredfold increase in sample size.<details class="sol"><summary>Solution</summary><p>With seed 123 locked the chi-squared(3) sample gives, against a population mean of 3.000 and median of 2.366: n = 10, mean 3.578 and median 2.772; n = 1,000, mean 3.053 and median 2.412; n = 100,000, mean 2.995 and median 2.369. The gaps fell from about 0.6 and 0.4 to about 0.05 and 0.05 to about 0.005 and 0.003: roughly a factor of ten per hundredfold increase in n, which is the 1/√n rate of the standard error.</p></details></li>
+  <li>From experiment 5, report the two coefficient estimates, the in-sample RMSE and the holdout RMSE for the default seed at n = 2. Then report the same four numbers for the same seed at n = 1,000. Explain, with reference to the noise floor, why the holdout RMSE did not keep falling.<details class="sol"><summary>Solution</summary><p>Seed 1,238 at n = 2: intercept 4.650 and slope −0.317 against 2 and 1, in-sample RMSE 0.000, holdout RMSE 2.225. The same seed at n = 1,000: intercept 2.113 and slope 0.972, in-sample RMSE 0.992, holdout RMSE 1.007. The holdout RMSE did not keep falling because new observations carry their own noise with standard deviation σ = 1, which no line can predict: <span class="math">E<sub>out</sub></span>² ≈ σ² + (distance from the target)², and once the distance is small (0.059 at n = 1,000) the holdout RMSE is pinned at the noise floor. More data removes estimation error in the coefficients, not the noise in the outcomes.</p></details></li>
+  <li>From experiment 9, report the median, mean and standard deviation of the 100 fitted slopes at n = 2 and at n = 100. Say which of bias and variance the center and the spread each measure, why the median is the better summary of the center at n = 2, and what more data did to each.<details class="sol"><summary>Solution</summary><p>From seed 1,238 with the overlay on: at n = 2 the 100 fitted slopes have median 1.091, mean −0.617 and standard deviation 10.49; at n = 100 they have median 0.995, mean 0.998 and standard deviation 0.063. The center of the fitted slopes (median, or mean once it is well behaved) relative to the target measures bias; the spread measures variance. The median is the better summary of the center at n = 2 because one sample with nearly coincident inputs produced a slope in the tens, which pulls the mean far from 1 and inflates the standard deviation, while the median only registers it as one value above the middle. More data left the center where it was, near 1, and collapsed the spread from about 10 to 0.06; the bias was zero at both sizes because the fitted line and the target line belong to the same hypothesis set.</p></details></li>
+  <li>Copy your table from experiment 11 (n = 2, 10,000 trials). Using the bias<sup>2</sup> and variance rows, explain in your own words why the model with the worse expected in-sample error is the one you would use to predict.<details class="sol"><summary>Solution</summary><p>Seed 123, n = 2, 10,000 trials: <span class="math">E<sub>in</sub></span> 0.249 / 0.000, <span class="math">E<sub>out</sub></span> 0.752 / 1.821, bias² 0.500 / 0.205, variance 0.253 / 1.616, bias² + variance 0.752 / 1.821 (constant / linear). The line has the worse expected in-sample error only in the sense that the constant has a nonzero one; the line's zero is guaranteed by having two parameters for two points and says nothing about prediction. Out of sample the constant wins because its variance is a sixth of the line's. The line is on average closer to the curve (lower bias²) but which line you get depends violently on which two points you drew (high variance), and that cost, 1.36, outweighs the bias gain of 0.30. The model to use for prediction is the one with the lower expected out-of-sample error, and with two points that is the constant.</p></details></li>
+  <li>From the learning curves, report the smallest sample size at which the linear hypothesis beats the constant hypothesis out of sample. The lecture lists five lessons about model complexity and data size. Pick the two that your learning curves illustrate most directly and say which feature of the curves shows each one.<details class="sol"><summary>Solution</summary><p>The linear hypothesis first beats the constant out of sample at n = 4 (seed 123; the crossing is between 3 and 4 for any seed). Two lessons the curves show directly: first, that expected in-sample error is an optimistic estimate of expected out-of-sample error and the gap closes as n grows, visible as the <span class="math">E<sub>in</sub></span> curves rising and the <span class="math">E<sub>out</sub></span> curves falling toward each other for both models; second, that the right complexity depends on the amount of data rather than on the target, visible in the two <span class="math">E<sub>out</sub></span> curves crossing: below n = 4 the one-parameter model predicts better, above it the two-parameter model does, while the target never changed. A third reading is that more data drives variance to zero but leaves bias alone, visible in each <span class="math">E<sub>out</sub></span> curve flattening at its own bias² (0.50 and 0.20) rather than at zero.</p></details></li>
+</ol>
+
+<h2 id="scripts">Replicate this activity in your own IDE</h2>
+<p>The two scripts below do everything this page does, in the same order. Part 1 draws from each distribution with a locked seed and plots the density histogram with the pdf or pmf overlaid and the sample mean and median marked. Part 2 synthesizes the linear DGP, searches for a seed whose two points give the wrong sign (the page's default seed will not produce it in your IDE, because the generators differ), grows the sample from that seed, and overlays 100 re-samples. Part 3 runs the sinusoid experiment, prints the table of average in-sample and out-of-sample errors, the generalization error and the bias–variance decomposition, and draws the learning curves. Pick a language, copy the script, and run it section by section. The random generators differ between the two languages and from this page, so your numbers will match in behavior, not digit for digit.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week04_bias_variance.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r">###########################################################################
+####  WEEK 4: COMPLEXITY AND THE BIAS-VARIANCE TRADEOFF                ####
+####  SIMULATION: SEEDS, A NOISY LINE, AND TWO HYPOTHESES              ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+###########################################################################
+##PART 1: DRAWING RANDOM NUMBERS FROM DISTRIBUTIONS, AND THE RANDOM SEED ##
+###########################################################################
+
+#A PSEUDO-RANDOM GENERATOR IS A DETERMINISTIC RULE. THE SEED IS ITS
+#STARTING STATE: SAME SEED -&gt; SAME SEQUENCE OF DRAWS.
+set.seed(123)
+rnorm(5)            #FIVE DRAWS FROM THE STANDARD NORMAL
+set.seed(123)
+rnorm(5)            #THE SAME FIVE DRAWS (SEED RESET = "LOCKED")
+rnorm(5)            #WITHOUT RESETTING: THE SEQUENCE SIMPLY CONTINUES
+
+#BASE R HAS NO TRIANGULAR DISTRIBUTION, SO WE WRITE ITS pdf AND SAMPLER.
+#THE SAMPLER USES THE INVERSE-CDF METHOD: FEED A UNIFORM DRAW THROUGH
+#THE INVERSE OF THE CDF AND OUT COMES A DRAW FROM THE DISTRIBUTION.
+dtri &lt;- function(x, a = 0, b = 1, c = 0.5) {
+  ifelse(x &lt; a | x &gt; b, 0,
+         ifelse(x &lt; c, 2 * (x - a) / ((b - a) * (c - a)),
+                       2 * (b - x) / ((b - a) * (b - c))))
+}
+rtri &lt;- function(n, a = 0, b = 1, c = 0.5) {
+  u &lt;- runif(n)
+  Fc &lt;- (c - a) / (b - a)                          #CDF AT THE PEAK
+  ifelse(u &lt; Fc, a + sqrt(u * (b - a) * (c - a)),
+                 b - sqrt((1 - u) * (b - a) * (b - c)))
+}
+
+#A HELPER THAT (1) OPTIONALLY LOCKS THE SEED, (2) SYNTHESIZES n DRAWS,
+#(3) PLOTS THE DENSITY-SCALED HISTOGRAM (OR RELATIVE FREQUENCIES FOR A
+#DISCRETE DISTRIBUTION) WITH THE pdf / pmf OVERLAID, (4) ADDS DOTTED LINES
+#AT THE SAMPLE MEAN (ORANGE) AND MEDIAN (PURPLE), AND (5) RETURNS THE
+#SAMPLE MEAN, MEDIAN AND SD. EXTRA ARGUMENTS (...) GO TO THE DISTRIBUTION.
+sim_dist &lt;- function(draw, dens, n, seed = 123, lock = TRUE,
+                     discrete = FALSE, main = "", bins = 30, ...) {
+  if (lock) set.seed(seed)                        #LOCKED: RESET TO THE SEED
+  x &lt;- draw(n, ...)                                #SYNTHESIZE THE DATA
+  if (discrete) {
+    v &lt;- min(x):max(x)
+    freq &lt;- as.numeric(table(factor(x, levels = v))) / n
+    plot(v, freq, type = "h", lwd = 10, lend = 1, col = "grey75",
+         xlab = "x", ylab = "relative frequency", main = main,
+         ylim = c(0, 1.1 * max(freq, dens(v, ...))))
+    points(v, dens(v, ...), col = "red", pch = 16)          #pmf OVERLAID
+  } else {
+    hist(x, breaks = bins, prob = TRUE, col = "grey85", border = "white",
+         xlab = "x", main = main)
+    f &lt;- function(x) dens(x, ...)
+    curve(f, add = TRUE, col = "red", lwd = 2)              #pdf OVERLAID
+  }
+  abline(v = mean(x), col = "darkorange", lty = 3, lwd = 2) #SAMPLE MEAN
+  abline(v = median(x), col = "purple", lty = 3, lwd = 2)   #SAMPLE MEDIAN
+  cat("first draws:", round(head(x), 3), "\n")
+  c(mean = mean(x), median = median(x), sd = sd(x))
+}
+
+#ONE WINDOW PER DISTRIBUTION, ALL WITH THE SAME LOCKED SEED
+par(mfrow = c(3, 3), mar = c(4, 4, 2, 1))
+sim_dist(runif,  dunif,  n = 1000, main = "Uniform(0, 1)")
+sim_dist(rnorm,  dnorm,  n = 1000, main = "Normal(0, 1)")
+sim_dist(rtri,   dtri,   n = 1000, main = "Triangular(0, 10, 2)", a = 0, b = 10, c = 2)
+sim_dist(rexp,   dexp,   n = 1000, main = "Exponential(rate = 1)", rate = 1)
+sim_dist(rchisq, dchisq, n = 1000, main = "Chi-squared(df = 3)", df = 3)
+sim_dist(rbinom, dbinom, n = 1000, main = "Binomial(20, 0.3)", discrete = TRUE, size = 20, prob = 0.3)
+sim_dist(rpois,  dpois,  n = 1000, main = "Poisson(4.5)", discrete = TRUE, lambda = 4.5)
+sim_dist(rbinom, dbinom, n = 1000, main = "Bernoulli(0.3)", discrete = TRUE, size = 1, prob = 0.3)
+sim_dist(rgeom,  dgeom,  n = 1000, main = "Geometric(0.3), failures", discrete = TRUE, prob = 0.3)
+par(mfrow = c(1, 1))
+#NOTE: rgeom() COUNTS FAILURES BEFORE THE FIRST SUCCESS (STARTS AT 0);
+#THE PAGE COUNTS TRIALS UP TO AND INCLUDING THE SUCCESS (STARTS AT 1).
+
+#EXPERIMENT 1: LOCKED VS. UNLOCKED. RUN EACH LINE TWICE.
+sim_dist(rnorm, dnorm, n = 100, seed = 123)               #SAME PICTURE TWICE
+sim_dist(rnorm, dnorm, n = 100, seed = 123, lock = FALSE) #DIFFERENT EACH TIME
+
+#EXPERIMENT 2: SAMPLE SIZE. POPULATION MEAN = 3, MEDIAN = qchisq(.5, 3)
+qchisq(0.5, df = 3)
+for (n in c(10, 100, 1000, 100000))
+  print(round(sim_dist(rchisq, dchisq, n = n, seed = 123, df = 3,
+                       main = paste("Chi-squared(3), n =", n)), 3))
+
+#EXPERIMENT 3: MEAN VS. MEDIAN (RIGHT SKEW PULLS THE MEAN RIGHT)
+sim_dist(rexp, dexp, n = 10000, main = "Exponential(1)", rate = 1)
+sim_dist(rtri, dtri, n = 10000, main = "Triangular, peak near the top", a = 0, b = 10, c = 9)
+
+#EXPERIMENT 4: A MASS FUNCTION. THE MEAN NEED NOT BE A POSSIBLE VALUE.
+sim_dist(rpois, dpois, n = 1000, discrete = TRUE, main = "Poisson(4.5)", lambda = 4.5)
+
+###########################################################################
+##PART 2: SYNTHESIZING A LINEAR DGP WITH NOISE                           ##
+###########################################################################
+
+#POPULATION PARAMETERS (THE "TRUTH")
+B_0 &lt;- 2            #POPULATION INTERCEPT
+B_1 &lt;- 1            #POPULATION SLOPE
+sigma &lt;- 1          #NOISE STANDARD DEVIATION
+
+#A FIXED HOLDOUT SET OF 10,000 FRESH DRAWS FROM THE SAME DGP, USED TO
+#ESTIMATE OUT-OF-SAMPLE ERROR. IT IS REBUILT WHEN THE DGP CHANGES.
+make_holdout &lt;- function(B_0, B_1, sigma, n = 10000) {
+  set.seed(20261014)
+  x &lt;- runif(n, 0, 5)
+  data.frame(x = x, y = B_0 + B_1 * x + rnorm(n, 0, sigma))
+}
+holdout &lt;- make_holdout(B_0, B_1, sigma)
+
+#SYNTHESIZE ONE SAMPLE OF SIZE n, FIT A LINE, SCORE IT, PLOT IT.
+#TWO SEEDS ARE USED (seed FOR x, seed + 1 FOR THE NOISE) SO THAT GROWING
+#n WITH THE SAME SEED KEEPS THE FIRST OBSERVATIONS EXACTLY WHERE THEY WERE.
+sim_line &lt;- function(n, seed, B_0 = 2, B_1 = 1, sigma = 1, plot = TRUE) {
+  set.seed(seed);     x &lt;- runif(n, 0, 5)          #SYNTHETIC INPUTS
+  set.seed(seed + 1); e &lt;- rnorm(n, 0, sigma)      #NOISE
+  y &lt;- B_0 + B_1 * x + e                           #THE DGP
+  M &lt;- lm(y ~ x)                                   #LEAST SQUARES FIT
+  b &lt;- unname(coef(M))
+  E_in  &lt;- sqrt(mean(resid(M)^2))                  #IN-SAMPLE RMSE
+  pred  &lt;- b[1] + b[2] * holdout$x
+  E_out &lt;- sqrt(mean((holdout$y - pred)^2))        #HOLDOUT RMSE
+  #RMSE BETWEEN THE FITTED LINE AND THE TRUE LINE OVER x IN [0, 5]:
+  #mean of (d0 + d1*x)^2 with x uniform on [0, 5] = d0^2 + 5*d0*d1 + (25/3)*d1^2
+  d0 &lt;- b[1] - B_0; d1 &lt;- b[2] - B_1
+  dist &lt;- sqrt(d0^2 + 5 * d0 * d1 + 25 / 3 * d1^2)
+  if (plot) {
+    plot(x, y, pch = 16, xlim = c(0, 5),
+         ylim = c(min(B_0, B_0 + 5 * B_1) - 3.5 * sigma, max(B_0, B_0 + 5 * B_1) + 3.5 * sigma),
+         main = paste0("n = ", n, ", seed = ", seed))
+    abline(B_0, B_1, col = "red", lwd = 2)         #POPULATION LINE
+    abline(b[1], b[2], col = "blue", lwd = 2)      #FITTED LINE
+  }
+  c(n = n, seed = seed, b0_hat = b[1], b1_hat = b[2],
+    E_in = E_in, dist = dist, E_out = E_out, sigma = sigma)
+}
+
+#EXPERIMENT 5: TWO POINTS, A PERFECT FIT, AND THE WRONG SIGN. THE PAGE'S
+#DEFAULT SEED WILL NOT REPRODUCE ITS TWO POINTS HERE (DIFFERENT GENERATOR),
+#SO SEARCH SEEDS UNTIL THE FITTED SLOPE HAS THE OPPOSITE SIGN FROM THE TRUTH.
+s &lt;- 1234
+repeat {
+  s &lt;- s + 1
+  r &lt;- sim_line(2, seed = s, plot = FALSE)
+  if (sign(r["b1_hat"]) != sign(B_1)) break
+}
+flipped_seed &lt;- s
+round(sim_line(2, seed = flipped_seed), 3)   #E_in = 0, SLOPE HAS THE WRONG SIGN
+
+#EXPERIMENT 6: PERFECT FITS, EVERY TIME (E_in = 0 FOR ANY SEED)
+for (s in 1:10) print(round(sim_line(2, seed = s, plot = FALSE), 3))
+
+#EXPERIMENT 7: OVERCOME THE NOISE FROM THE FLIPPED SEED
+par(mfrow = c(2, 3))
+results &lt;- t(sapply(c(2, 5, 10, 50, 100, 1000), function(n) sim_line(n, seed = flipped_seed)))
+par(mfrow = c(1, 1))
+round(results, 3)       #E_out APPROACHES sigma, NOT ZERO
+
+#EXPERIMENT 8: TURN UP THE NOISE
+holdout &lt;- make_holdout(B_0, B_1, sigma = 3)
+for (n in c(10, 100, 1000)) print(round(sim_line(n, seed = 1234, sigma = 3), 3))
+holdout &lt;- make_holdout(B_0, B_1, sigma = 1)     #BACK TO sigma = 1
+
+#EXPERIMENT 9: ONE HUNDRED RE-SAMPLES, OVERLAID
+overlay &lt;- function(n, seeds = 1:100) {
+  plot(NA, xlim = c(0, 5), ylim = c(-2, 10), xlab = "x", ylab = "y",
+       main = paste("100 fitted lines, n =", n))
+  slopes &lt;- sapply(seeds, function(s) {
+    r &lt;- sim_line(n, seed = 1000 + s, plot = FALSE)
+    abline(r["b0_hat"], r["b1_hat"], col = rgb(0, 0, 1, 0.15))
+    r["b1_hat"]
+  })
+  abline(B_0, B_1, col = "red", lwd = 3)
+  #THE MEDIAN IS THE BETTER SUMMARY OF THE CENTER AT n = 2: ONE SAMPLE WITH
+  #NEARLY COINCIDENT INPUTS CAN GIVE A HUGE SLOPE THAT DOMINATES THE MEAN
+  c(median_slope = median(slopes), mean_slope = mean(slopes), sd_slope = sd(slopes),
+    share_wrong_sign = mean(sign(slopes) != sign(B_1)))
+}
+par(mfrow = c(2, 2))
+for (n in c(2, 5, 20, 100)) print(round(overlay(n), 3))
+par(mfrow = c(1, 1))
+
+###########################################################################
+##PART 3: COMPLEXITY AND THE BIAS-VARIANCE TRADEOFF                      ##
+##  DETERMINISTIC TARGET sin(pi*x) ON [-1, 1]; CONSTANT VS. LINEAR        ##
+###########################################################################
+
+#THE "FULL POPULATION": A GRID OVER THE DOMAIN OF x
+x &lt;- seq(-1, 1, .001)
+y_DGP &lt;- sin(pi * x)                 #DETERMINISTIC TARGET (NO NOISE)
+plot(y_DGP ~ x, type = "l", lty = "dashed", lwd = 2, ylab = "DGP")
+
+#BEST CONSTANT AND BEST LINEAR HYPOTHESIS ON THE ENTIRE POPULATION
+df1  &lt;- data.frame(y_DGP, x)
+h0_o &lt;- rep(mean(y_DGP), length(x))                 #CONSTANT (FLAT)
+h1_o &lt;- lm(y_DGP ~ x, df1)$fitted.values            #LINEAR (WITH SLOPE)
+lines(x, h0_o, col = "green", lwd = 2)
+lines(x, h1_o, col = "blue", lwd = 2)
+MSE_h0_o &lt;- mean((h0_o - y_DGP)^2)                  #ABOUT 0.50
+MSE_h1_o &lt;- mean((h1_o - y_DGP)^2)                  #ABOUT 0.20
+TABLE_OUT &lt;- as.table(matrix(c(MSE_h0_o, MSE_h1_o), ncol = 2))
+colnames(TABLE_OUT) &lt;- c("CONSTANT HYP", "LINEAR HYP")
+rownames(TABLE_OUT) &lt;- "MSE_OUT (population)"
+TABLE_OUT
+
+#ONE SAMPLE OF SIZE n: FIT BOTH HYPOTHESES ON THE SAMPLE ONLY
+one_sample &lt;- function(n = 2, seed = 123, plot = TRUE) {
+  set.seed(seed)
+  x_s &lt;- runif(n, -1, 1)              #SAMPLE THE INPUTS
+  y_s &lt;- sin(pi * x_s)                #EXACT TARGET VALUES (NO NOISE)
+  c0  &lt;- mean(y_s)                    #BEST CONSTANT ON THE SAMPLE
+  b1  &lt;- sum((x_s - mean(x_s)) * (y_s - mean(y_s))) / sum((x_s - mean(x_s))^2)
+  b0  &lt;- mean(y_s) - b1 * mean(x_s)   #BEST LINE ON THE SAMPLE (SAME AS lm)
+  E_in  &lt;- c(const = mean((c0 - y_s)^2), linear = mean((b0 + b1 * x_s - y_s)^2))
+  E_out &lt;- c(const = mean((c0 - y_DGP)^2), linear = mean((b0 + b1 * x - y_DGP)^2))
+  if (plot) {
+    plot(y_DGP ~ x, type = "l", lty = 2, lwd = 2, ylim = c(-2, 2), ylab = "y",
+         main = paste("One sample of", n, "points, seed", seed))
+    abline(h = 0, lwd = 1)
+    points(x_s, y_s, pch = 16, cex = 1.6)
+    abline(c0, 0, col = "green", lwd = 2)          #CONSTANT HYPOTHESIS
+    abline(b0, b1, col = "blue", lwd = 2)          #LINEAR HYPOTHESIS
+  }
+  rbind(E_in, E_out)
+}
+one_sample(2, seed = 123)
+
+#EXPERIMENT 10: RE-SAMPLE A FEW TIMES
+for (s in 1:4) print(round(one_sample(2, seed = s, plot = FALSE), 3))
+
+#MANY TRIALS: REPEAT THE EXPERIMENT, AVERAGE E_in AND E_out, AND
+#DECOMPOSE THE AVERAGE E_out INTO BIAS^2 + VARIANCE
+run_trials &lt;- function(n = 2, trials = 10000, seed = 123) {
+  set.seed(seed)
+  MSE_IN  &lt;- matrix(NA, trials, 2)
+  MSE_OUT &lt;- matrix(NA, trials, 2)
+  COEF    &lt;- matrix(NA, trials, 3)                 #c0, b0, b1 PER TRIAL
+  for (i in 1:trials) {
+    x_s &lt;- runif(n, -1, 1); y_s &lt;- sin(pi * x_s)
+    c0 &lt;- mean(y_s)
+    b1 &lt;- sum((x_s - mean(x_s)) * (y_s - mean(y_s))) / sum((x_s - mean(x_s))^2)
+    b0 &lt;- mean(y_s) - b1 * mean(x_s)
+    MSE_IN[i, ]  &lt;- c(mean((c0 - y_s)^2), mean((b0 + b1 * x_s - y_s)^2))
+    MSE_OUT[i, ] &lt;- c(mean((c0 - y_DGP)^2), mean((b0 + b1 * x - y_DGP)^2))
+    COEF[i, ]    &lt;- c(c0, b0, b1)
+  }
+  #AVERAGE HYPOTHESIS g_bar(x): THE AVERAGE OF ALL FITTED HYPOTHESES
+  g_bar_const &lt;- mean(COEF[, 1])
+  g_bar_lin   &lt;- mean(COEF[, 2]) + mean(COEF[, 3]) * x
+  bias2 &lt;- c(mean((g_bar_const - y_DGP)^2), mean((g_bar_lin - y_DGP)^2))
+  #VARIANCE: Var[h(x)] ACROSS TRIALS, AVERAGED OVER THE GRID. FOR THE LINE
+  #h(x) = b0 + b1 x, SO Var[h(x)] = Var(b0) + x^2 Var(b1) + 2 x Cov(b0, b1).
+  pv &lt;- function(v) mean((v - mean(v))^2)           #POPULATION VARIANCE
+  pc &lt;- function(u, v) mean((u - mean(u)) * (v - mean(v)))
+  variance &lt;- c(pv(COEF[, 1]),
+                mean(pv(COEF[, 2]) + x^2 * pv(COEF[, 3]) + 2 * x * pc(COEF[, 2], COEF[, 3])))
+  #THE THIRD ROW IS THE GENERALIZATION ERROR: THE GAP E_out - E_in
+  TAB &lt;- rbind(E_in = colMeans(MSE_IN), E_out = colMeans(MSE_OUT),
+               gen_error = colMeans(MSE_OUT) - colMeans(MSE_IN),
+               bias2 = bias2, variance = variance, bias2_plus_var = bias2 + variance)
+  colnames(TAB) &lt;- c("CONSTANT HYP", "LINEAR HYP")
+  list(table = TAB, coef = COEF, g_bar_const = g_bar_const, g_bar_lin = g_bar_lin)
+}
+
+#EXPERIMENT 11: TEN THOUSAND TRIALS WITH n = 2
+res &lt;- run_trials(n = 2, trials = 10000, seed = 123)
+round(res$table, 3)       #E_in FAVORS THE LINE; E_out FAVORS THE CONSTANT
+
+#THE PICTURE FROM THE SLIDES: FIRST 60 HYPOTHESES, THE AVERAGE, +/- 1 SD
+par(mfrow = c(1, 2))
+plot(y_DGP ~ x, type = "l", lty = 2, lwd = 2, ylim = c(-2, 2), main = "Constant hypothesis")
+for (i in 1:60) abline(res$coef[i, 1], 0, col = rgb(0, .5, 0, .15))
+abline(res$g_bar_const, 0, col = "green", lwd = 3)
+sdc &lt;- sqrt(mean((res$coef[, 1] - res$g_bar_const)^2))
+abline(res$g_bar_const + sdc, 0, col = "green", lty = 3); abline(res$g_bar_const - sdc, 0, col = "green", lty = 3)
+plot(y_DGP ~ x, type = "l", lty = 2, lwd = 2, ylim = c(-2, 2), main = "Linear hypothesis")
+for (i in 1:60) abline(res$coef[i, 2], res$coef[i, 3], col = rgb(0, 0, 1, .15))
+lines(x, res$g_bar_lin, col = "blue", lwd = 3)
+sdl &lt;- sqrt(mean((res$coef[, 2] - mean(res$coef[, 2]))^2) + x^2 * mean((res$coef[, 3] - mean(res$coef[, 3]))^2) +
+            2 * x * mean((res$coef[, 2] - mean(res$coef[, 2])) * (res$coef[, 3] - mean(res$coef[, 3]))))
+lines(x, res$g_bar_lin + sdl, col = "blue", lty = 3); lines(x, res$g_bar_lin - sdl, col = "blue", lty = 3)
+par(mfrow = c(1, 1))
+
+#EXPERIMENT 12: MORE DATA. WHERE DOES THE LINE OVERTAKE THE CONSTANT?
+for (n in c(3, 5, 10, 20, 100)) { cat("\nn =", n, "\n"); print(round(run_trials(n, 10000)$table, 3)) }
+
+#LEARNING CURVES: 2,000 TRIALS AT EACH SAMPLE SIZE
+ns &lt;- c(2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100)
+LC &lt;- t(sapply(ns, function(n) { t &lt;- run_trials(n, 2000, seed = 123)$table; c(t["E_in", ], t["E_out", ]) }))
+colnames(LC) &lt;- c("E_in_const", "E_in_lin", "E_out_const", "E_out_lin")
+rownames(LC) &lt;- ns
+round(LC, 3)
+plot(ns, LC[, "E_out_const"], type = "b", log = "x", ylim = c(0, 2), col = "green", lwd = 2,
+     xlab = "sample size n (log scale)", ylab = "MSE", main = "Learning curves")
+lines(ns, LC[, "E_in_const"], type = "b", col = "green", lty = 2, lwd = 2)
+lines(ns, LC[, "E_out_lin"], type = "b", col = "blue", lwd = 2)
+lines(ns, LC[, "E_in_lin"], type = "b", col = "blue", lty = 2, lwd = 2)
+legend("topright", c("E_out constant", "E_in constant", "E_out linear", "E_in linear"),
+       col = c("green", "green", "blue", "blue"), lty = c(1, 2, 1, 2), lwd = 2)
+ns[which(LC[, "E_out_lin"] &lt; LC[, "E_out_const"])[1]]   #SMALLEST n WHERE THE LINE WINS
+
+#EXPERIMENT 13: MONTE CARLO ERROR. RUN EACH LINE TWICE WITHOUT A FIXED SEED.
+round(run_trials(2, 100,    seed = sample(1e6, 1))$table["E_out", ], 3)
+round(run_trials(2, 10000,  seed = sample(1e6, 1))$table["E_out", ], 3)
+round(run_trials(2, 100000, seed = sample(1e6, 1))$table["E_out", ], 3)</code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week04_bias_variance.py <em>numpy, scipy, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py">###########################################################################
+####  WEEK 4: COMPLEXITY AND THE BIAS-VARIANCE TRADEOFF                ####
+####  SIMULATION: SEEDS, A NOISY LINE, AND TWO HYPOTHESES              ####
+####  Requires numpy, scipy and matplotlib. Run it section by section. ####
+###########################################################################
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+
+###########################################################################
+##PART 1: DRAWING RANDOM NUMBERS FROM DISTRIBUTIONS, AND THE RANDOM SEED ##
+###########################################################################
+
+#A PSEUDO-RANDOM GENERATOR IS A DETERMINISTIC RULE. THE SEED IS ITS
+#STARTING STATE: SAME SEED -&gt; SAME SEQUENCE OF DRAWS.
+rng = np.random.default_rng(123)
+print(rng.normal(size=5))          #FIVE DRAWS FROM THE STANDARD NORMAL
+rng = np.random.default_rng(123)
+print(rng.normal(size=5))          #THE SAME FIVE DRAWS (SEED RESET = "LOCKED")
+print(rng.normal(size=5))          #WITHOUT RESETTING: THE SEQUENCE CONTINUES
+
+#A HELPER THAT (1) OPTIONALLY LOCKS THE SEED, (2) SYNTHESIZES n DRAWS FROM
+#A scipy DISTRIBUTION OBJECT, (3) PLOTS THE DENSITY-SCALED HISTOGRAM (OR
+#RELATIVE FREQUENCIES FOR A DISCRETE DISTRIBUTION) WITH THE pdf / pmf
+#OVERLAID, (4) ADDS DOTTED LINES AT THE SAMPLE MEAN (ORANGE) AND MEDIAN
+#(PURPLE), AND (5) RETURNS THE SAMPLE MEAN, MEDIAN AND SD.
+_unlocked = np.random.default_rng()                #ONE STREAM FOR "UNLOCKED"
+
+def sim_dist(dist, n, seed=123, lock=True, title="", bins=30, ax=None):
+    rng = np.random.default_rng(seed) if lock else _unlocked
+    x = dist.rvs(size=n, random_state=rng)         #SYNTHESIZE THE DATA
+    discrete = isinstance(dist.dist, stats.rv_discrete)
+    if ax is None:
+        fig, ax = plt.subplots()
+    if discrete:
+        v = np.arange(x.min(), x.max() + 1)
+        freq = np.array([(x == k).mean() for k in v])
+        ax.bar(v, freq, width=0.8, color="0.75")                 #RELATIVE FREQ
+        ax.plot(v, dist.pmf(v), "o", color="red")                #pmf OVERLAID
+        ax.set_ylabel("relative frequency")
+    else:
+        ax.hist(x, bins=bins, density=True, color="0.85", edgecolor="white")
+        grid = np.linspace(x.min(), x.max(), 400)
+        ax.plot(grid, dist.pdf(grid), color="red", lw=2)         #pdf OVERLAID
+        ax.set_ylabel("density")
+    ax.axvline(x.mean(), color="darkorange", ls=":", lw=2)      #SAMPLE MEAN
+    ax.axvline(np.median(x), color="purple", ls=":", lw=2)      #SAMPLE MEDIAN
+    ax.set_title(title); ax.set_xlabel("x")
+    print(title, "first draws:", np.round(x[:6], 3))
+    return {"mean": x.mean(), "median": np.median(x), "sd": x.std(ddof=1)}
+
+#THE DISTRIBUTIONS ON THE PAGE, AS scipy OBJECTS (LOCATION/SCALE FORMS)
+DISTS = {
+    "Uniform(0, 1)":          stats.uniform(loc=0, scale=1),
+    "Normal(0, 1)":           stats.norm(loc=0, scale=1),
+    "Triangular(0, 10, 2)":   stats.triang(c=0.2, loc=0, scale=10),   #c = (peak - a)/(b - a)
+    "Exponential(rate 1)":    stats.expon(scale=1),                   #scale = 1/rate
+    "Chi-squared(3)":         stats.chi2(df=3),
+    "Binomial(20, 0.3)":      stats.binom(n=20, p=0.3),
+    "Poisson(4.5)":           stats.poisson(mu=4.5),
+    "Bernoulli(0.3)":         stats.bernoulli(p=0.3),
+    "Geometric(0.3)":         stats.geom(p=0.3),                      #TRIALS TO FIRST SUCCESS, AS ON THE PAGE
+}
+
+#ONE WINDOW PER DISTRIBUTION, ALL WITH THE SAME LOCKED SEED
+fig, axes = plt.subplots(3, 3, figsize=(13, 10))
+for ax, (name, d) in zip(axes.ravel(), DISTS.items()):
+    print(sim_dist(d, n=1000, title=name, ax=ax))
+fig.tight_layout(); plt.show()
+
+#EXPERIMENT 1: LOCKED VS. UNLOCKED. RUN EACH LINE TWICE.
+sim_dist(stats.norm(), n=100, seed=123)                 #SAME PICTURE TWICE
+sim_dist(stats.norm(), n=100, seed=123, lock=False)     #DIFFERENT EACH TIME
+plt.show()
+
+#EXPERIMENT 2: SAMPLE SIZE. POPULATION MEAN = 3, MEDIAN = chi2.ppf(.5, 3)
+print(stats.chi2(df=3).median())
+for n in [10, 100, 1000, 100000]:
+    print(n, sim_dist(stats.chi2(df=3), n=n, seed=123, title=f"Chi-squared(3), n = {n}"))
+plt.show()
+
+#EXPERIMENT 3: MEAN VS. MEDIAN (RIGHT SKEW PULLS THE MEAN RIGHT)
+sim_dist(stats.expon(scale=1), n=10000, title="Exponential(1)")
+sim_dist(stats.triang(c=0.9, loc=0, scale=10), n=10000, title="Triangular, peak near the top")
+plt.show()
+
+#EXPERIMENT 4: A MASS FUNCTION. THE MEAN NEED NOT BE A POSSIBLE VALUE.
+print(sim_dist(stats.poisson(mu=4.5), n=1000, title="Poisson(4.5)"))
+plt.show()
+
+###########################################################################
+##PART 2: SYNTHESIZING A LINEAR DGP WITH NOISE                           ##
+###########################################################################
+
+B_0, B_1, SIGMA = 2.0, 1.0, 1.0          #POPULATION PARAMETERS (THE "TRUTH")
+
+#A FIXED HOLDOUT SET OF 10,000 FRESH DRAWS FROM THE SAME DGP, USED TO
+#ESTIMATE OUT-OF-SAMPLE ERROR. IT IS REBUILT WHEN THE DGP CHANGES.
+def make_holdout(b0, b1, sigma, n=10000):
+    r = np.random.default_rng(20261014)
+    x = r.uniform(0, 5, n)
+    return x, b0 + b1 * x + r.normal(0, sigma, n)
+
+HOLDOUT = make_holdout(B_0, B_1, SIGMA)
+
+def ols(x, y):
+    """Least-squares intercept and slope (the same numbers np.polyfit gives)."""
+    xb, yb = x.mean(), y.mean()
+    b1 = np.sum((x - xb) * (y - yb)) / np.sum((x - xb) ** 2)
+    return yb - b1 * xb, b1
+
+#SYNTHESIZE ONE SAMPLE OF SIZE n, FIT A LINE, SCORE IT, PLOT IT.
+#x AND THE NOISE COME FROM SEPARATE STREAMS (seed AND seed + 1) SO THAT
+#GROWING n WITH THE SAME SEED KEEPS THE FIRST OBSERVATIONS WHERE THEY WERE.
+def sim_line(n, seed, b0=B_0, b1=B_1, sigma=SIGMA, plot=True, holdout=None):
+    x = np.random.default_rng(seed).uniform(0, 5, n)            #INPUTS
+    e = np.random.default_rng(seed + 1).normal(0, sigma, n)     #NOISE
+    y = b0 + b1 * x + e                                          #THE DGP
+    a, b = ols(x, y)                                             #FITTED LINE
+    E_in = np.sqrt(np.mean((y - (a + b * x)) ** 2))              #IN-SAMPLE RMSE
+    hx, hy = HOLDOUT if holdout is None else holdout
+    E_out = np.sqrt(np.mean((hy - (a + b * hx)) ** 2))           #HOLDOUT RMSE
+    #RMSE BETWEEN THE FITTED LINE AND THE TRUE LINE OVER x IN [0, 5]:
+    #mean of (d0 + d1*x)^2 with x uniform on [0, 5] = d0^2 + 5 d0 d1 + (25/3) d1^2
+    d0, d1 = a - b0, b - b1
+    dist = np.sqrt(d0**2 + 5 * d0 * d1 + 25 / 3 * d1**2)
+    if plot:
+        lo, hi = min(b0, b0 + 5 * b1) - 3.5 * sigma, max(b0, b0 + 5 * b1) + 3.5 * sigma
+        plt.figure(); plt.scatter(x, y, color="0.3", zorder=3)
+        plt.plot([0, 5], [b0, b0 + 5 * b1], color="red", lw=2, label="population line")
+        plt.plot([0, 5], [a, a + 5 * b], color="blue", lw=2, label="fitted line")
+        plt.xlim(0, 5); plt.ylim(lo, hi); plt.legend(); plt.title(f"n = {n}, seed = {seed}")
+    return dict(n=n, seed=seed, b0_hat=a, b1_hat=b, E_in=E_in, dist=dist, E_out=E_out, sigma=sigma)
+
+#EXPERIMENT 5: TWO POINTS, A PERFECT FIT, AND THE WRONG SIGN. THE PAGE'S
+#DEFAULT SEED WILL NOT REPRODUCE ITS TWO POINTS HERE (DIFFERENT GENERATOR),
+#SO SEARCH SEEDS UNTIL THE FITTED SLOPE HAS THE OPPOSITE SIGN FROM THE TRUTH.
+s = 1234
+while True:
+    s += 1
+    if np.sign(sim_line(2, seed=s, plot=False)["b1_hat"]) != np.sign(B_1):
+        break
+flipped_seed = s
+print(sim_line(2, seed=flipped_seed))        #E_in = 0, SLOPE HAS THE WRONG SIGN
+plt.show()
+
+#EXPERIMENT 6: PERFECT FITS, EVERY TIME (E_in = 0 FOR ANY SEED)
+for s in range(1, 11):
+    print(sim_line(2, seed=s, plot=False))
+
+#EXPERIMENT 7: OVERCOME THE NOISE FROM THE FLIPPED SEED
+for n in [2, 5, 10, 50, 100, 1000]:
+    r = sim_line(n, seed=flipped_seed)
+    print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
+plt.show()                                   #E_out APPROACHES sigma, NOT ZERO
+
+#EXPERIMENT 8: TURN UP THE NOISE
+hold3 = make_holdout(B_0, B_1, 3.0)
+for n in [10, 100, 1000]:
+    r = sim_line(n, seed=1234, sigma=3.0, plot=False, holdout=hold3)
+    print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
+
+#EXPERIMENT 9: ONE HUNDRED RE-SAMPLES, OVERLAID
+def overlay(n, ax):
+    slopes = []
+    for s in range(1, 101):
+        r = sim_line(n, seed=1000 + s, plot=False)
+        ax.plot([0, 5], [r["b0_hat"], r["b0_hat"] + 5 * r["b1_hat"]], color="blue", alpha=0.15)
+        slopes.append(r["b1_hat"])
+    ax.plot([0, 5], [B_0, B_0 + 5 * B_1], color="red", lw=3)
+    ax.set_xlim(0, 5); ax.set_ylim(-2, 10); ax.set_title(f"100 fitted lines, n = {n}")
+    slopes = np.array(slopes)
+    #THE MEDIAN IS THE BETTER SUMMARY OF THE CENTER AT n = 2: ONE SAMPLE WITH
+    #NEARLY COINCIDENT INPUTS CAN GIVE A HUGE SLOPE THAT DOMINATES THE MEAN
+    return dict(median_slope=np.median(slopes), mean_slope=slopes.mean(), sd_slope=slopes.std(ddof=1),
+                share_wrong_sign=np.mean(np.sign(slopes) != np.sign(B_1)))
+
+fig, axes = plt.subplots(2, 2, figsize=(11, 8))
+for ax, n in zip(axes.ravel(), [2, 5, 20, 100]):
+    print(n, overlay(n, ax))
+fig.tight_layout(); plt.show()
+
+###########################################################################
+##PART 3: COMPLEXITY AND THE BIAS-VARIANCE TRADEOFF                      ##
+##  DETERMINISTIC TARGET sin(pi*x) ON [-1, 1]; CONSTANT VS. LINEAR        ##
+###########################################################################
+
+#THE "FULL POPULATION": A GRID OVER THE DOMAIN OF x
+x_grid = np.arange(-1, 1 + 1e-9, 0.001)
+y_DGP = np.sin(np.pi * x_grid)                 #DETERMINISTIC TARGET (NO NOISE)
+
+#BEST CONSTANT AND BEST LINEAR HYPOTHESIS ON THE ENTIRE POPULATION
+h0_o = np.full_like(x_grid, y_DGP.mean())                  #CONSTANT (FLAT)
+a_o, b_o = ols(x_grid, y_DGP); h1_o = a_o + b_o * x_grid   #LINEAR (WITH SLOPE)
+print("population MSE_out: constant", np.mean((h0_o - y_DGP) ** 2),   #ABOUT 0.50
+      " linear", np.mean((h1_o - y_DGP) ** 2))                        #ABOUT 0.20
+plt.figure(); plt.plot(x_grid, y_DGP, "k--", lw=2, label="target")
+plt.plot(x_grid, h0_o, color="green", lw=2, label="best constant")
+plt.plot(x_grid, h1_o, color="blue", lw=2, label="best line"); plt.legend(); plt.show()
+
+#ONE SAMPLE OF SIZE n: FIT BOTH HYPOTHESES ON THE SAMPLE ONLY
+def one_sample(n=2, seed=123, plot=True):
+    rng = np.random.default_rng(seed)
+    x_s = rng.uniform(-1, 1, n)                  #SAMPLE THE INPUTS
+    y_s = np.sin(np.pi * x_s)                    #EXACT TARGET VALUES (NO NOISE)
+    c0 = y_s.mean()                              #BEST CONSTANT ON THE SAMPLE
+    b0, b1 = ols(x_s, y_s)                       #BEST LINE ON THE SAMPLE
+    E_in = dict(const=np.mean((c0 - y_s) ** 2), linear=np.mean((b0 + b1 * x_s - y_s) ** 2))
+    E_out = dict(const=np.mean((c0 - y_DGP) ** 2), linear=np.mean((b0 + b1 * x_grid - y_DGP) ** 2))
+    if plot:
+        plt.figure(); plt.plot(x_grid, y_DGP, "k--", lw=2); plt.axhline(0, color="0.6", lw=1)
+        plt.scatter(x_s, y_s, color="k", s=60, zorder=3)
+        plt.axhline(c0, color="green", lw=2)                       #CONSTANT HYPOTHESIS
+        plt.plot([-1, 1], [b0 - b1, b0 + b1], color="blue", lw=2)  #LINEAR HYPOTHESIS
+        plt.ylim(-2, 2); plt.title(f"One sample of {n} points, seed {seed}")
+    return E_in, E_out
+
+print(one_sample(2, seed=123)); plt.show()
+
+#EXPERIMENT 10: RE-SAMPLE A FEW TIMES
+for s in range(1, 5):
+    print(one_sample(2, seed=s, plot=False))
+
+#MANY TRIALS: REPEAT THE EXPERIMENT, AVERAGE E_in AND E_out, AND
+#DECOMPOSE THE AVERAGE E_out INTO BIAS^2 + VARIANCE
+def run_trials(n=2, trials=10000, seed=123):
+    rng = np.random.default_rng(seed)
+    X = rng.uniform(-1, 1, (trials, n)); Y = np.sin(np.pi * X)       #ALL SAMPLES AT ONCE
+    xb, yb = X.mean(1), Y.mean(1)
+    c0 = yb                                                           #CONSTANT PER TRIAL
+    b1 = ((X - xb[:, None]) * (Y - yb[:, None])).sum(1) / ((X - xb[:, None]) ** 2).sum(1)
+    b0 = yb - b1 * xb                                                 #LINE PER TRIAL
+    E_in = np.array([np.mean((c0[:, None] - Y) ** 2), np.mean((b0[:, None] + b1[:, None] * X - Y) ** 2)])
+    #E_out FOR EVERY TRIAL ON THE GRID, IN CHUNKS TO KEEP MEMORY SMALL
+    e_out_c = np.empty(trials); e_out_l = np.empty(trials)
+    for i in range(0, trials, 2000):
+        sl = slice(i, i + 2000)
+        e_out_c[sl] = np.mean((c0[sl, None] - y_DGP) ** 2, axis=1)
+        e_out_l[sl] = np.mean((b0[sl, None] + b1[sl, None] * x_grid - y_DGP) ** 2, axis=1)
+    E_out = np.array([e_out_c.mean(), e_out_l.mean()])
+    #AVERAGE HYPOTHESIS g_bar(x): THE AVERAGE OF ALL FITTED HYPOTHESES
+    g_bar_const = c0.mean(); g_bar_lin = b0.mean() + b1.mean() * x_grid
+    bias2 = np.array([np.mean((g_bar_const - y_DGP) ** 2), np.mean((g_bar_lin - y_DGP) ** 2)])
+    #VARIANCE: Var[h(x)] ACROSS TRIALS, AVERAGED OVER THE GRID. FOR THE LINE
+    #h(x) = b0 + b1 x, SO Var[h(x)] = Var(b0) + x^2 Var(b1) + 2 x Cov(b0, b1).
+    var_lin_x = b0.var() + x_grid**2 * b1.var() + 2 * x_grid * np.mean((b0 - b0.mean()) * (b1 - b1.mean()))
+    variance = np.array([c0.var(), var_lin_x.mean()])
+    #THE THIRD ROW IS THE GENERALIZATION ERROR: THE GAP E_out - E_in
+    table = np.vstack([E_in, E_out, E_out - E_in, bias2, variance, bias2 + variance])
+    return dict(table=table, c0=c0, b0=b0, b1=b1, g_bar_const=g_bar_const, g_bar_lin=g_bar_lin, var_lin_x=var_lin_x)
+
+def show_table(res, n, trials):
+    print(f"\n{trials} trials, n = {n}        CONSTANT    LINEAR")
+    for name, row in zip(["E_in", "E_out", "E_out-E_in", "bias^2", "variance", "bias^2+var"], res["table"]):
+        print(f"{name:12s} {row[0]:10.3f} {row[1]:10.3f}")
+
+#EXPERIMENT 11: TEN THOUSAND TRIALS WITH n = 2
+res = run_trials(n=2, trials=10000, seed=123)
+show_table(res, 2, 10000)             #E_in FAVORS THE LINE; E_out FAVORS THE CONSTANT
+
+#THE PICTURE FROM THE SLIDES: FIRST 60 HYPOTHESES, THE AVERAGE, +/- 1 SD
+fig, (axc, axl) = plt.subplots(1, 2, figsize=(12, 5))
+for ax in (axc, axl):
+    ax.plot(x_grid, y_DGP, "k--", lw=2); ax.set_ylim(-2, 2)
+for i in range(60):
+    axc.axhline(res["c0"][i], color="green", alpha=0.15)
+    axl.plot([-1, 1], [res["b0"][i] - res["b1"][i], res["b0"][i] + res["b1"][i]], color="blue", alpha=0.15)
+sdc = res["c0"].std()
+axc.axhline(res["g_bar_const"], color="green", lw=3)
+axc.fill_between(x_grid, res["g_bar_const"] - sdc, res["g_bar_const"] + sdc, color="green", alpha=0.2)
+axc.set_title("Constant hypothesis")
+sdl = np.sqrt(res["var_lin_x"])
+axl.plot(x_grid, res["g_bar_lin"], color="blue", lw=3)
+axl.fill_between(x_grid, res["g_bar_lin"] - sdl, res["g_bar_lin"] + sdl, color="blue", alpha=0.2)
+axl.set_title("Linear hypothesis"); plt.show()
+
+#EXPERIMENT 12: MORE DATA. WHERE DOES THE LINE OVERTAKE THE CONSTANT?
+for n in [3, 5, 10, 20, 100]:
+    show_table(run_trials(n, 10000), n, 10000)
+
+#LEARNING CURVES: 2,000 TRIALS AT EACH SAMPLE SIZE
+ns = [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100]
+LC = np.array([run_trials(n, 2000, seed=123)["table"][:2].ravel() for n in ns])  #E_in_c, E_in_l, E_out_c, E_out_l
+plt.figure()
+plt.plot(ns, LC[:, 2], "o-", color="green", lw=2, label="E_out constant")
+plt.plot(ns, LC[:, 0], "o--", color="green", lw=2, label="E_in constant")
+plt.plot(ns, LC[:, 3], "o-", color="blue", lw=2, label="E_out linear")
+plt.plot(ns, LC[:, 1], "o--", color="blue", lw=2, label="E_in linear")
+plt.xscale("log"); plt.ylim(0, 2); plt.xlabel("sample size n (log scale)"); plt.ylabel("MSE")
+plt.title("Learning curves"); plt.legend(); plt.show()
+print("smallest n where the line wins out of sample:", ns[int(np.argmax(LC[:, 3] &lt; LC[:, 2]))])
+
+#EXPERIMENT 13: MONTE CARLO ERROR. RUN EACH LINE TWICE WITHOUT A FIXED SEED.
+for trials in [100, 10000, 100000]:
+    print(trials, np.round(run_trials(2, trials, seed=np.random.randint(1e6))["table"][1], 3))</code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'–';
+const fmtN=v=>v.toLocaleString('en-US');
+const signed=v=>Number.isFinite(v)?((v>0?'+':'')+v.toFixed(3)):'–';
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel'),bar:g('--bar')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function newSeed(){return Math.floor(Math.random()*999999)+1;}
+function normal(u){const u1=1-u(),u2=u();return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);}
+function lgamma(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function gammaincP(a,x){ /* regularized lower incomplete gamma */
+  if(x<=0)return 0; if(x<a+1){let sum=1/a,del=sum,ap=a;for(let i=0;i<500;i++){ap+=1;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-14)break;}return sum*Math.exp(-x+a*Math.log(x)-lgamma(a));}
+  let b=x+1-a,c=1/1e-300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-14)break;}
+  return 1-Math.exp(-x+a*Math.log(x)-lgamma(a))*h;}
+function bisect(f,lo,hi){for(let i=0;i<80;i++){const m=(lo+hi)/2;if(f(m)<0)lo=m;else hi=m;}return (lo+hi)/2;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return fmtN(Math.round(v));if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+function mean(arr){let s=0;for(let i=0;i<arr.length;i++)s+=arr[i];return s/arr.length;}
+function sdev(arr){const m=mean(arr);let s=0;for(let i=0;i<arr.length;i++){const d=arr[i]-m;s+=d*d;}return Math.sqrt(s/(arr.length-1));}
+function median(arr){const a=Float64Array.from(arr).sort();const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??48,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?36:24);
+  const pw=w-L-R,ph=h-T-B;
+  const xs=o.xscale||(x=>x);
+  const X=x=>L+(xs(x)-xs(o.xmin))/(xs(o.xmax)-xs(o.xmin))*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=o.yticks||niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(o.xfmt?o.xfmt(v):tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  const vline=(x,color,label,side)=>{ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.restore();
+    if(label){ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textBaseline='top';ctx.textAlign=side==='left'?'right':'left';ctx.fillText(label,X(x)+(side==='left'?-4:4),T+2);ctx.restore();}};
+  const curve=(f,color,width,dash,n)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();const N=n||400;let pen=false;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}const yy=Math.max(o.ymin-5*(o.ymax-o.ymin),Math.min(o.ymax+5*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.restore();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(X(x1),Y(y1));ctx.lineTo(X(x2),Y(y2));ctx.stroke();ctx.restore();};
+  const dot=(x,y,color,r)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||3.5,0,2*Math.PI);ctx.fill();ctx.restore();};
+  return{ctx,X,Y,L,T,pw,ph,w,h,th,clip,unclip,vline,curve,seg,dot};
+}
+function onResize(canvases,fn){const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+const redrawAll=[];
+mq.addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ segmented helpers */
+function segSet(segEl,attr,value){segEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+
+/* ============================================================ PART 1: distributions */
+const DIST={
+  uniform:{name:'Uniform',title:(p)=>`Uniform(a = ${p.a}, b = ${p.b})`,discrete:false,
+    params:[{k:'a',label:'a (minimum)',v:0,step:0.5},{k:'b',label:'b (maximum)',v:1,step:0.5}],
+    formula:'pdf: f(x) = 1/(b − a) for a ≤ x ≤ b',
+    valid:p=>p.b>p.a,range:p=>[p.a-0.15*(p.b-p.a),p.b+0.15*(p.b-p.a)],support:p=>[p.a,p.b],
+    pdf:(x,p)=>(x>=p.a&&x<=p.b)?1/(p.b-p.a):0,draw:(u,p)=>p.a+(p.b-p.a)*u(),
+    mean:p=>(p.a+p.b)/2,median:p=>(p.a+p.b)/2,sd:p=>(p.b-p.a)/Math.sqrt(12)},
+  normal:{name:'Normal',title:(p)=>`Normal(μ = ${p.mu}, σ = ${p.sigma})`,discrete:false,
+    params:[{k:'mu',label:'μ (mean)',v:0,step:0.5},{k:'sigma',label:'σ (sd)',v:1,step:0.5,min:0.01}],
+    formula:'pdf: f(x) = (1/(σ√(2π))) · exp(−(x − μ)² / (2σ²))',
+    valid:p=>p.sigma>0,range:p=>[p.mu-4.5*p.sigma,p.mu+4.5*p.sigma],
+    pdf:(x,p)=>Math.exp(-0.5*((x-p.mu)/p.sigma)**2)/(p.sigma*Math.sqrt(2*Math.PI)),draw:(u,p)=>p.mu+p.sigma*normal(u),
+    mean:p=>p.mu,median:p=>p.mu,sd:p=>p.sigma},
+  triangular:{name:'Triangular',title:(p)=>`Triangular(a = ${p.a}, b = ${p.b}, c = ${p.c})`,discrete:false,
+    params:[{k:'a',label:'a (minimum)',v:0,step:0.5},{k:'b',label:'b (maximum)',v:10,step:0.5},{k:'c',label:'c (peak)',v:2,step:0.5}],
+    formula:'pdf rises linearly from a to the peak c, then falls linearly to b',
+    valid:p=>p.b>p.a&&p.c>=p.a&&p.c<=p.b,range:p=>[p.a-0.15*(p.b-p.a),p.b+0.15*(p.b-p.a)],support:p=>[p.a,p.b],
+    pdf:(x,p)=>{if(x<p.a||x>p.b)return 0;if(x<p.c)return 2*(x-p.a)/((p.b-p.a)*(p.c-p.a));if(x>p.c)return 2*(p.b-x)/((p.b-p.a)*(p.b-p.c));return 2/(p.b-p.a);},
+    draw:(u,p)=>{const v=u();const F=(p.c-p.a)/(p.b-p.a);return v<F?p.a+Math.sqrt(v*(p.b-p.a)*(p.c-p.a)):p.b-Math.sqrt((1-v)*(p.b-p.a)*(p.b-p.c));},
+    mean:p=>(p.a+p.b+p.c)/3,median:p=>p.c>=(p.a+p.b)/2?p.a+Math.sqrt((p.b-p.a)*(p.c-p.a)/2):p.b-Math.sqrt((p.b-p.a)*(p.b-p.c)/2),
+    sd:p=>Math.sqrt((p.a*p.a+p.b*p.b+p.c*p.c-p.a*p.b-p.a*p.c-p.b*p.c)/18)},
+  exponential:{name:'Exponential',title:(p)=>`Exponential(λ = ${p.lambda})`,discrete:false,
+    params:[{k:'lambda',label:'λ (rate)',v:1,step:0.25,min:0.01}],
+    formula:'pdf: f(x) = λ · exp(−λx) for x ≥ 0',
+    valid:p=>p.lambda>0,range:p=>[0,-Math.log(1e-4)/p.lambda],
+    pdf:(x,p)=>x<0?0:p.lambda*Math.exp(-p.lambda*x),draw:(u,p)=>-Math.log(1-u())/p.lambda,
+    mean:p=>1/p.lambda,median:p=>Math.LN2/p.lambda,sd:p=>1/p.lambda},
+  chisq:{name:'Chi-squared',title:(p)=>`Chi-squared(k = ${p.k})`,discrete:false,
+    params:[{k:'k',label:'k (degrees of freedom)',v:3,step:1,min:1,max:50,int:true}],
+    formula:'pdf: f(x) = x^(k/2 − 1) · exp(−x/2) / (2^(k/2) · Γ(k/2)) for x ≥ 0',
+    valid:p=>p.k>=1&&p.k<=50&&Number.isInteger(p.k),range:p=>[0,bisect(x=>gammaincP(p.k/2,x/2)-0.9999,0,p.k+20*Math.sqrt(2*p.k)+40)],
+    pdf:(x,p)=>x<=0?(p.k===2?0.5:0):Math.exp((p.k/2-1)*Math.log(x)-x/2-(p.k/2)*Math.LN2-lgamma(p.k/2)),
+    draw:(u,p)=>{let s=0;for(let i=0;i<p.k;i++){const z=normal(u);s+=z*z;}return s;},
+    mean:p=>p.k,median:p=>bisect(x=>gammaincP(p.k/2,x/2)-0.5,0,p.k+10*Math.sqrt(2*p.k)+10),sd:p=>Math.sqrt(2*p.k)},
+  binomial:{name:'Binomial',title:(p)=>`Binomial(n = ${p.n}, p = ${p.p})`,discrete:true,
+    params:[{k:'n',label:'n (trials)',v:20,step:1,min:1,max:200,int:true},{k:'p',label:'p (success prob.)',v:0.3,step:0.05,min:0,max:1}],
+    formula:'pmf: P(X = k) = C(n, k) · p^k · (1 − p)^(n − k), k = 0, …, n',
+    valid:p=>p.n>=1&&p.n<=200&&Number.isInteger(p.n)&&p.p>=0&&p.p<=1,range:p=>{if(p.n<=40)return[-0.5,p.n+0.5];const sd=Math.sqrt(p.n*p.p*(1-p.p));return[Math.max(-0.5,Math.floor(p.n*p.p-5*sd)-0.5),Math.min(p.n+0.5,Math.ceil(p.n*p.p+5*sd)+0.5)];},
+    pmf:(k,p)=>{if(k<0||k>p.n||!Number.isInteger(k))return 0;if(p.p===0)return k===0?1:0;if(p.p===1)return k===p.n?1:0;return Math.exp(lgamma(p.n+1)-lgamma(k+1)-lgamma(p.n-k+1)+k*Math.log(p.p)+(p.n-k)*Math.log(1-p.p));},
+    draw:(u,p)=>{let s=0;for(let i=0;i<p.n;i++)if(u()<p.p)s++;return s;},
+    mean:p=>p.n*p.p,median:p=>{let c=0;for(let k=0;k<=p.n;k++){c+=DIST.binomial.pmf(k,p);if(c>=0.5)return k;}return p.n;},sd:p=>Math.sqrt(p.n*p.p*(1-p.p))},
+  poisson:{name:'Poisson',title:(p)=>`Poisson(λ = ${p.lambda})`,discrete:true,
+    params:[{k:'lambda',label:'λ (mean rate)',v:4.5,step:0.5,min:0.1,max:60}],
+    formula:'pmf: P(X = k) = λ^k · exp(−λ) / k!, k = 0, 1, 2, …',
+    valid:p=>p.lambda>0&&p.lambda<=60,range:p=>{let c=0,k=0;for(;k<2000;k++){c+=DIST.poisson.pmf(k,p);if(c>=0.9999)break;}return[-0.5,Math.max(k,Math.ceil(p.lambda)+2)+1.5];},
+    pmf:(k,p)=>(k<0||!Number.isInteger(k))?0:Math.exp(k*Math.log(p.lambda)-p.lambda-lgamma(k+1)),
+    draw:(u,p)=>{const L=Math.exp(-p.lambda);let k=0,pr=1;do{k++;pr*=u();}while(pr>L);return k-1;},
+    mean:p=>p.lambda,median:p=>{let c=0;for(let k=0;k<1000;k++){c+=DIST.poisson.pmf(k,p);if(c>=0.5)return k;}return 0;},sd:p=>Math.sqrt(p.lambda)},
+  bernoulli:{name:'Bernoulli',title:(p)=>`Bernoulli(p = ${p.p})`,discrete:true,
+    params:[{k:'p',label:'p (success prob.)',v:0.3,step:0.05,min:0,max:1}],
+    formula:'pmf: P(X = 1) = p, P(X = 0) = 1 − p',
+    valid:p=>p.p>=0&&p.p<=1,range:p=>[-0.75,1.75],
+    pmf:(k,p)=>k===1?p.p:k===0?1-p.p:0,draw:(u,p)=>u()<p.p?1:0,
+    mean:p=>p.p,median:p=>p.p<0.5?0:p.p>0.5?1:0.5,sd:p=>Math.sqrt(p.p*(1-p.p))},
+  geometric:{name:'Geometric',title:(p)=>`Geometric(p = ${p.p})`,discrete:true,
+    params:[{k:'p',label:'p (success prob.)',v:0.3,step:0.05,min:0.01,max:1}],
+    formula:'pmf: P(X = k) = (1 − p)^(k − 1) · p, k = 1, 2, … (trials until the first success)',
+    valid:p=>p.p>0&&p.p<=1,range:p=>[0.5,(p.p>=1?2:Math.max(Math.ceil(Math.log(1e-4)/Math.log(1-p.p)),Math.ceil(1/p.p)+2))+0.5],
+    pmf:(k,p)=>(k<1||!Number.isInteger(k))?0:Math.pow(1-p.p,k-1)*p.p,
+    draw:(u,p)=>p.p>=1?1:Math.floor(Math.log(1-u())/Math.log(1-p.p))+1,
+    mean:p=>1/p.p,median:p=>p.p>=1?1:Math.ceil(-1/Math.log2(1-p.p)),sd:p=>Math.sqrt(1-p.p)/p.p},
+};
+const D={dist:'normal',params:{},n:100,bins:30,seed:123,lock:false,data:null,usedSeed:123};
+function dParamsRender(){const def=DIST[D.dist];D.params={};const box=$('d-params');box.innerHTML='';
+  def.params.forEach(pr=>{D.params[pr.k]=pr.v;const g=document.createElement('div');g.className='g';const lab=document.createElement('span');lab.textContent=pr.label;const inp=document.createElement('input');inp.type='number';inp.step=pr.step;inp.value=pr.v;inp.id='d-p-'+pr.k;if(pr.min!=null)inp.min=pr.min;if(pr.max!=null)inp.max=pr.max;inp.setAttribute('aria-label',pr.label);
+    inp.addEventListener('input',()=>{let v=parseFloat(inp.value);if(!Number.isFinite(v))return;if(pr.int)v=Math.round(v);D.params[pr.k]=v;dGenerate(false);});
+    g.appendChild(lab);g.appendChild(inp);box.appendChild(g);});
+  $('d-formula').textContent=def.formula;}
+function dSetParams(params){const def=DIST[D.dist];def.params.forEach(pr=>{if(params&&params[pr.k]!=null){D.params[pr.k]=params[pr.k];const inp=$('d-p-'+pr.k);if(inp)inp.value=params[pr.k];}});}
+function dGenerate(fresh){
+  const def=DIST[D.dist];const p=D.params;
+  if(!def.valid(p)){$('d-status').textContent='These parameters are not valid for the '+def.name+' distribution. Check the hint under the distribution list.';return;}
+  if(fresh&&!D.lock){D.seed=newSeed();$('d-seed').value=D.seed;}
+  D.usedSeed=D.seed;const u=mulberry32(D.seed);
+  const n=D.n;const x=new Float64Array(n);for(let i=0;i<n;i++)x[i]=def.draw(u,p);
+  D.data=x;dDraw();
+  const lockTxt=D.lock?'locked':'unlocked';
+  $('d-status').textContent=`Seed ${fmtN(D.seed)} (${lockTxt}). ${fmtN(n)} draws from ${def.title(p)}.`;
+}
+function dDraw(){
+  const def=DIST[D.dist];const p=D.params;const x=D.data;if(!x)return;const n=x.length;
+  // The axes depend only on the distribution, its parameters, n and the bin count,
+  // never on the particular draws, so re-sampling moves the bars but not the frame.
+  let [xmin,xmax]=def.range(p);
+  if(def.support&&!def.discrete){ /* align bin edges with the ends of the support so the edge bars are full bins */
+    const [a,b]=def.support(p);const wb=(b-a)/D.bins;const padBins=Math.max(1,Math.round(0.15*D.bins));xmin=a-padBins*wb;xmax=b+padBins*wb;}
+  const pm=def.mean(p),pmed=def.median(p),psd=def.sd(p);
+  const sm=mean(x),smed=median(x),ssd=sdev(x);
+  $('d-hist-title').textContent=`${def.discrete?'Relative frequency':'Histogram'} of ${fmtN(n)} draws from ${def.title(p)}, with the ${def.discrete?'pmf':'pdf'} overlaid`;
+  const density=def.discrete?(k=>def.pmf(k,p)):(v=>def.pdf(v,p));
+  const B=def.support&&!def.discrete?D.bins+2*Math.max(1,Math.round(0.15*D.bins)):D.bins;const w=def.discrete?1:(xmax-xmin)/B;
+  // expected peak bar height: the largest bin probability divided by the bin width
+  let peak=0;
+  if(def.discrete){for(let k=Math.ceil(xmin);k<=Math.floor(xmax);k++)peak=Math.max(peak,density(k));}
+  else{for(let j=0;j<B;j++){let mass=0;for(let s=0;s<20;s++){const v=xmin+(j+(s+0.5)/20)*w;const d=density(v);if(Number.isFinite(d))mass+=d*w/20;}peak=Math.max(peak,mass/w);}}
+  // histogram over the fixed range; draws beyond it are counted but not drawn
+  let bars=[],outside=0;
+  if(def.discrete){const counts=new Map();for(let i=0;i<n;i++){if(x[i]<xmin||x[i]>xmax){outside++;continue;}counts.set(x[i],(counts.get(x[i])||0)+1);}for(const [k,c] of counts)bars.push({x0:k-0.5,x1:k+0.5,h:c/n});}
+  else{const counts=new Int32Array(B);for(let i=0;i<n;i++){if(x[i]<xmin||x[i]>xmax){outside++;continue;}let j=Math.floor((x[i]-xmin)/w);if(j>=B)j=B-1;counts[j]++;}
+    for(let j=0;j<B;j++)bars.push({x0:xmin+j*w,x1:xmin+(j+1)*w,h:counts[j]/(n*w)});}
+  // y range: room above the expected peak for the sampling noise of the peak bin
+  const lam=n*peak*w;const bound=peak+(3*Math.sqrt(lam)+2)/(n*w);
+  let yTop=Math.max(1.3*peak,bound)||1;if(def.discrete)yTop=Math.min(1.05,yTop);
+  $('d-note').textContent=outside?`${fmtN(outside)} of ${fmtN(n)} draws fall beyond the axis range and are not drawn.`:'';
+  // --- sample panel
+  const intTicks=()=>{const lo=Math.ceil(xmin),hi=Math.floor(xmax);const step=Math.max(1,Math.ceil((hi-lo+1)/12));const t=[];for(let k=lo;k<=hi;k+=step)t.push(k);return t;};
+  {const F=frame($('d-hist'),{xmin,xmax,ymin:0,ymax:yTop,xlabel:'x',ylabel:def.discrete?'relative frequency':'density',xticks:def.discrete?intTicks():undefined});
+   F.clip();F.ctx.fillStyle=F.th.bar;
+   for(const b of bars){if(b.h<=0||!SH('d-hist','bar'))continue;const x0=F.X(b.x0),x1=F.X(b.x1);const gap=def.discrete?Math.min(3,(x1-x0)*.15):0.5;F.ctx.fillRect(x0+gap,F.Y(b.h),Math.max(1,x1-x0-2*gap),F.Y(0)-F.Y(b.h));}
+   if(!SH('d-hist','pdf')){}
+   else if(def.discrete){for(let k=Math.ceil(xmin);k<=Math.floor(xmax);k++){const d=density(k);if(d<=0)continue;F.seg(k,0,k,d,alpha(F.th.truth,.55),2);F.dot(k,d,F.th.truth,4);}}
+   else{F.curve(v=>density(v),F.th.truth,2.5,null,600);}
+   F.unclip();
+   const same=Math.abs(sm-smed)<1e-6*(1+Math.abs(sm));
+   if(SH('d-hist','mean'))F.vline(sm,F.th.mean,same&&SH('d-hist','median')?'mean = median':'mean','left');if(SH('d-hist','median'))F.vline(smed,F.th.median,same&&SH('d-hist','mean')?'':'median','right');}
+  // --- table
+  $('d-pmean').textContent=fmt3(pm);$('d-smean').textContent=fmt3(sm);$('d-dmean').textContent=signed(sm-pm);
+  $('d-pmed').textContent=fmt3(pmed);$('d-smed').textContent=fmt3(smed);$('d-dmed').textContent=signed(smed-pmed);
+  $('d-psd').textContent=fmt3(psd);$('d-ssd').textContent=fmt3(ssd);$('d-dsd').textContent=signed(ssd-psd);
+  const first=[];for(let i=0;i<Math.min(6,n);i++)first.push(def.discrete?String(x[i]):x[i].toFixed(3));
+  $('d-first').innerHTML='<b>First draws:</b> '+first.join(', ')+(n>6?', …':'');
+}
+function dSetN(n){n=Math.max(2,Math.min(1000000,Math.round(n)));D.n=n;$('d-n').value=n;segSet($('d-nseg'),'n',n);}
+function dApply(s){if(s.dist&&DIST[s.dist]){D.dist=s.dist;segSet($('d-dist'),'dist',s.dist);dParamsRender();}
+  if(s.params)dSetParams(s.params);if(s.n)dSetN(s.n);if(s.bins){D.bins=s.bins;$('d-bins').value=s.bins;$('d-bins-v').textContent=s.bins;}
+  if(s.seed!=null){D.seed=s.seed;$('d-seed').value=s.seed;}if(s.lock!=null){D.lock=!!s.lock;$('d-lock').checked=D.lock;}dGenerate(false);}
+// wiring
+$('d-dist').addEventListener('click',e=>{const b=e.target.closest('button[data-dist]');if(!b)return;D.dist=b.dataset.dist;segSet($('d-dist'),'dist',D.dist);dParamsRender();dGenerate(false);});
+$('d-n').addEventListener('change',()=>{const v=parseInt($('d-n').value,10);if(Number.isFinite(v)){dSetN(v);dGenerate(false);}});
+$('d-nseg').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;dSetN(+b.dataset.n);dGenerate(false);});
+$('d-bins').addEventListener('input',()=>{D.bins=+$('d-bins').value;$('d-bins-v').textContent=D.bins;dDraw();});
+$('d-seed').addEventListener('change',()=>{const v=parseInt($('d-seed').value,10);if(Number.isFinite(v)){D.seed=Math.max(0,v);$('d-seed').value=D.seed;dGenerate(false);}});
+$('d-lock').addEventListener('change',()=>{D.lock=$('d-lock').checked;$('d-status').textContent=D.lock?`Seed ${fmtN(D.seed)} locked: Re-sample will reproduce this sample.`:`Seed unlocked: Re-sample will draw a new seed.`;});
+$('d-resample').addEventListener('click',()=>dGenerate(true));
+const D_DEFAULTS={dist:'normal',params:{mu:0,sigma:1},n:100,bins:30,seed:123,lock:false};
+$('d-reset').addEventListener('click',()=>{dApply(D_DEFAULTS);$('d-status').textContent+=' Defaults restored.';});
+dParamsRender();dGenerate(false);
+onResize([$('d-hist')],dDraw);redrawAll.push(dDraw);
+
+/* ============================================================ PART 2: linear DGP */
+const XLO=0,XHI=5;
+const Lb={b0:2,b1:1,sigma:1,n:2,seed:1238,lock:false,overlay:false,sample:null,fit:null,holdout:null,holdKey:'',over:null};
+function lGen(seed,n,b0,b1,sigma){const u=mulberry32(seed);const x=new Float64Array(n),y=new Float64Array(n);for(let i=0;i<n;i++){x[i]=XLO+(XHI-XLO)*u();const e=sigma*normal(u);y[i]=b0+b1*x[i]+e;}return{x,y};}
+function ols(x,y){const n=x.length;let sx=0,sy=0;for(let i=0;i<n;i++){sx+=x[i];sy+=y[i];}const xb=sx/n,yb=sy/n;let sxx=0,sxy=0;for(let i=0;i<n;i++){sxx+=(x[i]-xb)*(x[i]-xb);sxy+=(x[i]-xb)*(y[i]-yb);}
+  const b1=sxx>1e-14?sxy/sxx:NaN;const b0=yb-b1*xb;let sse=0;for(let i=0;i<n;i++){const r=y[i]-(b0+b1*x[i]);sse+=r*r;}return{b0,b1,rmse:Math.sqrt(sse/n)};}
+function lHoldout(){const key=`${Lb.b0}|${Lb.b1}|${Lb.sigma}`;if(Lb.holdKey===key)return Lb.holdout;Lb.holdKey=key;Lb.holdout=lGen(20261014,10000,Lb.b0,Lb.b1,Lb.sigma);return Lb.holdout;}
+function lDistance(b0h,b1h){const d0=b0h-Lb.b0,d1=b1h-Lb.b1;const mx=(XLO+XHI)/2,mx2=(XHI**3-XLO**3)/(3*(XHI-XLO));return Math.sqrt(Math.max(0,d0*d0+2*d0*d1*mx+d1*d1*mx2));}
+function lGenerate(fresh){
+  if(!(Lb.sigma>=0)){$('l-status').textContent='σ must be zero or positive.';return;}
+  if(fresh&&!Lb.lock&&Lb.sample){Lb.seed=newSeed();$('l-seed').value=Lb.seed;}
+  Lb.sample=lGen(Lb.seed,Lb.n,Lb.b0,Lb.b1,Lb.sigma);Lb.fit=ols(Lb.sample.x,Lb.sample.y);
+  if(Lb.overlay){Lb.over=[];for(let i=1;i<=100;i++){const s=lGen(Lb.seed+1000+i,Lb.n,Lb.b0,Lb.b1,Lb.sigma);Lb.over.push(ols(s.x,s.y));}}else Lb.over=null;
+  lDraw();
+  const f=Lb.fit;const flipped=Lb.b1!==0&&Number.isFinite(f.b1)&&Math.sign(f.b1)!==Math.sign(Lb.b1);
+  $('l-status').innerHTML=`Seed ${fmtN(Lb.seed)} (${Lb.lock?'locked':'unlocked'}). n = ${fmtN(Lb.n)}. `+(Lb.n===2?'Two points always lie on a line, so the in-sample RMSE is 0. ':'')+(flipped?'<span class="badge bad">slope has the wrong sign</span>':'');
+}
+function lRefresh(){if(Lb.sample)lGenerate(false);else lDraw();}
+function lDraw(){
+  const S=Lb.sample,f=Lb.fit;
+  const y0=Lb.b0+Lb.b1*XLO,y5=Lb.b0+Lb.b1*XHI;
+  let ymin=Math.min(y0,y5)-3.5*Lb.sigma-0.5,ymax=Math.max(y0,y5)+3.5*Lb.sigma+0.5;
+  if(S)for(let i=0;i<S.y.length;i++){ymin=Math.min(ymin,S.y[i]-0.3);ymax=Math.max(ymax,S.y[i]+0.3);}
+  const F=frame($('l-plot'),{xmin:XLO,xmax:XHI,ymin,ymax,xlabel:'x',ylabel:'y'});
+  F.clip();
+  if(S&&Lb.over&&SH('l-plot','over')){for(const o of Lb.over){if(!Number.isFinite(o.b1))continue;F.seg(XLO,o.b0+o.b1*XLO,XHI,o.b0+o.b1*XHI,alpha(F.th.fit,.14),1.2);}}
+  // residual segments
+  if(S&&Number.isFinite(f.b1)&&SH('l-plot','fit')&&SH('l-plot','sample'))for(let i=0;i<S.x.length;i++){F.seg(S.x[i],S.y[i],S.x[i],f.b0+f.b1*S.x[i],alpha(F.th.dots,.5),1);}
+  if(SH('l-plot','target'))F.seg(XLO,y0,XHI,y5,F.th.truth,5,[2,7]);
+  if(S&&Number.isFinite(f.b1)&&SH('l-plot','fit'))F.seg(XLO,f.b0+f.b1*XLO,XHI,f.b0+f.b1*XHI,F.th.fit,2.5);
+  if(S&&SH('l-plot','sample')){const r=S.x.length>200?2:S.x.length>50?3:4.5;
+    for(let i=0;i<S.x.length;i++)F.dot(S.x[i],S.y[i],S.x.length>200?alpha(F.th.dots,.6):F.th.dots,r);}
+  F.unclip();
+  $('l-t0').textContent=fmt3(Lb.b0);$('l-t1').textContent=fmt3(Lb.b1);$('l-floor').textContent=fmt3(Lb.sigma);
+  if(!S){
+    const sign=Lb.b1<0?'−':'+';
+    $('l-title').textContent=`The target / population function (DGP) y = ${fmt3(Lb.b0)} ${sign} ${fmt3(Math.abs(Lb.b1))}x (no sample drawn yet)`;
+    ['l-ein','l-dist','l-eout','l-e0','l-d0','l-e1','l-d1'].forEach(id=>{$(id).textContent='–';});
+    $('l-overlaystats').textContent=`Press Simulate draws to synthesize ${fmtN(Lb.n)} observations from this line plus noise and fit a line to them.`;
+    return;}
+  // stats
+  const H=lHoldout();let sse=0;for(let i=0;i<H.x.length;i++){const e=H.y[i]-(f.b0+f.b1*H.x[i]);sse+=e*e;}
+  const eout=Math.sqrt(sse/H.x.length);const dist=lDistance(f.b0,f.b1);
+  $('l-ein').textContent=fmt3(f.rmse);$('l-dist').textContent=fmt3(dist);$('l-eout').textContent=fmt3(eout);
+  $('l-e0').textContent=fmt3(f.b0);$('l-d0').textContent=signed(f.b0-Lb.b0);
+  $('l-e1').textContent=fmt3(f.b1);$('l-d1').textContent=signed(f.b1-Lb.b1);
+  $('l-title').textContent=`The sample (n = ${fmtN(Lb.n)}), the target function, and the fitted line`;
+  if(Lb.over){const sl=Lb.over.map(o=>o.b1).filter(Number.isFinite);const wrong=Lb.b1===0?0:sl.filter(v=>Math.sign(v)!==Math.sign(Lb.b1)).length;
+    $('l-overlaystats').innerHTML=`<b>Across 100 more samples of size ${fmtN(Lb.n)}:</b> median fitted slope <b>${fmt3(median(sl))}</b>, mean fitted slope <b>${fmt3(mean(sl))}</b> (target ${fmt3(Lb.b1)}), standard deviation of the fitted slopes <b>${fmt3(sdev(sl))}</b>, share with the wrong sign <b>${wrong}%</b>.`;}
+  else $('l-overlaystats').innerHTML='Tick the overlay to fit 100 more samples of the same size and see how much the slope varies.';
+}
+function lSetN(n){n=Math.max(2,Math.min(100000,Math.round(n)));Lb.n=n;$('l-n').value=n;segSet($('l-nseg'),'n',n);}
+function lApply(s){if(s.clear){Lb.sample=null;Lb.fit=null;Lb.over=null;}['b0','b1','sigma'].forEach(k=>{if(s[k]!=null){Lb[k]=s[k];$('l-'+k).value=s[k];}});if(s.n)lSetN(s.n);
+  if(s.seed!=null){Lb.seed=s.seed;$('l-seed').value=s.seed;}if(s.lock!=null){Lb.lock=!!s.lock;$('l-lock').checked=Lb.lock;}if(s.overlay!=null){Lb.overlay=!!s.overlay;$('l-overlay').checked=Lb.overlay;}lRefresh();if(!Lb.sample)lInitialStatus();}
+['b0','b1','sigma'].forEach(k=>$('l-'+k).addEventListener('input',()=>{const v=parseFloat($('l-'+k).value);if(Number.isFinite(v)){Lb[k]=v;lRefresh();}}));
+$('l-n').addEventListener('change',()=>{const v=parseInt($('l-n').value,10);if(Number.isFinite(v)){lSetN(v);lRefresh();}});
+$('l-nseg').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;lSetN(+b.dataset.n);lRefresh();});
+$('l-seed').addEventListener('change',()=>{const v=parseInt($('l-seed').value,10);if(Number.isFinite(v)){Lb.seed=Math.max(0,v);$('l-seed').value=Lb.seed;lRefresh();}});
+$('l-lock').addEventListener('change',()=>{Lb.lock=$('l-lock').checked;$('l-status').textContent=Lb.lock?`Seed ${fmtN(Lb.seed)} locked: Simulate draws will reproduce the same sample.`:`Seed unlocked: Simulate draws will draw a new seed each press.`;});
+$('l-overlay').addEventListener('change',()=>{Lb.overlay=$('l-overlay').checked;lRefresh();});
+$('l-resample').addEventListener('click',()=>lGenerate(true));
+function lInitialStatus(){$('l-status').textContent=`Seed ${fmtN(Lb.seed)}. Only the target function is drawn. Press Simulate draws to synthesize n = ${fmtN(Lb.n)} observations from it with this seed.`;}
+function lReset(){Lb.sample=null;Lb.fit=null;Lb.over=null;
+  ['b0','b1','sigma'].forEach((k,i)=>{Lb[k]=[2,1,1][i];$('l-'+k).value=Lb[k];});lSetN(2);
+  Lb.seed=1238;$('l-seed').value=1238;Lb.lock=false;$('l-lock').checked=false;Lb.overlay=false;$('l-overlay').checked=false;
+  lDraw();lInitialStatus();$('l-status').textContent+=' Defaults restored.';}
+$('l-reset').addEventListener('click',lReset);
+lDraw();lInitialStatus();
+onResize([$('l-plot')],lDraw);redrawAll.push(lDraw);
+
+/* ============================================================ PART 3: sinusoid target */
+const G=2001;const gx=new Float64Array(G),gf=new Float64Array(G);let mx=0,mx2=0,mf=0,mf2=0,mxf=0;
+for(let i=0;i<G;i++){const x=-1+i*0.001;const f=Math.sin(Math.PI*x);gx[i]=x;gf[i]=f;mx+=x;mx2+=x*x;mf+=f;mf2+=f*f;mxf+=x*f;}
+mx/=G;mx2/=G;mf/=G;mf2/=G;mxf/=G;
+const eoutC=c=>c*c-2*c*mf+mf2;
+const eoutL=(a,b)=>a*a+b*b*mx2+mf2+2*a*b*mx-2*a*mf-2*b*mxf;
+const popC=mf,popB=(mxf-mx*mf)/(mx2-mx*mx),popA=mf-popB*mx;
+const Sn={n:2,trials:10000,seed:123,lock:false,one:null,res:null,lc:null,run:null,lastRun:null,oneTitle:null,oneLines:true};
+function sFitSample(u,n){let sx=0,sy=0,sxx=0,sxy=0;const xs=new Float64Array(n),ys=new Float64Array(n);
+  for(let i=0;i<n;i++){const x=-1+2*u();const y=Math.sin(Math.PI*x);xs[i]=x;ys[i]=y;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;}
+  const xb=sx/n,yb=sy/n;const c=yb;const sxxc=sxx-n*xb*xb,sxyc=sxy-n*xb*yb;const b=sxxc>1e-13?sxyc/sxxc:0;const a=yb-b*xb;
+  let einC=0,einL=0;for(let i=0;i<n;i++){const r1=ys[i]-c;einC+=r1*r1;const r2=ys[i]-(a+b*xs[i]);einL+=r2*r2;}
+  return{xs,ys,c,a,b,einC:einC/n,einL:einL/n,eoutC:eoutC(c),eoutL:eoutL(a,b)};}
+function sOne(fresh){sStop(true);if(fresh&&!Sn.lock){Sn.seed=newSeed();$('s-seed').value=Sn.seed;}
+  const u=mulberry32(Sn.seed);Sn.one=sFitSample(u,Sn.n);Sn.oneTitle=null;Sn.oneLines=true;sDrawOne();
+  $('s-status').textContent=`Seed ${fmtN(Sn.seed)} (${Sn.lock?'locked':'unlocked'}). One sample of ${fmtN(Sn.n)} point${Sn.n>1?'s':''} drawn.`;}
+function sDrawOne(){const o=Sn.one;if(!o)return;const lines=Sn.oneLines!==false;
+  const F=frame($('s-one'),{xmin:-1.04,xmax:1.04,ymin:-2,ymax:2,xlabel:'x',ylabel:'y',xticks:[-1,-0.5,0,0.5,1],yticks:[-2,-1,0,1,2]});
+  F.clip();F.seg(-1.04,0,1.04,0,F.th.ruleSoft,1);
+  if(SH('s-one','target'))F.curve(x=>Math.sin(Math.PI*x),F.th.truth,2.2,[6,5],300);
+  if(lines){if(SH('s-one','const'))F.seg(-1.04,o.c,1.04,o.c,F.th.constc,2.5);
+    if(SH('s-one','lin'))F.seg(-1.04,o.a+o.b*-1.04,1.04,o.a+o.b*1.04,F.th.fit,2.5);}
+  if(SH('s-one','sample'))for(let i=0;i<o.xs.length;i++)F.dot(o.xs[i],o.ys[i],F.th.ink,o.xs.length>100?2.5:4.5);
+  F.unclip();
+  $('s-one-title').textContent=Sn.oneTitle||`One sample of ${fmtN(Sn.n)} point${Sn.n>1?'s':''}`;
+  const d=v=>lines?fmt3(v):'–';
+  $('s1-einc').textContent=d(o.einC);$('s1-einl').textContent=d(o.einL);$('s1-eoutc').textContent=d(o.eoutC);$('s1-eoutl').textContent=d(o.eoutL);
+  $('s-popref').innerHTML=`<b>Fitted to this sample:</b> constant h(x) = ${fmt3(o.c)}; line h(x) = ${fmt3(o.a)} ${o.b<0?'−':'+'} ${fmt3(Math.abs(o.b))}x. &nbsp; <b>Fitted to the whole population:</b> constant h(x) = ${fmt3(popC)} with E<sub>out</sub> = ${fmt3(eoutC(popC))}; line h(x) = ${fmt3(popA)} + ${fmt3(popB)}x with E<sub>out</sub> = ${fmt3(eoutL(popA,popB))}.`;}
+/* running sums over trials; the averages, the average hypothesis and the bias-variance split all come from these */
+function sAccInit(n,T,keep){return{n,T,t:0,keep,Sc:0,Sc2:0,Sa:0,Sb:0,Sa2:0,Sb2:0,Sab:0,SinC:0,SinL:0,SoC:0,SoL:0,first:[]};}
+function sAccAdd(A,o){A.Sc+=o.c;A.Sc2+=o.c*o.c;A.Sa+=o.a;A.Sb+=o.b;A.Sa2+=o.a*o.a;A.Sb2+=o.b*o.b;A.Sab+=o.a*o.b;A.SinC+=o.einC;A.SinL+=o.einL;A.SoC+=o.eoutC;A.SoL+=o.eoutL;if(A.keep&&A.t<60)A.first.push({c:o.c,a:o.a,b:o.b});A.t++;}
+function sAccResult(A){const T=A.t;if(!T)return null;const cb=A.Sc/T,ab=A.Sa/T,bb=A.Sb/T;const varC=Math.max(0,A.Sc2/T-cb*cb),varA=Math.max(0,A.Sa2/T-ab*ab),varB=Math.max(0,A.Sb2/T-bb*bb),covAB=A.Sab/T-ab*bb;
+  return{n:A.n,T,target:A.T,einC:A.SinC/T,einL:A.SinL/T,eoutC:A.SoC/T,eoutL:A.SoL/T,biasC:eoutC(cb),varC,biasL:eoutL(ab,bb),varL:varA+mx2*varB+2*mx*covAB,cb,ab,bb,varA,varB,covAB,first:A.first};}
+function sRunTrials(n,T,seed,keep){const u=mulberry32(seed);const A=sAccInit(n,T,keep);for(let t=0;t<T;t++)sAccAdd(A,sFitSample(u,n));return sAccResult(A);}
+const SPEEDS=[1,3,10,30,100,300,Infinity];
+function sSpeed(){return SPEEDS[+$('s-speed').value]||Infinity;}
+function sSpeedLabel(){const v=sSpeed();return v===Infinity?'instant':`${v} trial${v>1?'s':''} per second`;}
+function sRunButton(){$('s-run').textContent=Sn.run?'Stop':'Run trials';}
+function sShowTrial(o,withLines){Sn.one=o;Sn.oneLines=withLines;Sn.oneTitle=`Trial ${fmtN(Sn.run?Sn.run.A.t:Sn.lastRun.t)} of ${fmtN(Sn.run?Sn.run.A.T:Sn.lastRun.T)}: ${fmtN(o.xs.length)} point${o.xs.length>1?'s':''}`;sDrawOne();}
+function sProgress(){const run=Sn.run;Sn.res=sAccResult(run.A);sDrawTrials();
+  $('s-status').textContent=`Seed ${fmtN(Sn.seed)} (${Sn.lock?'locked':'unlocked'}). Running: trial ${fmtN(run.A.t)} of ${fmtN(run.A.T)} at ${sSpeedLabel()}.`;}
+function sFinish(stopped){const run=Sn.run;if(!run)return;Sn.run=null;Sn.lastRun={t:run.A.t,T:run.A.T};if(run.raf)cancelAnimationFrame(run.raf);
+  Sn.res=sAccResult(run.A);sDrawTrials();if(run.last)sShowTrial(run.last,true);sRunButton();
+  const ms=performance.now()-run.t0;
+  $('s-status').textContent=stopped?`Seed ${fmtN(Sn.seed)} (${Sn.lock?'locked':'unlocked'}). Stopped after ${fmtN(run.A.t)} of ${fmtN(run.A.T)} trials; the table averages the trials completed.`
+    :`Seed ${fmtN(Sn.seed)} (${Sn.lock?'locked':'unlocked'}). Ran ${fmtN(run.A.T)} trials with n = ${fmtN(run.A.n)} in ${ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1)+' s'}.`;}
+function sStop(silent){if(!Sn.run)return;const run=Sn.run;if(silent){Sn.run=null;if(run.raf)cancelAnimationFrame(run.raf);Sn.lastRun={t:run.A.t,T:run.A.T};Sn.res=sAccResult(run.A);sDrawTrials();sRunButton();}else sFinish(true);}
+function sStep(now){const run=Sn.run;if(!run)return;const sp=sSpeed();
+  if(sp===Infinity){while(run.A.t<run.A.T){const o=sFitSample(run.u,run.A.n);sAccAdd(run.A,o);run.last=o;}sFinish(false);return;}
+  const interval=1000/sp;
+  if(interval>=100){ /* slow: show the points, then the fits */
+    if(now>=run.nextAt){
+      if(run.phase==='points'){run.phase='lines';run.nextAt=now+0.55*interval;sShowTrial(run.last,true);}
+      else{if(run.A.t>=run.A.T){sFinish(false);return;}
+        const o=sFitSample(run.u,run.A.n);sAccAdd(run.A,o);run.last=o;run.phase='points';run.nextAt=now+0.45*interval;sShowTrial(o,false);sProgress();}}
+  }else{ /* fast: several trials per frame */
+    const dt=Math.min(100,now-run.lastNow);run.lastNow=now;run.carry+=dt*sp/1000;let k=Math.floor(run.carry);run.carry-=k;
+    for(let i=0;i<k&&run.A.t<run.A.T;i++){const o=sFitSample(run.u,run.A.n);sAccAdd(run.A,o);run.last=o;}
+    if(k>0){run.phase='lines';sShowTrial(run.last,true);sProgress();}
+    if(run.A.t>=run.A.T){sFinish(false);return;}}
+  run.raf=requestAnimationFrame(sStep);}
+function sRun(fresh){if(Sn.run){sStop(false);return;}
+  if(fresh&&!Sn.lock){Sn.seed=newSeed();$('s-seed').value=Sn.seed;}
+  const run={A:sAccInit(Sn.n,Sn.trials,true),u:mulberry32(Sn.seed*7+1),last:null,phase:'idle',nextAt:0,lastNow:performance.now(),carry:0,t0:performance.now(),raf:0};
+  Sn.run=run;sRunButton();
+  if(sSpeed()===Infinity){sStep(performance.now());return;}
+  sProgress();run.raf=requestAnimationFrame(sStep);}
+function winner(c,l){if(!Number.isFinite(c)||!Number.isFinite(l))return'';if(Math.abs(c-l)<5e-4)return'tie';return c<l?'<span class="badge ok">constant</span>':'<span class="badge ok">linear</span>';}
+function sDrawTrials(){const r=Sn.res;
+  const drawBand=(canvas,kind)=>{const F=frame(canvas,{xmin:-1.04,xmax:1.04,ymin:-2,ymax:2,xlabel:'x',ylabel:'y',xticks:[-1,-0.5,0,0.5,1],yticks:[-2,-1,0,1,2]});
+    F.clip();F.seg(-1.04,0,1.04,0,F.th.ruleSoft,1);
+    if(r){const col=kind==='c'?F.th.constc:F.th.fit;
+      if(SH(canvas.id,'lines'))for(const h of r.first){if(kind==='c')F.seg(-1.04,h.c,1.04,h.c,alpha(col,.16),1);else F.seg(-1.04,h.a-1.04*h.b,1.04,h.a+1.04*h.b,alpha(col,.16),1);}
+      const g=kind==='c'?(x=>r.cb):(x=>r.ab+r.bb*x);const v=kind==='c'?(x=>r.varC):(x=>r.varA+x*x*r.varB+2*x*r.covAB);
+      if(SH(canvas.id,'band')){F.ctx.save();F.ctx.fillStyle=alpha(col,.18);F.ctx.beginPath();const N=120;
+      for(let i=0;i<=N;i++){const x=-1.04+2.08*i/N;const y=g(x)+Math.sqrt(Math.max(0,v(x)));F.ctx[i?'lineTo':'moveTo'](F.X(x),F.Y(y));}
+      for(let i=N;i>=0;i--){const x=-1.04+2.08*i/N;const y=g(x)-Math.sqrt(Math.max(0,v(x)));F.ctx.lineTo(F.X(x),F.Y(y));}
+      F.ctx.closePath();F.ctx.fill();F.ctx.restore();}
+      if(SH(canvas.id,'avg'))F.curve(g,col,3,null,120);}
+    if(SH(canvas.id,'target'))F.curve(x=>Math.sin(Math.PI*x),F.th.truth,2.2,[6,5],300);
+    F.unclip();
+    if(!r){F.ctx.fillStyle=F.th.muted;F.ctx.font='12px "IBM Plex Sans",sans-serif';F.ctx.textAlign='center';F.ctx.textBaseline='middle';F.ctx.fillText('Run trials to fill this panel',F.L+F.pw/2,F.T+F.ph/2);}};
+  drawBand($('s-const'),'c');drawBand($('s-lin'),'l');
+  if(!r)return;
+  $('s-table-title').textContent=(r.target&&r.T<r.target?(Sn.run?`Running averages across ${fmtN(r.T)} of ${fmtN(r.target)} trials`:`Averages across the ${fmtN(r.T)} trials completed (stopped at ${fmtN(r.T)} of ${fmtN(r.target)})`):`Averages across ${fmtN(r.T)} trials`)+` with n = ${fmtN(r.n)}`;
+  $('st-einc').textContent=fmt3(r.einC);$('st-einl').textContent=fmt3(r.einL);$('st-einw').innerHTML=winner(r.einC,r.einL);
+  $('st-eoutc').textContent=fmt3(r.eoutC);$('st-eoutl').textContent=fmt3(r.eoutL);$('st-eoutw').innerHTML=winner(r.eoutC,r.eoutL);
+  $('st-genc').textContent=fmt3(r.eoutC-r.einC);$('st-genl').textContent=fmt3(r.eoutL-r.einL);$('st-genw').innerHTML=winner(r.eoutC-r.einC,r.eoutL-r.einL);
+  $('st-biasc').textContent=fmt3(r.biasC);$('st-biasl').textContent=fmt3(r.biasL);$('st-biasw').innerHTML=winner(r.biasC,r.biasL);
+  $('st-varc').textContent=fmt3(r.varC);$('st-varl').textContent=fmt3(r.varL);$('st-varw').innerHTML=winner(r.varC,r.varL);
+  $('st-sumc').textContent=fmt3(r.biasC+r.varC);$('st-suml').textContent=fmt3(r.biasL+r.varL);$('st-sumw').innerHTML=winner(r.biasC+r.varC,r.biasL+r.varL);
+  $('s-table-cap').innerHTML=`Average hypothesis: constant h(x) = ${fmt3(r.cb)}; line h(x) = ${fmt3(r.ab)} + ${fmt3(r.bb)}x. Out of sample, ${r.eoutC<r.eoutL?'the constant':'the line'} wins by ${fmt3(Math.abs(r.eoutC-r.eoutL))}.`;}
+const LC_N=[2,3,4,5,6,8,10,15,20,30,50,100];
+function sCurves(){const t0=performance.now();Sn.lc=LC_N.map(n=>sRunTrials(n,2000,Sn.seed*13+n,false));sDrawCurves();
+  const cross=Sn.lc.find(r=>r.eoutL<r.eoutC);
+  $('s-lc-cap').innerHTML=`2,000 trials at each sample size, seed ${fmtN(Sn.seed)}. `+(cross?`The linear hypothesis first beats the constant out of sample at n = <b>${cross.n}</b>.`:'The linear hypothesis never beats the constant in this range.')+` Took ${Math.round(performance.now()-t0)} ms.`;}
+function sDrawCurves(){const lc=Sn.lc;
+  const F=frame($('s-lc'),{xmin:2,xmax:100,ymin:0,ymax:2,xlabel:'sample size n (log scale)',ylabel:'MSE',xscale:Math.log10,xticks:[2,3,5,10,20,50,100],yticks:[0,0.5,1,1.5,2]});
+  if(!lc){F.ctx.fillStyle=F.th.muted;F.ctx.font='12px "IBM Plex Sans",sans-serif';F.ctx.textAlign='center';F.ctx.textBaseline='middle';F.ctx.fillText('Draw learning curves to fill this panel',F.L+F.pw/2,F.T+F.ph/2);return;}
+  F.clip();
+  const series=[['einC',F.th.constc,[5,4]],['eoutC',F.th.constc,null],['einL',F.th.fit,[5,4]],['eoutL',F.th.fit,null]];
+  for(const [k,col,dash] of series){if(!SH('s-lc',k))continue;F.ctx.save();F.ctx.strokeStyle=col;F.ctx.lineWidth=2.4;if(dash)F.ctx.setLineDash(dash);F.ctx.beginPath();
+    lc.forEach((r,i)=>{const y=Math.min(r[k],2.3);F.ctx[i?'lineTo':'moveTo'](F.X(r.n),F.Y(y));});F.ctx.stroke();F.ctx.restore();
+    for(const r of lc){F.dot(r.n,Math.min(r[k],2.3),col,3);}}
+  F.unclip();}
+function sSetN(n){n=Math.max(2,Math.min(500,Math.round(n)));Sn.n=n;$('s-n').value=n;segSet($('s-nseg'),'n',n);}
+function sApply(s){sStop(true);if(s.n)sSetN(s.n);if(s.trials){Sn.trials=s.trials;segSet($('s-trials'),'t',s.trials);}
+  if(s.seed!=null){Sn.seed=s.seed;$('s-seed').value=s.seed;}if(s.lock!=null){Sn.lock=!!s.lock;$('s-lock').checked=Sn.lock;}sOne(false);}
+$('s-n').addEventListener('change',()=>{const v=parseInt($('s-n').value,10);if(Number.isFinite(v)){sSetN(v);sOne(false);}});
+$('s-nseg').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;sSetN(+b.dataset.n);sOne(false);});
+$('s-trials').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;sStop(true);Sn.trials=+b.dataset.t;segSet($('s-trials'),'t',Sn.trials);});
+$('s-speed').addEventListener('input',()=>{$('s-speed-v').textContent=sSpeedLabel();});
+$('s-seed').addEventListener('change',()=>{const v=parseInt($('s-seed').value,10);if(Number.isFinite(v)){Sn.seed=Math.max(0,v);$('s-seed').value=Sn.seed;sOne(false);}});
+$('s-lock').addEventListener('change',()=>{Sn.lock=$('s-lock').checked;$('s-status').textContent=Sn.lock?`Seed ${fmtN(Sn.seed)} locked: Re-sample and Run trials will reproduce their results.`:`Seed unlocked: Re-sample and Run trials will draw a new seed.`;});
+$('s-resample').addEventListener('click',()=>sOne(true));
+$('s-run').addEventListener('click',()=>sRun(true));
+$('s-curves').addEventListener('click',()=>{sStop(true);sCurves();});
+function sReset(){sStop(true);Sn.res=null;Sn.lc=null;Sn.lastRun=null;
+  sSetN(2);Sn.trials=10000;segSet($('s-trials'),'t',10000);Sn.seed=123;$('s-seed').value=123;Sn.lock=false;$('s-lock').checked=false;
+  $('s-speed').value='1';$('s-speed-v').textContent=sSpeedLabel();
+  ['einc','einl','eoutc','eoutl','biasc','biasl','varc','varl','sumc','suml'].forEach(k=>{$('st-'+k).textContent='–';});
+  ['einw','eoutw','biasw','varw','sumw'].forEach(k=>{$('st-'+k).textContent='';});
+  $('s-table-title').textContent='Averages across the trials';$('s-table-cap').textContent='Press Run trials to fill this table.';
+  $('s-lc-cap').textContent='Press Draw learning curves to run 2,000 trials at each of twelve sample sizes.';
+  sOne(false);sDrawTrials();sDrawCurves();$('s-status').textContent+=' Defaults restored.';}
+$('s-reset').addEventListener('click',sReset);
+sOne(false);sDrawTrials();sDrawCurves();
+onResize([$('s-one'),$('s-const'),$('s-lin'),$('s-lc')],()=>{sDrawOne();sDrawTrials();sDrawCurves();});
+redrawAll.push(()=>{sDrawOne();sDrawTrials();sDrawCurves();});
+
+/* ============================================================ settings loaders, code toggle, copy */
+document.querySelectorAll('button[data-load]').forEach(b=>b.addEventListener('click',()=>{let s;try{s=JSON.parse(b.dataset.load);}catch(e){return;}
+  const lab=b.dataset.lab;if(lab==='dist')dApply(s);else if(lab==='line')lApply(s);else if(lab==='sin')sApply(s);
+  const sec=$(lab==='dist'?'lab-dist':lab==='line'?'lab-line':'lab-sin');const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('.code-seg button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const lang=b.dataset.lang;
+  document.querySelectorAll('.code-seg button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';}));
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.target);const txt=el.textContent;const done=()=>{const old=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=old;},1500);};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl/Cmd+C';setTimeout(()=>{b.textContent='Copy script';},2500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else fallback();}));
+/* ---------- legend checkboxes: hide or show each item on its plot ---------- */
+var SHOW={};function SH(id,k){const m=SHOW?SHOW[id]:null;return !m||m[k]!==false;}
+const SHOW_DRAW={'d-hist':()=>dDraw(),'l-plot':()=>lDraw(),'s-one':()=>sDrawOne(),'s-const':()=>sDrawTrials(),'s-lin':()=>sDrawTrials(),'s-lc':()=>sDrawCurves()};
+document.querySelectorAll('.legend.toggles[data-for]').forEach(lg=>{const id=lg.dataset.for;
+  lg.addEventListener('change',e=>{const cb=e.target.closest('input[data-layer]');if(!cb)return;(SHOW[id]=SHOW[id]||{})[cb.dataset.layer]=cb.checked;cb.closest('label').classList.toggle('off',!cb.checked);SHOW_DRAW[id]();});
+  const lab=lg.closest('section');if(lab)lab.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/restore defaults/i.test(b.textContent)){delete SHOW[id];lg.querySelectorAll('input[data-layer]').forEach(cb=>{cb.checked=true;cb.closest('label').classList.remove('off');});SHOW_DRAW[id]();}});
+});
+
+/* ---------- show or hide one of two side-by-side panels (wide screens) ---------- */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.children].filter(e=>e.classList.contains('panel'));if(panes.length!==2)return;
+  const sync=()=>{panes.forEach((p,i)=>{const other=panes[1-i];p.classList.toggle('span2',!p.hidden&&other.hidden);const both=!p.hidden&&!other.hidden;
+      p.querySelectorAll('.paneseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.paneMode==='both'&&both?'true':'false'));});
+    window.dispatchEvent(new Event('resize'));};
+  panes.forEach((p,i)=>{const h=p.querySelector('h3');if(!h)return;const head=document.createElement('div');head.className='phead';h.parentNode.insertBefore(head,h);head.appendChild(h);
+    const seg=document.createElement('div');seg.className='seg paneseg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Show or hide this panel');
+    seg.innerHTML='<button type="button" data-pane-mode="hide">Hide</button><button type="button" data-pane-mode="both" aria-pressed="true">Both</button>';head.appendChild(seg);
+    seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.paneMode==='hide'){p.hidden=true;panes[1-i].hidden=false;}else{p.hidden=false;panes[1-i].hidden=false;}sync();});});
+  const lab=two.closest('section');if(lab)lab.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/restore defaults/i.test(b.textContent)){panes.forEach(p=>{p.hidden=false;});sync();}});
+});
+
+})();
+</script>
+</body>
+</html>

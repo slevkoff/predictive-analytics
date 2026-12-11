@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1: The Learning Problem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2933; --muted: #6b7480; --rule: #e1ddd3;
+    --data: #2f5d8a; --fit: #b8372c; --ols: #8a9099; --accent: #b8372c;
+    --ok: #2e7d4f; --ok-bg: #e9f4ec; --warn: #a8690f; --warn-bg: #fbf3e2;
+    --gotcha: #a8690f; --gotcha-bg: #fbf3e2; --think: #2f5d8a; --think-bg: #e8eff6;
+    --check: #2e7d4f; --check-bg: #e9f4ec; --do: #b8372c; --do-bg: #f8e9e6;
+    --sol-bg: #f1efe9; --code-bg: #f3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15181d; --panel: #1d2127; --ink: #e8e6e1; --muted: #9aa1ab; --rule: #2d333c;
+      --data: #7fb1e3; --fit: #ef7c6e; --ols: #8a9099; --accent: #ef7c6e;
+      --ok: #6fc48f; --ok-bg: #1f3427; --warn: #e0b45c; --warn-bg: #3a2f17;
+      --gotcha: #e0b45c; --gotcha-bg: #3a2f17; --think: #7fb1e3; --think-bg: #1d2a38;
+      --check: #6fc48f; --check-bg: #1f3427; --do: #ef7c6e; --do-bg: #3a2320;
+      --sol-bg: #23272e; --code-bg: #111418;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15181d; --panel: #1d2127; --ink: #e8e6e1; --muted: #9aa1ab; --rule: #2d333c;
+    --data: #7fb1e3; --fit: #ef7c6e; --ols: #8a9099; --accent: #ef7c6e;
+    --ok: #6fc48f; --ok-bg: #1f3427; --warn: #e0b45c; --warn-bg: #3a2f17;
+    --gotcha: #e0b45c; --gotcha-bg: #3a2f17; --think: #7fb1e3; --think-bg: #1d2a38;
+    --check: #6fc48f; --check-bg: #1f3427; --do: #ef7c6e; --do-bg: #3a2320;
+    --sol-bg: #23272e; --code-bg: #111418;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+         font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; }
+  h1 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.95rem; line-height: 1.2; margin: 0 0 10px; max-width: 34ch; }
+  h2 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.45rem; margin: 0 0 10px; }
+  h2 .num { color: var(--accent); margin-right: 10px; }
+  h3 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.15rem; margin: 22px 0 6px; }
+  p { max-width: 74ch; }
+  p.lede { color: var(--muted); font-size: 1.02rem; }
+  .formula { font-size: 1.05rem; margin: 10px 0; }
+  .formula .big { font-size: 1.35rem; }
+  nav.jump { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 0 0; margin-bottom: 8px; border-top: 1px solid var(--rule); }
+  nav.jump a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  nav.jump a:hover, nav.jump a:focus-visible { text-decoration: underline; }
+  section.part { margin-top: 38px; padding-top: 24px; border-top: 1px solid var(--rule); }
+
+  /* Callout blocks */
+  .block { border-left: 4px solid; border-radius: 0 6px 6px 0; padding: 12px 16px; margin: 16px 0; max-width: 78ch; }
+  .block .tag { display: block; font-weight: 600; margin-bottom: 4px; }
+  .block p { margin: 6px 0; }
+  .block ol, .block ul { margin: 6px 0 0 0; padding-left: 22px; }
+  .gotcha { border-color: var(--gotcha); background: var(--gotcha-bg); } .gotcha .tag { color: var(--gotcha); }
+  .think  { border-color: var(--think);  background: var(--think-bg); }  .think .tag  { color: var(--think); }
+  .check  { border-color: var(--check);  background: var(--check-bg); }  .check .tag  { color: var(--check); }
+  .dothis { border-color: var(--do);     background: var(--do-bg); }     .dothis .tag { color: var(--do); }
+  details.sol { margin-top: 8px; background: var(--sol-bg); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 12px; }
+  details.sol summary { cursor: pointer; font-weight: 500; color: var(--muted); }
+  details.sol summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  details.sol[open] summary { color: var(--ink); margin-bottom: 4px; }
+  details.sol p { margin: 6px 0; }
+  .live { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  /* Controls and panels */
+  .controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: center;
+              padding: 14px 18px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+  .control { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+  .control label { font-weight: 500; white-space: nowrap; }
+  .control output { font-variant-numeric: tabular-nums; min-width: 5ch; text-align: right; font-weight: 600; color: var(--fit); }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  input[type=range]:focus-visible, input[type=number]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { font: inherit; font-weight: 500; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--rule);
+           background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a.restore { font-size: 0.9rem; color: var(--accent); }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panels.one { grid-template-columns: 1fr; }
+  .panels.one .plot { height: 560px; }
+  .panel { position: relative; }
+  .panel.hidden { display: none; }
+  .pane-btn { position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 0.82rem; padding: 3px 10px;
+              color: var(--muted); background: var(--panel); }
+  .pane-btn:hover { color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; min-width: 0; }
+  .plot { width: 100%; height: 480px; }
+  .stats { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 28px; color: var(--muted); font-size: 0.95rem; }
+  .stats b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stats .cur b { color: var(--fit); }
+
+  /* Exact-fit cases */
+  section.case { margin-top: 26px; padding-top: 18px; border-top: 1px dashed var(--rule); }
+  .case-head h3 { margin: 0 0 4px; }
+  .case-head .model { margin: 0 0 12px; color: var(--muted); }
+  .case-head .model b { color: var(--ink); font-weight: 500; }
+  .case-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 18px; }
+  .case-body .plot { height: 420px; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+  .cctrl { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .eq { font-size: 1.12rem; font-weight: 500; }
+  .param { display: grid; grid-template-columns: 2.6em 1fr 5.4em; align-items: center; gap: 10px; }
+  .param label { font-weight: 500; }
+  .param input[type=number] { width: 100%; font: inherit; font-size: 0.95rem; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); }
+  .sliders { display: flex; flex-direction: column; gap: 10px; }
+  .cost { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 14px; row-gap: 2px;
+          padding: 12px 14px; border: 1px solid var(--rule); border-radius: 6px; transition: background-color 180ms ease, border-color 180ms ease; }
+  .cost .lbl { font-weight: 500; color: var(--muted); }
+  .cost .val { font-family: "IBM Plex Serif", Georgia, serif; font-size: 2rem; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--fit); }
+  .cost .msg { grid-column: 1 / -1; color: var(--muted); font-size: 0.92rem; }
+  .cost.exact { background: var(--ok-bg); border-color: var(--ok); } .cost.exact .val, .cost.exact .msg { color: var(--ok); font-weight: 500; }
+  .cost.best { background: var(--warn-bg); border-color: var(--warn); } .cost.best .val, .cost.best .msg { color: var(--warn); font-weight: 500; }
+  table.resid { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  table.resid th, table.resid td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--rule); }
+  table.resid th { color: var(--muted); font-weight: 500; }
+  table.resid th:first-child, table.resid td:first-child { text-align: left; color: var(--muted); }
+  table.resid td.zero { color: var(--ok); font-weight: 500; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+
+  /* Code tabs */
+  .tabs { margin-top: 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); overflow: hidden; }
+  .tabbar { display: flex; border-bottom: 1px solid var(--rule); }
+  .tabbar button { border: 0; border-radius: 0; padding: 9px 18px; background: transparent; border-bottom: 2px solid transparent; }
+  .tabbar button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+  .tabpane { display: none; }
+  .tabpane.active { display: block; }
+  pre { margin: 0; padding: 14px 16px; overflow: auto; background: var(--code-bg); font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 0.84rem; line-height: 1.45; tab-size: 2; }
+  code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 0.92em; }
+
+  .checklist { max-width: 78ch; }
+  .checklist li { margin: 4px 0; }
+  table.rubric { border-collapse: collapse; max-width: 78ch; width: 100%; font-size: 0.95rem; }
+  table.rubric th, table.rubric td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.rubric th { color: var(--muted); font-weight: 500; }
+
+  
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ---------- Week 1 template additions ---------- */
+  ul.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 0 0; margin: 0 0 8px; list-style: none; border-top: 1px solid var(--rule); }
+  ul.toc a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  ul.toc a:hover, ul.toc a:focus-visible { text-decoration: underline; }
+  h4 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.05rem; margin: 0 0 4px; }
+  .exp { margin: 30px 0 0; padding-top: 14px; border-top: 1px dashed var(--rule); }
+  .exp > h3 { margin: 0 0 6px; }
+  .settings { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; margin: 4px 0 8px; }
+  .settings span { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 9px; }
+  button.link { border: 0; background: none; color: var(--accent); padding: 2px 0; font-weight: 500; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; }
+  .exttag { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+  .block.check { display: block; cursor: default; font-size: inherit; gap: 0; }
+  .block table.rubric { background: transparent; }
+  .controls { grid-template-columns: 1fr 1fr; }
+  .control input[type=number], .mini input[type=number] { font: inherit; font-size: 0.95rem; width: 5.6em; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ctlrow { grid-column: 1 / -1; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+  .mini { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; }
+  .mini.ck { cursor: pointer; } .mini.ck input { accent-color: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.86rem; color: var(--muted); margin: 4px 6px 2px; }
+  .lgck { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .lgck input { accent-color: var(--accent); margin: 0; }
+  .legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--fit); }
+  .legend i.ln { border-top-color: var(--fit); } .legend i.ln.thin { border-top-width: 1px; }
+  .legend i.ln.dash { border-top: 2px dashed var(--ols); } .legend i.ln.dgp { border-top: 3px dotted var(--ok); }
+  .legend i.ln.dotted { border-top: 2px dotted var(--muted); }
+  .legend i.dot { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--data); }
+  .legend i.dot.fit { background: var(--fit); }
+  .legend i.dia { width: 9px; height: 9px; border: 1px solid var(--ink); background: #fff; transform: rotate(45deg); margin: 0 4px; }
+  .legend i.plus { width: auto; height: auto; border: 0; font-style: normal; font-weight: 700; color: var(--ok); line-height: 1; }
+  .legend i.plus::before { content: "+"; }
+  .legend i.sw { width: 22px; height: 10px; border: 0; background: linear-gradient(90deg, #440154, #21918c, #fde725); border-radius: 2px; }
+  .legend i.ringsw { width: 16px; height: 10px; border: 2px solid #21918c; border-radius: 50%; }
+  .stats { flex-direction: column; gap: 3px; }
+  .stats .dgpl b { color: var(--ok); }
+  .plotwrap { min-width: 0; }
+  .casehost section.case { margin-top: 12px; padding-top: 0; border-top: 0; }
+  .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 12px 16px; margin: 14px 0; max-width: 78ch; }
+  .card .tag { display: block; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+  .card dl { display: grid; grid-template-columns: 7.2em 1fr; gap: 6px 12px; margin: 0; }
+  .card dt { font-weight: 600; color: var(--muted); } .card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  p code, li code { overflow-wrap: anywhere; }
+  .card .fill { background: var(--warn-bg); border-radius: 3px; padding: 0 3px; }
+  table.routes { border-collapse: collapse; max-width: 100%; width: 100%; font-size: 0.95rem; margin: 10px 0; }
+  table.routes th, table.routes td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.routes th { color: var(--muted); font-weight: 500; }
+  .tablewrap { overflow-x: auto; max-width: 100%; }
+  ol.steps, ul.steps { margin: 6px 0 0 0; padding-left: 22px; } ol.steps li, ul.steps li { margin: 4px 0; }
+  @media (max-width: 900px) { .card dl { grid-template-columns: 1fr; gap: 2px; } .card dd { margin-bottom: 6px; } }
+
+  .note { border-color: var(--rule); background: var(--panel); } .note .tag { color: var(--muted); }
+  .setupstep > .block, .setupstep > .card, .setupstep > p { max-width: 78ch; }
+  @media (max-width: 900px) { .panels, .controls, .case-body { grid-template-columns: 1fr; } .plot { height: 380px; } .pane-btn { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Week 1: The learning problem: parameter space, the cost function and exact fits</h1>
+  <p class="lede">Predictive Analytics, Week 1. Five parts on the (supervised) learning problem. You move a model's parameters by hand and watch the cost respond, find the bottom of the bowl on a simulated sample and on 234 weeks of advertising data, and then see what happens when a model has exactly as many parameters as there are observations. In the last part, Setup session 1, you prompt an AI assistant for a script that fits the same line, run it in your own IDE, check it against this page, and commit it to a new GitHub repository.</p>
+  <ul class="toc">
+  <li><a href="#part1">Part 1. Graph space, parameter space and the cost</a></li>
+  <li><a href="#part2">Part 2. Two parameters, one cost surface</a></li>
+  <li><a href="#part3">Part 3. The same bowl on real data</a></li>
+  <li><a href="#part4">Part 4. Exact fits</a></li>
+  <li><a href="#setup">Part 5. Setup session 1</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+  <p>This activity follows the Week 1 deck. Every cost on this page is computed on the same observations that are used to choose the parameters, so every cost here is an in-sample error, and its expected value is the expected in-sample error, E<sub>in</sub>. What prediction needs is the error on observations the model has not seen, whose expected value is the expected out-of-sample error, E<sub>out</sub>. The gap between the expected out-of-sample error and the expected in-sample error is the generalization error. This week you measure only the first of the three. Part 4 shows why that is not enough, and Weeks 4 to 6 measure the other two. The complexity of a model is determined by the number of parameters used to describe it. In the specific case of a polynomial model, increasing the order of polynomial will also increase the number of parameters: a constant has one, a line two, a quadratic three and a cubic four.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. Under each plot, the checkboxes in the legend hide or show each item, and where two panels sit side by side on a wide screen their Hide and Both buttons let one take the full width. There are 14 guided experiments. The one marked <em>extension</em>, E1, is optional. Setup session 1 has six steps of its own.</p>
+</header>
+
+<section class="part" id="part1">
+  <h2><span class="num">Part 1</span>Background: graph space, parameter space, and the cost</h2>
+  <p>In the (supervised) learning problem there is some data generating process (DGP) out in nature that we cannot observe directly. What we can observe is its footprint: a sample of pairs (x<sub>i</sub>, y<sub>i</sub>). The job is to use the footprint to guess the shape of the DGP. A linear model is a first guess at that shape:</p>
+  <p class="formula">ŷ<sub>i</sub> = β₀ + β₁x<sub>i</sub></p>
+  <p>Two different pictures are useful here, and it is worth keeping them apart.</p>
+  <p><b>Graph space</b> (also called input-output space) is where the data live: the scatter plot of y against x. A particular choice of (β₀, β₁) shows up in graph space as one line. Move the parameters and the line tilts or shifts.</p>
+  <p><b>Parameter space</b> is where the <i>choices</i> live: one axis for β₀, one for β₁. A particular line in graph space is a single point in parameter space. Above every point in parameter space sits the cost of that choice, so the cost function C(β) is a surface over parameter space, a bowl, and the best model is the point at the bottom of the bowl.</p>
+  <p>The cost we will use is the root mean squared error:</p>
+  <p class="formula">C(β) = RMSE(β₀, β₁) = <span class="big">√</span>( (1/n) Σ<sub>i</sub> (y<sub>i</sub> − ŷ<sub>i</sub>)² )</p>
+  <p>Because RMSE is a monotonic transformation of the sum of squared residuals (SSE) and the mean squared error (MSE), whichever parameter choice minimizes one of them minimizes all three. The bottom of the bowl is the same point whichever of these three metrics you draw it with. Ordinary least squares (OLS) is the name for the problem of finding that point, and for a linear model it has a closed-form (analytical) solution, so there is no need to search. In this activity you will search anyway, by hand, so you can see what the solution is the solution <i>to</i>.</p>
+
+  <div class="block gotcha"><span class="tag">Gotcha</span>
+    <p>"RMSE = 0.000" and "RMSE as low as it can go" are different claims. The first means every residual is zero, which you will see is possible only in a special situation (Part 4). The second means you are at the bottom of the bowl, which is always possible but normally sits well above zero. Do not read a low cost as a perfect model, and do not read a nonzero cost as a mistake.</p>
+  </div>
+
+  <div class="block think"><span class="tag">Think about it</span>
+    <p>Before touching anything: if you were only allowed to change β₁ and had to leave β₀ fixed at some value, would you still be guaranteed to reach the bottom of the bowl? Why or why not?</p>
+    <details class="sol"><summary>Solution</summary>
+      <p>No. Fixing β₀ restricts the search to a single vertical slice through the bowl (a line in parameter space). You can find the lowest point <i>on that slice</i>, but the bottom of the whole bowl is on that slice only if the fixed β₀ happens to equal the OLS intercept. Because the bowl is tilted along a diagonal (Part 2), the lowest point of a slice at the wrong β₀ sits at the wrong β₁ as well.</p>
+    </details>
+  </div>
+</section>
+
+<section class="part" id="part2">
+  <h2><span class="num">Part 2</span>Two parameters, one cost surface</h2>
+  <p>The data below are simulated from a known DGP, y = 2x + ε with ε ~ N(0, 3²), n = 60, x uniform on [0, 10]. The page opens on seed 42, so everyone starts from the same 60 points. Pick an intercept and a slope. The left panel is graph space: the data, your line in red with its residuals, and the OLS line dashed in gray. The right panel is parameter space with the cost drawn above it: your choice is the red dot, the OLS solution the white diamond. Drag on the surface to rotate it; the camera stays put while you move the sliders.</p>
+
+  <div class="controls" id="ctl-a">
+    <div class="control">
+      <label for="b0-a">Intercept β₀</label>
+      <input type="range" id="b0-a" min="-10" max="10" step="0.1" value="0">
+      <input type="number" id="b0n-a" value="0" aria-label="β₀ value">
+    </div>
+    <div class="control">
+      <label for="b1-a">Slope β₁</label>
+      <input type="range" id="b1-a" min="-2" max="6" step="0.05" value="0">
+      <input type="number" id="b1n-a" value="0" aria-label="β₁ value">
+    </div>
+    <div class="ctlrow">
+      <button id="snap-a" type="button" class="primary">Jump to OLS</button>
+      <button id="top-a" type="button">View from above</button>
+      <button id="side-a" type="button">Side view</button>
+      <label class="mini ck" for="center-a"><input type="checkbox" id="center-a"> Center x at its mean</label>
+      <label class="mini" for="seed-a">Seed <input type="number" id="seed-a" min="1" max="99999" step="1" value="42"></label>
+      <button type="button" id="draw-a">Draw sample</button>
+      <label class="mini" for="xp-a">Predict at x = <input type="number" id="xp-a" step="any" value="5"></label>
+      <button id="restore-a" type="button">Restore defaults</button>
+    </div>
+  </div>
+
+  <div class="panels" id="panels-a">
+    <div class="panel" id="panel-scatter-a" data-name="graph-space">
+      <button type="button" class="pane-btn" aria-label="Hide the graph-space panel">Hide</button>
+      <div id="scatter-a" class="plot"></div>
+      <div class="legend" aria-label="Show or hide items in the graph-space plot">
+        <label class="lgck"><input type="checkbox" data-lg="a.data" checked><i class="dot"></i><span>the 60 observations</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.line" checked><i class="ln fit"></i><span>your line</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.res" checked><i class="ln thin"></i><span>residuals of your line</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.ols" checked><i class="ln dash"></i><span>OLS line</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.dgp"><i class="ln dgp"></i><span>DGP line, y = 2x</span></label>
+      </div>
+    </div>
+    <div class="panel" id="panel-cost-a" data-name="parameter-space">
+      <button type="button" class="pane-btn" aria-label="Hide the parameter-space panel">Hide</button>
+      <div id="cost-a" class="plot"></div>
+      <div class="legend" aria-label="Show or hide items in the parameter-space plot">
+        <label class="lgck"><input type="checkbox" data-lg="a.surf" checked><i class="sw"></i><span>cost surface</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.ring" checked><i class="ringsw"></i><span>contour rings</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.min" checked><i class="dia"></i><span>OLS minimum</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.cur" checked><i class="dot fit"></i><span>your choice</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="a.dgpp"><i class="plus"></i><span>DGP parameters</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats-a">
+    <span class="cur">Your line: β₀ = <b id="b0cur-a"></b>, β₁ = <b id="b1cur-a"></b>, SSE = <b id="sse-a"></b>, MSE = <b id="mse-a"></b>, C(β) = RMSE = <b id="rmse-a"></b></span>
+    <span>OLS: β₀ = <b id="b0ols-a"></b>, β₁ = <b id="b1ols-a"></b>, C(β) = <b id="cmin-a"></b></span>
+    <span class="dgpl">DGP (known only because the data are simulated): β₀ = <b id="b0dgp-a"></b>, β₁ = <b id="b1dgp-a"></b>, C(β) = <b id="cdgp-a"></b></span>
+    <span>Sample: n = <b id="nobs-a"></b>, mean of x = <b id="xbar-a"></b>, mean of y = <b id="ybar-a"></b></span>
+    <span>Prediction at the x in the box: your line ŷ = <b id="pyou-a"></b>, OLS line ŷ = <b id="pols-a"></b></span>
+  </div>
+
+  <h3>What the controls are doing</h3>
+  <ul class="checklist">
+    <li><b>Intercept β₀ and slope β₁.</b> Drag a slider, or type a value in the box beside it. Both pictures and the stats line update together.</li>
+    <li><b>Jump to OLS</b> puts your line on the least-squares solution. <b>View from above</b> turns the surface into a contour map, and <b>Side view</b> turns it back.</li>
+    <li><b>Center x at its mean</b> rewrites the model as ŷ = β₀ + β₁(x − x̄). You will use it in experiment 10.</li>
+    <li><b>Seed</b> and <b>Draw sample</b> draw a new sample of 60 points from the same DGP. Seed 42 is the sample the page opens on.</li>
+    <li><b>Predict at x</b> reports the height of your line and of the OLS line at the x you type.</li>
+    <li>The stats line reports the cost of your line three ways (SSE, MSE and C(β) = RMSE), the OLS solution, and the cost of the DGP's own line. <b>Restore defaults</b> returns everything to the way the page opened.</li>
+  </ul>
+<div class="exp" id="exp1">
+  <h3>1. One line in graph space, one point in parameter space</h3>
+  <div class="settings"><span>seed 42</span><span>β₀ = 0</span><span>β₁ = 0</span><button type="button" class="link" data-load='{"p":"a","seed":42,"center":false,"b0":0,"b1":0}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Load the settings. Both sliders are at 0, so your line lies flat along the x axis. Read C(β) in the stats line under the plots. Now move β₁ to 1, then 2, then 3, leaving β₀ at 0, and write down C(β) each time. As you move the slider, watch both panels: what moves in graph space, and what moves in parameter space?</p><details class="sol"><summary>Solution</summary><p>C(β) reads 10.919 at (0, 0), 5.956 at (0, 1), 2.798 at (0, 2) and 6.024 at (0, 3). In graph space the red line pivots about its intercept at the origin, and the residual sticks shrink and then grow again on the other side of the cloud. In parameter space only the red dot moves: it slides down one wall of the bowl, passes close to the white diamond near β₁ = 2, and climbs the opposite wall.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>The cost falls from 10.919 to 2.798 and then rises to 6.024, so the lowest point of this path lies between β₁ = 1 and β₁ = 3. At (0, 0) every prediction is zero, so each residual is the observation itself and C(β) = 10.919 is the root mean square of y. One move of one slider changed 60 residuals in graph space and one position in parameter space.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the cost is built from the 60 vertical distances between the points and the line. A flat line at zero misses every point by its full height, which is why the cost starts at its largest value on this path. A slope near 2 runs through the middle of the cloud, so the distances are as short as this intercept allows. A slope of 3 overshoots the cloud by about as much as a slope of 1 undershoots it, which is why 6.024 and 5.956 are close: along one slider the cost is nearly symmetric about its lowest point.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>A line in graph space and a point in parameter space are the same object seen two ways. The OLS line is dashed in graph space. Where is it in parameter space, and what would a set of ten candidate lines look like there?</p><details class="sol"><summary>Solution</summary><p>The OLS line is the white diamond: one point, at (−0.05, 2.00). Ten candidate lines are ten points scattered over the floor of parameter space, each with a height on the surface above it. Choosing the best of them means comparing ten heights. Parameter space turns "which line fits best" into "which point is lowest", and that is a question calculus and search algorithms can answer.</p></details></div>
+</div>
+<div class="exp" id="exp2">
+  <h3>2. Three ways to keep score: SSE, MSE and RMSE</h3>
+  <div class="settings"><span>seed 42</span><span>β₀ = 0</span><span>β₁ = 2</span><button type="button" class="link" data-load='{"p":"a","seed":42,"center":false,"b0":0,"b1":2}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>The stats line reports three versions of the cost: the sum of squared residuals (SSE), the mean squared error (MSE = SSE / n) and its square root (RMSE), which is the C(β) of this page. Record all three for the line (0, 2). Type β₀ = 5 and β₁ = 1 in the boxes beside the sliders and record them again. Press Jump to OLS and record them a third time. Rank the three lines from best to worst under each measure.</p><details class="sol"><summary>Solution</summary><p>At (0, 2): SSE = 469.6, MSE = 7.826, RMSE = 2.798. At (5, 1): SSE = 975.2, MSE = 16.254, RMSE = 4.032. At the OLS line, (−0.05, 2.00): SSE = 469.5, MSE = 7.824, RMSE = 2.797. Under all three measures the order is the same: OLS first, (0, 2) a very close second, (5, 1) last.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>MSE = SSE / 60 and RMSE = √MSE: at the OLS line, 469.5 / 60 ≈ 7.82 and √7.824 = 2.797. Dividing by a positive constant and taking a square root never change which of two numbers is larger, so the three measures always rank lines the same way and share one minimizer. That is why the surface on this page can be drawn with RMSE while the calculus in the deck is done on SSE.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: each measure is an increasing function of the one before it. If line A has a smaller SSE than line B, it has a smaller MSE (the same division by n = 60 on both sides) and a smaller RMSE (the square root preserves order for positive numbers). The values differ, 469.5 against 7.824 against 2.797 at the minimum, but the location of the minimum does not.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>If all three pick the same line, why does this page report RMSE, and why does the calculus prefer SSE?</p><details class="sol"><summary>Solution</summary><p>RMSE is in the units of y, so 2.797 reads as the typical size of a miss, and it does not grow just because the sample is larger: SSE would roughly double with 120 points, while RMSE would stay near 3, the standard deviation of the noise in the DGP. SSE is a plain sum of squares with no root and no division, so its derivatives are simple, and those derivatives are what the first-order conditions of OLS use.</p></details></div>
+</div>
+<div class="exp" id="exp3">
+  <h3>3. A slice through the bowl</h3>
+  <div class="settings"><span>seed 42</span><span>β₀ = 5</span><span>sweep β₁ from −2 to 6</span><button type="button" class="link" data-load='{"p":"a","seed":42,"center":false,"b0":5,"b1":-2}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Set β₀ = 5 and sweep β₁ from −2 to 6. Watch the red dot travel across the surface. Note the slope where the cost is lowest <i>along that sweep</i>. Repeat the sweep with β₀ = 0 and with β₀ = −5.</p><details class="sol"><summary>Solution</summary><p>With β₀ = 5 the lowest cost along the sweep is 3.895, at β₁ = 1.20. With β₀ = 0 it is 2.798, at β₁ = 2.00. With β₀ = −5 it is 3.860, at β₁ = 2.80. Each sweep traces a U-shaped path: one vertical slice through the bowl.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>The best slope depends on the intercept you are holding: 1.20 at β₀ = 5, 2.00 at β₀ = 0 and 2.80 at β₀ = −5. Raising the intercept by 5 lowers the best slope by 0.80. Only the middle slice comes close to the bottom of the bowl (2.798 against the minimum of 2.797), because 0 happens to be close to the OLS intercept of −0.05.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: a slice at a fixed intercept can only reach the lowest point on that slice. If the intercept is too high, the line starts above the cloud at x = 0, and the best it can do is tilt down to pass through the middle of the points, which needs a smaller slope. Here the best slope on a slice falls by 0.16 for each unit of intercept (0.80 over 5 units), which is the direction of the valley you will see from above in experiment 5.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>Each slice has its own lowest point. Imagine marking the lowest point of every slice, for every intercept from −10 to 10. What shape do the marks trace on the floor of parameter space?</p><details class="sol"><summary>Solution</summary><p>A straight line, running from high slope at low intercept to low slope at high intercept: through (−5, 2.80), (0, 2.00) and (5, 1.20). It passes through the OLS point, and the bowl is stretched roughly along this diagonal, which is why the rings in experiment 5 are tilted ellipses.</p></details></div>
+</div>
+<div class="exp" id="exp4">
+  <h3>4. Coordinate descent by hand</h3>
+  <div class="settings"><span>seed 42</span><span>start at β₀ = 5, β₁ = 1.20</span><button type="button" class="link" data-load='{"p":"a","seed":42,"center":false,"b0":5,"b1":1.2}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Start where the first sweep of experiment 3 ended: β₀ = 5, β₁ = 1.20. Now hold β₁ at that value and sweep β₀. Note the intercept where the cost is lowest along this second sweep. Then hold that intercept and sweep β₁ again. Repeat the pair of sweeps once more, starting from where the last one left you, and finish with one more sweep of β₀. Compare where you end up with the OLS values in the stats line.</p><details class="sol"><summary>Solution</summary><p>Sweeping one parameter at a time is coordinate descent. From (5, 1.20), where C(β) = 3.895, the sweeps give: β₀ = 3.5 (C = 3.607), β₁ = 1.45 (3.385), β₀ = 2.4 (3.205), β₁ = 1.60 (3.091), β₀ = 1.7 (3.020). Each sweep lowers the cost, and the sweeps move you along a staircase toward the diamond at (−0.05, 2.00), where C(β) = 2.797. You are still 1.75 away in the intercept, and the steps are getting shorter.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>Five sweeps took you from (5, 1.20) with C(β) = 3.895 to (1.7, 1.60) with C(β) = 3.020, against the OLS minimum of 2.797 at (−0.05, 2.00). No sweep raised the cost, and no sweep reached the minimum.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: each sweep finds the lowest point on one slice, so the cost can only fall or stay the same. But the bowl is stretched along a diagonal and the sliders move parallel to the axes, so each sweep can travel only a short way before the wall of the valley turns it back. The result is a zigzag of shrinking steps. OLS does not zigzag: for a linear model the bottom of the bowl has a formula, and Jump to OLS evaluates it in one step.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>This search needed no formula, only the ability to evaluate the cost. When would that matter? And would the alternating sweeps still end at the best line if the surface had two separate low points?</p><details class="sol"><summary>Solution</summary><p>It matters for models whose cost has no closed-form minimizer, which is most models after linear regression: the logit of Week 9 and the neural network of Week 11 are fitted by searching. Weeks 7 and 8 replace these hand sweeps with algorithms: bisection, random perturbation and gradient descent. With two separate low points, a search that only ever moves downhill ends in whichever one it reaches first, which need not be the lower of the two. That cannot happen here: the squared-error cost of a linear model is a single bowl.</p></details></div>
+</div>
+<div class="exp" id="exp5">
+  <h3>5. The bottom of the bowl, seen from above</h3>
+  <div class="settings"><span>seed 42</span><span>Jump to OLS</span><span>View from above</span><button type="button" class="link" data-load='{"p":"a","seed":42,"center":false,"ols":true,"view":"top"}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Press Jump to OLS, then View from above, so that you are looking straight down on the surface. Untick <em>cost surface</em> in the legend to see the rings on their own, and describe their shape around the white diamond. Then tick the surface again and press Side view.</p><details class="sol"><summary>Solution</summary><p>Looking straight down, the contour rings are ellipses tilted along a diagonal, not circles: the cost is far more sensitive to the slope than to the intercept (the ellipse is long in the β₀ direction), and the long axis runs from (high β₀, low β₁) to (low β₀, high β₁). The red dot sits on the diamond at β₀ = −0.05, β₁ = 2.00, and the stats line reads C(β) = 2.797 for both.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>With β₀ = 0, what is C(β) at β₁ = 2 (the true DGP slope)? Is it above or below the OLS minimum? Can any choice of (β₀, β₁) drive C(β) below the OLS minimum?</p><details class="sol"><summary>Solution</summary><p>At (0, 2) the cost is 2.798, versus the OLS minimum of 2.797. It is above the minimum, even though 2 is the slope the data were generated from: the sample of 60 noisy points is a footprint of the DGP, not the DGP itself, and least squares finds the line that best fits <i>this footprint</i>. Nothing can go below the OLS minimum: it is the bottom of the bowl by definition, and in a sample with noise the bottom is strictly above zero.</p></details></div>
+<div class="block gotcha"><span class="tag">Gotcha</span><p>The surface you see is the expected in-sample error, computed on the same 60 points used to find the minimum. A different draw of 60 points from the same DGP would move the diamond. The DGP's own parameters (0, 2) are a fixed point in parameter space; the OLS estimate is a random variable that scatters around it. The bowl tells you how the cost responds to your choice <i>for this sample</i>; it does not tell you how well the chosen line will generalize.</p></div>
+<div class="block think"><span class="tag">Think about it</span><p>The bowl is stretched along a diagonal. Why should the intercept and the slope "trade off" in this way? What property of the x values would make the rings closer to circles?</p><details class="sol"><summary>Solution</summary><p>Every line is pinned down over the range of the data, so if you raise the intercept you can keep the line close to the points by lowering the slope, and vice versa: the two parameters are negatively correlated in their effect on the fit. This happens because the x values are all positive (0 to 10), so a change in slope pivots the line about x = 0, which is at the edge of the data rather than in the middle. If the x values were centered at zero (subtract x̄ from each x), the pivot would sit in the middle of the cloud, the intercept would simply be ȳ regardless of the slope, and the rings would be axis-aligned ellipses. They become circles only if, in addition, the spread of x happens to make the two directions equally steep. Experiment 10 lets you try the centering.</p></details></div>
+</div>
+<div class="exp" id="exp6">
+  <h3>6. The footprint is not the DGP</h3>
+  <div class="settings"><span>seeds 42, 7, 8, 10</span><span>DGP shown</span><button type="button" class="link" data-load='{"p":"a","seed":42,"center":false,"ols":true,"lg":{"a.dgp":true,"a.dgpp":true}}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Tick <em>DGP line</em> and <em>DGP parameters</em> in the two legends (the load button does it for you). The green dotted line is the process that generated the data, and the green cross marks its parameters, (0, 2), in parameter space. For seed 42, record four numbers from the stats line: the two OLS estimates, the OLS cost, and the cost of the DGP's own line. Then type 7 in the Seed box, press Draw sample, and record the same four numbers. Repeat for seeds 8 and 10.</p><details class="sol"><summary>Solution</summary><div class="tablewrap"><table class="rubric"><tr><th>Seed</th><th>OLS β₀</th><th>OLS β₁</th><th>C(β) at OLS</th><th>C(β) at the DGP, (0, 2)</th></tr><tr><td>42</td><td>−0.05</td><td>2.00</td><td>2.797</td><td>2.798</td></tr><tr><td>7</td><td>−0.59</td><td>2.17</td><td>3.229</td><td>3.275</td></tr><tr><td>8</td><td>−0.01</td><td>1.87</td><td>3.220</td><td>3.302</td></tr><tr><td>10</td><td>0.79</td><td>1.80</td><td>2.749</td><td>2.819</td></tr></table></div><p>The green cross never moves. The white diamond lands in a different place in every sample.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>Four samples from one DGP gave four OLS lines: slopes of 2.00, 2.17, 1.87 and 1.80 around the true 2, and intercepts of −0.05, −0.59, −0.01 and 0.79 around the true 0. In every sample the OLS line has a lower cost than the line that generated the data: 3.229 against 3.275 at seed 7.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: OLS minimizes the cost on the sample in hand, so by construction no line, including the true one, can score better on that sample. The OLS line gains its edge by bending toward the particular noise in these 60 points. A new sample has different noise, so the estimate moves. The DGP is fixed, and the estimate is a random variable that scatters around it. The minimum costs, from 2.749 to 3.229, scatter around 3, the standard deviation of the noise.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>At seed 7 the OLS line beats the DGP's own line in sample, 3.229 against 3.275. Which of the two lines would you rather use to predict 60 new observations from the same process, and what does your answer say about in-sample error?</p><details class="sol"><summary>Solution</summary><p>The DGP's line. On new observations its misses are only the noise, about 3 on average, and no line can do better. The OLS line from seed 7, (−0.59, 2.17), was tuned to noise that the new observations will not repeat, so out of sample it does a little worse than the truth, even though it did a little better in sample. The in-sample error of a fitted model flatters it. The gap between the expected out-of-sample error and the expected in-sample error is the generalization error, the subject of Week 4. With two parameters and 60 observations the gap is small. Part 4 shows what happens when the number of parameters approaches the number of observations.</p></details></div>
+</div>
+</section>
+
+<section class="part" id="part3">
+  <h2><span class="num">Part 3</span>The same bowl on real data: the advertising weeks</h2>
+  <p>The simulated sample came with its DGP attached. Real data do not. The file <code>marketing_bivariate.txt</code> in the class data repository holds 234 weeks of sales for one product, in two columns: <code>units_sold</code>, the number of units sold in the week, and <code>ad_time</code>, the minutes of advertising aired that week. You will meet these weeks again later in the course. The learning problem is the same as before: some process turns advertising into sales, the 234 weeks are its footprint, and a line is the first guess at its shape:</p>
+  <p class="formula">predicted units_sold = β₀ + β₁ · ad_time</p>
+  <p>The panel is the one from Part 2 with the new data in it. There is no green line to reveal this time, because nobody knows the DGP. The least-squares line you find here is the known answer that Setup session 1 asks you to reproduce in your own IDE. The data are at <code>https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/marketing_bivariate.txt</code>.</p>
+
+  <div class="controls" id="ctl-b">
+    <div class="control">
+      <label for="b0-b">Intercept β₀</label>
+      <input type="range" id="b0-b" min="-10" max="10" step="0.1" value="0">
+      <input type="number" id="b0n-b" value="0" aria-label="β₀ value">
+    </div>
+    <div class="control">
+      <label for="b1-b">Slope β₁</label>
+      <input type="range" id="b1-b" min="-2" max="6" step="0.05" value="0">
+      <input type="number" id="b1n-b" value="0" aria-label="β₁ value">
+    </div>
+    <div class="ctlrow">
+      <button id="snap-b" type="button" class="primary">Jump to OLS</button>
+      <button id="top-b" type="button">View from above</button>
+      <button id="side-b" type="button">Side view</button>
+      <label class="mini ck" for="center-b"><input type="checkbox" id="center-b"> Center x at its mean</label>
+      <label class="mini" for="xp-b">Predict at x = <input type="number" id="xp-b" step="any" value="5"></label>
+      <button id="restore-b" type="button">Restore defaults</button>
+    </div>
+  </div>
+
+  <div class="panels" id="panels-b">
+    <div class="panel" id="panel-scatter-b" data-name="graph-space">
+      <button type="button" class="pane-btn" aria-label="Hide the graph-space panel">Hide</button>
+      <div id="scatter-b" class="plot"></div>
+      <div class="legend" aria-label="Show or hide items in the graph-space plot">
+        <label class="lgck"><input type="checkbox" data-lg="b.data" checked><i class="dot"></i><span>the 234 weeks</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="b.line" checked><i class="ln fit"></i><span>your line</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="b.res" checked><i class="ln thin"></i><span>residuals of your line</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="b.ols" checked><i class="ln dash"></i><span>OLS line</span></label>
+        
+      </div>
+    </div>
+    <div class="panel" id="panel-cost-b" data-name="parameter-space">
+      <button type="button" class="pane-btn" aria-label="Hide the parameter-space panel">Hide</button>
+      <div id="cost-b" class="plot"></div>
+      <div class="legend" aria-label="Show or hide items in the parameter-space plot">
+        <label class="lgck"><input type="checkbox" data-lg="b.surf" checked><i class="sw"></i><span>cost surface</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="b.ring" checked><i class="ringsw"></i><span>contour rings</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="b.min" checked><i class="dia"></i><span>OLS minimum</span></label>
+        <label class="lgck"><input type="checkbox" data-lg="b.cur" checked><i class="dot fit"></i><span>your choice</span></label>
+        
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats-b">
+    <span class="cur">Your line: β₀ = <b id="b0cur-b"></b>, β₁ = <b id="b1cur-b"></b>, SSE = <b id="sse-b"></b>, MSE = <b id="mse-b"></b>, C(β) = RMSE = <b id="rmse-b"></b></span>
+    <span>OLS: β₀ = <b id="b0ols-b"></b>, β₁ = <b id="b1ols-b"></b>, C(β) = <b id="cmin-b"></b></span>
+    
+    <span>Sample: n = <b id="nobs-b"></b>, mean of x = <b id="xbar-b"></b>, mean of y = <b id="ybar-b"></b></span>
+    <span>Prediction at the x in the box: your line ŷ = <b id="pyou-b"></b>, OLS line ŷ = <b id="pols-b"></b></span>
+  </div>
+
+  <h3>What the controls are doing</h3>
+  <ul class="checklist">
+    <li>The controls are those of Part 2, without the seed: these are real weeks, and there is only one sample.</li>
+    <li>The intercept slider runs from −20 to 60 in steps of 0.1 and the slope slider from −0.5 to 2 in steps of 0.01. With <b>Center x at its mean</b> ticked, the intercept slider runs from 25 to 65.</li>
+    <li><b>Predict at x</b> takes minutes of advertising, whether or not x is centered.</li>
+  </ul>
+<div class="exp" id="exp7">
+  <h3>7. Guess a line by eye</h3>
+  <div class="settings"><span>β₀ = 0</span><span>β₁ = 0</span><span>OLS hidden</span><button type="button" class="link" data-load='{"p":"b","center":false,"b0":0,"b1":0,"lg":{"b.ols":false,"b.min":false}}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Load the settings: the OLS line and the OLS minimum are unticked, so the plots do not give the answer away (keep your eyes off the OLS row of the stats line too). Move the two sliders until your red line runs through the middle of the cloud and you cannot make C(β) any smaller. Write down your β₀, β₁ and C(β). Then tick <em>OLS line</em> and <em>OLS minimum</em> and compare.</p><details class="sol"><summary>Solution</summary><p>Your numbers will differ. The flat line at zero starts at C(β) = 46.788. Typical hand-fitted lines: (10, 1.00) with C(β) = 9.111, (30, 0.50) with 8.885, and (20, 0.70) with 8.262. The OLS line is (20.92, 0.698) with C(β) = 8.218.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>Lines that look very different on paper score almost the same: (10, 1.00) costs 9.111 and (30, 0.50) costs 8.885, both within 0.9 of the minimum of 8.218, although their intercepts differ by 20 units. A hand search gets the cost nearly right long before it gets the parameters right.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: both lines pass through the middle of the cloud, near the point of means (34.74, 45.17). One is steeper and starts lower; the other is flatter and starts higher. Over the range of the data, about 16 to 70 minutes, they are never far apart, so their residuals are similar. In parameter space the two points lie toward opposite ends of a long valley whose floor is nearly level, which you will see from above in experiment 9.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>These data have units. What are the units of β₀, β₁ and C(β)?</p><details class="sol"><summary>Solution</summary><p>β₀ is in units sold: the predicted sales in a week with no advertising. β₁ is in units sold per minute of advertising. C(β), an RMSE, is in units sold: a typical miss of the line. A cost of 8.218 means the line is typically off by about 8 units in a week, against weekly sales that average 45.17.</p></details></div>
+</div>
+<div class="exp" id="exp8">
+  <h3>8. The known answer: least squares on the advertising data</h3>
+  <div class="settings"><span>Jump to OLS</span><span>predict at x = 40</span><button type="button" class="link" data-load='{"p":"b","center":false,"ols":true,"xp":40}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Press Jump to OLS. Record β₀, β₁, SSE, MSE and C(β) from the stats line. The Predict box is set to 40: record the OLS prediction of units sold for a week with 40 minutes of advertising. Then type 60 in the box and record that prediction too. Keep these numbers: they are the known answer for Setup session 1.</p><details class="sol"><summary>Solution</summary><p>β₀ = 20.92, β₁ = 0.698, SSE = 15802.0, MSE = 67.530, C(β) = RMSE = 8.218. Predicted units sold: 48.84 at 40 minutes and 62.80 at 60 minutes. The replication scripts at the end of this page print the same values to three decimals: β₀ = 20.924, β₁ = 0.698, prediction at 40 minutes 48.838.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>The least-squares line is predicted units_sold = 20.92 + 0.698 · ad_time, with C(β) = 8.218. Each extra minute of advertising goes with 0.698 more units sold, so 20 more minutes go with about 14 more units: 62.80 − 48.84 = 13.96.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the prediction is the height of the line, β₀ + β₁x, so moving x from 40 to 60 changes it by 20 × 0.698 = 13.96, whatever the intercept. The page did not search for these values. For a linear model with squared-error cost the minimizer has a closed form: the slope is the sum of the products of the deviations of x and y from their means, divided by the sum of the squared deviations of x, and the intercept makes the line pass through the point of means, (34.74, 45.17). Week 3 writes the same solution in matrix form.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>Does a slope of 0.698 mean that buying one more minute of advertising <i>causes</i> 0.698 more units to be sold?</p><details class="sol"><summary>Solution</summary><p>Not by itself. The slope describes how sales and advertising move together in these 234 weeks. If the firm advertised more in weeks when it already expected high demand, part of the slope reflects demand, not advertising. A predictive model needs the pattern to hold in the weeks it will be used on; a causal claim needs more than that, such as an experiment. The line is still a useful predictor: knowing the ad time lowers the typical miss from 12.211, the cost of the best flat line (the mean of units_sold), to 8.218.</p></details></div>
+</div>
+<div class="exp" id="exp9">
+  <h3>9. A long, narrow valley</h3>
+  <div class="settings"><span>β₀ = 0</span><span>β₁ = 0</span><span>View from above</span><button type="button" class="link" data-load='{"p":"b","center":false,"b0":0,"b1":0,"view":"top"}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Press View from above (the load button does it for you), untick <em>cost surface</em> to see the rings on their own, and compare them with the ones in Part 2. Then repeat the hand search of experiment 4 on these data: from (0, 0), sweep β₁ to its lowest cost, then β₀, then β₁ again, then β₀ again. Record where each sweep ends.</p><details class="sol"><summary>Solution</summary><p>The rings are long, thin ellipses lying along a diagonal that runs from (low β₀, high β₁) to (high β₀, low β₁): a long, narrow valley. The sweeps: β₁ = 1.23 (C = 10.996), β₀ = 2.4 (10.722), β₁ = 1.17 (10.458), β₀ = 4.5 (10.241). After four sweeps you are at (4.5, 1.17), and the minimum is at (20.92, 0.698).</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>Four sweeps lowered the cost from 46.788 to 10.241 but moved the intercept only from 0 to 4.5, less than a quarter of the way to 20.92. The first sweep did almost all of the work (46.788 to 10.996); the next three gained 0.755 in total.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the minutes of advertising run from about 16 to 70, far from zero, with a mean of 34.74. Changing the slope pivots the line about x = 0, which is well to the left of every observation, so a small change in slope raises or lowers the whole line across the data, just as a change in intercept does. The two parameters do nearly the same job, and one can be traded against the other at almost no cost: that trade is the valley floor. Sweeps that run parallel to the axes cannot travel along a diagonal valley, so they creep.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>The valley in Part 2 was much wider relative to its length. What is different about the x values there?</p><details class="sol"><summary>Solution</summary><p>In Part 2 the x values run from 0 to 10, so x = 0 is at the edge of the data and the pivot point of the slope is close to the cloud. Here the cloud sits far from the pivot: the mean of ad_time is 34.74, almost three times its standard deviation of 12.97. The farther the data are from x = 0 relative to their spread, the more the slope and the intercept overlap in what they do, and the narrower the valley.</p></details></div>
+</div>
+<div class="exp" id="exp10">
+  <h3>10. Center x and the valley straightens</h3>
+  <div class="settings"><span>Center x ticked</span><span>start at β₀ = 25, β₁ = 0</span><span>View from above</span><button type="button" class="link" data-load='{"p":"b","center":true,"view":"top"}'>Load these settings</button></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Tick <em>Center x at its mean</em>. The model becomes ŷ = β₀ + β₁(x − x̄): the same family of lines, described by different parameters. Look at the rings from above. From the starting point (25, 0), sweep β₁ once to its lowest cost, then β₀ once. Then press Jump to OLS and compare the slope, the cost and the prediction at 40 minutes with experiment 8.</p><details class="sol"><summary>Solution</summary><p>The rings are now upright ellipses: their axes line up with the β₀ and β₁ axes. The start, (25, 0), costs 23.576. One sweep of β₁ bottoms out at about 0.70 (C = 21.777 at 0.69 and at 0.70), and one sweep of β₀ ends at 45.2 (C = 8.218): two sweeps reach the minimum to the precision of the sliders. Jump to OLS gives β₀ = 45.17, β₁ = 0.698 and C(β) = 8.218, and the prediction at 40 minutes is still 48.84.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>Centering changed the intercept from 20.92 to 45.17, the mean of units_sold, and changed nothing else: the slope is 0.698, the cost is 8.218 and the prediction at 40 minutes is 48.84, as in experiment 8. The line in graph space is the same line. Only its address in parameter space moved, and the bowl around it changed shape.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: with x measured from its mean, the pivot of the slope sits in the middle of the cloud. Tilting the line no longer raises or lowers it on average, so the best intercept is the mean of y whatever the slope is, and the best slope is the same whatever the intercept is. The two sweeps do not interfere, and each one finishes its job in a single pass. The cost surface depends on how the model is written down, not only on the data and the family of lines.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>From the OLS point of the centered model, which costs more: being wrong by 1 in the intercept or being wrong by 1 in the slope? Type β₀ = 46.17 with β₁ = 0.698, then β₀ = 45.17 with β₁ = 1.698, and read C(β). What would make the two errors cost the same?</p><details class="sol"><summary>Solution</summary><p>An error of 1 in the intercept raises the cost from 8.218 to 8.279. An error of 1 in the slope raises it to 15.333. A change of 1 in the intercept moves every prediction by 1 unit, while a change of 1 in the slope moves each prediction by the distance of that week's ad time from the mean, about 13 minutes on average. Dividing the centered x by its standard deviation (standardizing) makes a one-unit change in either parameter move the predictions by the same typical amount, and the rings become circles. Round bowls are the easiest for a search to descend, which is why later weeks standardize inputs before running gradient descent.</p></details></div>
+</div>
+</section>
+
+<section class="part" id="part4">
+  <h2><span class="num">Part 4</span>Exact fits: when parameters equal observations</h2>
+  <p>In Part 2 the bottom of the bowl sat well above zero: two parameters cannot thread a line through sixty noisy points. What if there were only two points? A polynomial of order p has p + 1 parameters. With one parameter fewer than the number of observations, no choice of parameters passes through every point and the cost stays above zero. With exactly p + 1 observations there is one choice that passes through every point, and the cost falls all the way to zero. In each case below, move the sliders (or type values) and try to reach C(β) = 0.</p>
+  <p class="formula">C(β) = RMSE = <span class="big">√</span>( (1/n) Σ<sub>i</sub> (y<sub>i</sub> − ŷ<sub>i</sub>)² )</p>
+  <h3>What the controls are doing</h3>
+  <ul class="checklist">
+    <li>Each case has one slider and one number box per parameter. The plot shows the observations, your model and its residuals; the table lists each residual; the large number is C(β).</li>
+    <li>The colored button shows the best fit the model can reach (Case 1) or the exact fit (Cases 2 to 5). <b>Restore defaults</b> sets every parameter back to 0.</li>
+  </ul>
+<div class="exp" id="exp11">
+  <h3>11. Case 1: two observations, one parameter</h3>
+  <div class="settings"><span>β₀ = 0</span><button type="button" class="link" data-load='{"case":"c0"}'>Load these settings</button></div>
+  <div class="casehost" data-case="c0"></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Move β₀ and try to reach C(β) = 0. When you are sure of the lowest cost you can reach, press Show the best fit.</p><details class="sol"><summary>Solution</summary><p>You cannot reach zero. At β₀ = 0 the cost is 7.159. The lowest cost is 3.000, at β₀ = 6.5; the box turns amber and reads "As low as it goes". The residual table shows −3.00 and 3.00.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>The best constant is β₀ = 6.5, the mean of the two y values (3.5 and 9.5), and its cost is 3.000: one residual of −3 and one of +3. With n = 2 observations and p + 1 = 1 parameter, n − (p + 1) = 1, and the minimum cost is above zero.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: a horizontal line can pass through both points only if they have the same y, and they do not. The best it can do is split the difference. Raising β₀ above 6.5 shortens one residual and lengthens the other by the same amount, and because the residuals are squared, the longer one costs more than the shorter one saves. The squared cost is lowest where the two residuals are equal in size, which is at the mean.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>With an absolute-value cost in place of the squared one, would 6.5 still be the only best constant?</p><details class="sol"><summary>Solution</summary><p>No. The sum of the absolute residuals is |3.5 − β₀| + |9.5 − β₀|, which equals 6 for every β₀ between 3.5 and 9.5, so any constant between the two points would be equally good. The squared cost has a single lowest point because squaring penalizes a large miss more than proportionally. The choice of cost function is part of the model, and "least squares" names the squared choice.</p></details></div>
+</div>
+<div class="exp" id="exp12">
+  <h3>12. Case 2: the same two observations, two parameters</h3>
+  <div class="settings"><span>β₀ = 0</span><span>β₁ = 0</span><button type="button" class="link" data-load='{"case":"c1"}'>Load these settings</button></div>
+  <div class="casehost" data-case="c1"></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Find by hand the β₀ and β₁ that make C(β) = 0. One route: get the slope from the two points first (rise over run), then slide the intercept. Check with Show the exact fit.</p><details class="sol"><summary>Solution</summary><p>The slope is (9.5 − 3.5) / (5 − 1) = 1.5. With β₁ = 1.5, sliding β₀ to 2 puts the line through both points: the box turns green, C(β) = 0.000, and the message reads "Exact fit: all 2 residuals are zero."</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>The exact fit is β₀ = 2, β₁ = 1.5, with C(β) = 0.000, and it is the only pair that works: n = 2, p + 1 = 2, n − (p + 1) = 0. Going from one parameter to two took the minimum cost from 3.000 to 0.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: asking the line to pass through both points gives two equations, β₀ + β₁ = 3.5 and β₀ + 5β₁ = 9.5, in two unknowns. Subtracting gives 4β₁ = 6, so β₁ = 1.5 and β₀ = 2. Two distinct points always determine exactly one line, so a two-parameter model fits any two observations perfectly, whatever process produced them.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>These two points could have come from a noisy DGP like the one in Part 2. Does C(β) = 0 tell you that the fitted line is close to that DGP?</p><details class="sol"><summary>Solution</summary><p>No. The line passes exactly through whatever noise the two observations carry, so with noise of standard deviation 3 and two points four units apart, the fitted slope could easily be far from the true one. The zero is guaranteed by the arithmetic (two parameters, two observations), so it carries no information about how well the line would predict a third observation. An in-sample error of zero is the least informative value it can take.</p></details></div>
+</div>
+<div class="exp" id="exp13">
+  <h3>13. Case 3: three observations, three parameters</h3>
+  <div class="settings"><span>β₀ = 0</span><span>β₁ = 0</span><span>β₂ = 0</span><button type="button" class="link" data-load='{"case":"c2"}'>Load these settings</button></div>
+  <div class="casehost" data-case="c2"></div>
+<div class="block dothis"><span class="tag">Do this</span><p>First leave β₂ at 0, so that the model is a line, and look for the lowest C(β) you can reach with β₀ and β₁ alone. Then use all three sliders and try to reach zero. Give yourself two minutes, then press Show the exact fit.</p><details class="sol"><summary>Solution</summary><p>With β₂ = 0 the lowest cost on the slider grid is 0.707, at β₀ = 3, β₁ = 0.75: a line cannot pass through these three points. With all three parameters the exact fit is β₀ = 1, β₁ = 2.5, β₂ = −0.25, and C(β) = 0.000. It is hard to find by hand, because each slider changes the best setting of the other two.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>Line (two parameters, three observations): a minimum near 0.707, above zero. Quadratic (three parameters, three observations): an exact fit at (1, 2.5, −0.25), C(β) = 0.000. Adding one parameter removed the last 0.707 of in-sample error.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the three points do not lie on one line (the slope from the first to the second is 1.5, and from the second to the third it is 0.25), so two parameters must leave some error; the least-squares line, (3.132, 0.711), which falls between the slider steps, still costs 0.702. A quadratic has a third parameter to bend with, and three equations in three unknowns have exactly one solution when the x values are distinct. The complexity of a model is determined by the number of parameters used to describe it. Raising the order of the polynomial from 1 to 2 raised that number from 2 to 3, the number of observations, and the in-sample error fell to zero.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>The hand search took a few seconds with one slider and was hard with three. What does that suggest about fitting a model with 30 parameters, or 30,000?</p><details class="sol"><summary>Solution</summary><p>Search by trial gets harder very quickly as parameters are added: with 10 settings per slider, three sliders have 1,000 combinations and 30 sliders have 10 to the power 30. Fitting large models needs either a formula (the OLS solution in matrix form, Week 3) or a search that uses the slope of the cost to decide where to go next (gradient descent, Week 8).</p></details></div>
+</div>
+<div class="exp" id="exp14">
+  <h3>14. Case 4: four observations, four parameters</h3>
+  <div class="settings"><span>β₀ = β₁ = β₂ = β₃ = 0</span><button type="button" class="link" data-load='{"case":"c3"}'>Load these settings</button></div>
+  <div class="casehost" data-case="c3"></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Press Show the exact fit. Look at the curve between the observations and beyond the last one. Then move β₃ one step, from −0.15 to −0.10, and read C(β). Put it back, and fill in the table that the checkpoint asks for.</p><details class="sol"><summary>Solution</summary><p>The exact cubic is ŷ = 3 − 2x + 1.25x² − 0.15x³, with C(β) = 0.000. It passes through all four points. It starts at 3.00 at x = 0, is still at 5.50 at x = 5, above every observation, and then dives to −1.20 at x = 7. One step of β₃, to −0.10, sends the cost from 0 to 5.636.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>For each case, record the number of observations n, the number of parameters p + 1, the difference n − (p + 1), and the lowest C(β) you could reach. What pattern links the third column to the fourth?</p><details class="sol"><summary>Solution</summary><div class="tablewrap"><table class="rubric">
+        <tr><th>Case</th><th>n</th><th>p + 1</th><th>n − (p + 1)</th><th>Lowest C(β)</th></tr>
+        <tr><td>1 constant</td><td>2</td><td>1</td><td>1</td><td>3.000 (at β₀ = 6.5, the mean of y)</td></tr>
+        <tr><td>2 linear</td><td>2</td><td>2</td><td>0</td><td>0 (β₀ = 2, β₁ = 1.5)</td></tr>
+        <tr><td>3 quadratic</td><td>3</td><td>3</td><td>0</td><td>0 (1, 2.5, −0.25)</td></tr>
+        <tr><td>4 cubic</td><td>4</td><td>4</td><td>0</td><td>0 (3, −2, 1.25, −0.15)</td></tr>
+      </table></div>
+      <p>Whenever n − (p + 1) = 0 the minimum cost is exactly zero; whenever it is positive the minimum is strictly above zero. The difference n − (p + 1) is the number of residual degrees of freedom: how many observations are "left over" after the parameters have used up what they can.</p></details></div>
+<div class="block gotcha"><span class="tag">Gotcha</span><p>An exact fit is not evidence of a good model. In Case 4 the cubic passes through all four points with zero error, yet the wiggles between and beyond the points are invented by the model, not by the data. Zero expected in-sample error says nothing about the expected out-of-sample error. Keep this picture in mind when model complexity comes up later: we can always fit the sample better by adding parameters, and at n = p + 1 we fit it perfectly, which is exactly when the fit stops telling us anything.</p></div>
+<div class="block think"><span class="tag">Think about it</span><p>Suppose Case 3 had only two observations but you still used the quadratic (three parameters). How many exact fits would there be? What does that mean for the question "which model is the right one"?</p><details class="sol"><summary>Solution</summary><p>Infinitely many. Two points give two equations in three unknowns, so one parameter is free: pick any β₂ and there is a β₀ and β₁ that still pass through both points. Every one of these curves has C(β) = 0 and they disagree wildly about every x other than the two observed ones. The data cannot choose among them, so "the right model" is not identified. Fewer observations than parameters is the extreme form of the overfitting problem. Extension E1 lets you see some of these curves.</p></details></div>
+</div>
+
+  <aside class="block note"><span class="tag">Why exactly p + 1?</span>
+    <p>Requiring the model to pass through n points gives n linear equations in the p + 1 coefficients. When n = p + 1 and the x values are distinct, the system is square and has exactly one solution, so C(β) = 0 is always attainable. With more observations than parameters (n &gt; p + 1, as in Case 1) the equations generally cannot all hold at once, and least squares settles for the smallest cost it can get. With fewer (n &lt; p + 1) there are infinitely many exact fits.</p>
+  </aside>
+<div class="exp ext" id="expE1">
+  <h3>E1. Case 5: more parameters than observations <span class="exttag">extension, optional</span></h3>
+  <div class="settings"><span>β₂ = 0, 0.25, 0.5, −0.5</span><button type="button" class="link" data-load='{"case":"c4"}'>Load these settings</button></div>
+  <div class="casehost" data-case="c4"></div>
+<div class="block dothis"><span class="tag">Do this</span><p>Leave β₂ at 0 and press Show an exact fit for this β₂. Then set β₂ to 0.25, 0.5 and −0.5, pressing the button each time. Record β₀, β₁ and C(β) for each fit, and each curve's prediction at x = 3 (hover over the curve to read it).</p><details class="sol"><summary>Solution</summary><p>β₂ = 0 gives (β₀, β₁, β₂) = (2, 1.5, 0). β₂ = 0.25 gives (3.25, 0, 0.25). β₂ = 0.5 gives (4.5, −1.5, 0.5). β₂ = −0.5 gives (−0.5, 4.5, −0.5). Every one has C(β) = 0.000. At x = 3 they predict 6.50, 5.50, 4.50 and 8.50.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint</span><p>Four different models, all with zero in-sample error, and predictions at x = 3 that range from 4.50 to 8.50. With n = 2 and p + 1 = 3, n − (p + 1) = −1: one parameter is left free, and every value of it gives another exact fit.</p><details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: two points give two equations in three unknowns. Pick any β₂ and the other two are determined: β₁ = 1.5 − 6β₂ and β₀ = 2 + 5β₂. The cost cannot tell these curves apart, because the cost looks only at the two observed points and every one of the curves passes through both. They disagree everywhere else.</p></details></div>
+<div class="block think"><span class="tag">Think about it</span><p>If the cost cannot choose among these models, what could?</p><details class="sol"><summary>Solution</summary><p>Something beyond the in-sample fit: more observations, a held-out observation to test the candidates on (validation, Week 6), or a stated preference for simpler curves, such as a penalty on the size of the coefficients (regularization, Week 5), which would favor the gently curved fits over the sharply bent ones.</p></details></div>
+</div>
+</section>
+
+<section class="part" id="setup">
+  <h2><span class="num">Part 5</span>Setup session 1: from a prompt to a running script</h2>
+  <p>The scripts at the end of every activity in this course are there to be run, changed and extended in your own IDE, and you will write most of your own code by asking an AI assistant for it. This session, the first of two, takes you from a prompt to a script that runs on your computer and is committed to a new GitHub repository. It builds two habits. The first is checking AI-written code by running it against a known answer. The second is keeping work in small, recorded steps, so that changes and progress can be traced.</p>
+  <p>The session gives you no code. Each step is a <b>prompt card</b> with four parts: context, ask, constraints and verify. Each checkpoint is an acceptance test that you can confirm in your IDE or on GitHub. Work in R or in Python, whichever you will use for the course; the cards are written for both, and the highlighted words are the ones you fill in. Any IDE will do, but the steps are written for RStudio and Positron.</p>
+  <h3>Three routes</h3>
+  <p>The steps are the same on every route. The routes differ in three places: what you install, how the code reaches your IDE, and who makes the commit.</p>
+  <div class="tablewrap"><table class="routes">
+    <tr><th>Route</th><th>What it needs</th><th>How the code reaches the IDE</th><th>Who makes the commit</th></tr>
+    <tr><td><b>Claude Code</b> (recommended)</td><td>A paid Claude plan. Claude Pro is the minimum: Claude Code is not included in the free plan.</td><td>It runs in the terminal pane of your IDE and writes the script into your project folder. You still run the script yourself in the IDE.</td><td>Claude Code runs the commits when you ask it to, after showing you each command.</td></tr>
+    <tr><td><b>The Gemini app</b> on your school Google account (the main alternative)</td><td>Nothing to install for the AI. GitHub Desktop for the commits.</td><td>You copy the code from the chat into a script in your IDE, and paste any error message back into the chat.</td><td>The AI writes each commit message. You make the commit in GitHub Desktop.</td></tr>
+    <tr><td><b>Gemini CLI</b>, Google's terminal agent (optional)</td><td>A personal Google account: its free tier is not tied to the school account.</td><td>As with Claude Code.</td><td>As with Claude Code.</td></tr>
+  </table></div>
+<div class="exp setupstep" id="step1">
+  <h3>Step 1. Accounts and installation</h3>
+<div class="block dothis"><span class="tag">Do this</span><ol class="steps">
+    <li><b>GitHub.</b> Create a free account at <a href="https://github.com">github.com</a>. Choose a username you would be content to show an employer.</li>
+    <li><b>A language.</b> Install R from <a href="https://cran.r-project.org">cran.r-project.org</a> (version 4.2 or later), or Python from <a href="https://www.python.org/downloads/">python.org</a> (a currently supported version), or both. Use whichever you will use for the course.</li>
+    <li><b>An IDE.</b> Install <a href="https://posit.co/download/rstudio-desktop/">RStudio Desktop</a> or <a href="https://positron.posit.co/download.html">Positron</a>. Both are free and both run R and Python. RStudio runs Python through the reticulate package; Positron finds the R and Python installed on your computer and lets you choose between them.</li>
+    <li><b>The AI tool, signed in.</b> Pick one route from the table above. For Claude Code, follow the installation page at <a href="https://code.claude.com/docs/en/setup">code.claude.com/docs/en/setup</a>, then open the terminal pane of your IDE, type <code>claude</code>, and follow the sign-in prompts in your browser. For the Gemini app, sign in at <a href="https://gemini.google.com">gemini.google.com</a> with your school Google account.</li>
+    <li><b>Git on your computer.</b> On the Claude Code route, install Git (<a href="https://git-scm.com/downloads">git-scm.com/downloads</a>; on Windows this is Git for Windows). On the Gemini app route, install <a href="https://desktop.github.com">GitHub Desktop</a> and sign in to it with your GitHub account.</li>
+  </ol><details class="sol"><summary>Solution</summary><p>Nothing to compute here. When you are done you have five things: a GitHub username, a language, an IDE that opens, an AI tool that answers, and Git or GitHub Desktop installed. If an installer fails, copy the exact message it shows and ask your AI tool what it means before you try anything else; that habit is step 5 of this session.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint: acceptance test</span><ul class="steps">
+    <li>You can sign in at github.com and see your (empty) list of repositories.</li>
+    <li>Your IDE opens, and its console shows the version of R or Python it started.</li>
+    <li>Your AI tool answers this question: "Which files can you see in my current folder?"</li>
+  </ul><details class="sol"><summary>Solution</summary><p>What you should see: the GitHub page shows your username at the top right. The console prints a version line when it starts, for example the R version and its release name, or the Python version. Claude Code, started in a folder, lists the files in that folder (none yet, if the folder is new). The Gemini app answers that it cannot see files on your computer. That is expected, and it is the reason the Gemini route has you paste code and errors by hand.</p></details></div>
+</div>
+<div class="exp setupstep" id="step2">
+  <h3>Step 2. A tour of the IDE</h3>
+<div class="block dothis"><span class="tag">Do this</span><ol class="steps">
+    <li>Make a folder for the course on your computer, named <code>predictive-analytics</code>, and open it in the IDE. In RStudio: File, New Project, Existing Directory. In Positron: File, Open Folder.</li>
+    <li>Find the five places you will use every week: the <b>script editor</b> (where code is written and saved), the <b>console</b> (where it runs and prints), the <b>variables pane</b> (called Environment in RStudio and Variables in Positron), the <b>plots pane</b>, and the <b>terminal</b>.</li>
+    <li>Ask your AI tool for a first script with the prompt card below, and save it in the folder as <code>tour.R</code> or <code>tour.py</code>.</li>
+    <li>Run it three ways: one line at a time (put the cursor on a line and press Ctrl+Enter, or Cmd+Enter on a Mac), a selection of several lines (select them, then the same keys), and the whole script (the Source button in RStudio, or the Run button above the editor in Positron).</li>
+    <li>Install a package. Ask your AI tool: "How do I install the package ggplot2 from the console of RStudio?" or, for Python, "How do I install pandas and matplotlib for the Python that Positron is using?" Run what it gives you in the console, not in your script.</li>
+  </ol><div class="card"><span class="tag">Prompt card: a first script</span><dl><dt>Context</dt><dd>I am new to <span class="fill">R / Python</span> and I am working in <span class="fill">RStudio / Positron</span>.</dd><dt>Ask</dt><dd>Write a script of at most five lines that stores the numbers 3.5 and 9.5 in a variable called y, prints their mean, and draws a simple plot of them.</dd><dt>Constraints</dt><dd>No packages. One comment above each line saying what it does.</dd><dt>Verify</dt><dd>Tell me what number the script should print, so that I can check it.</dd></dl></div><details class="sol"><summary>Solution</summary><p>The mean is 6.5. You have met that number already: it is the best constant in Case 1 of Part 4, where the two observations were 3.5 and 9.5. Running line by line, each line appears in the console as it runs, and y appears in the variables pane after the first line.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint: acceptance test</span><ul class="steps">
+    <li>The console prints 6.5.</li>
+    <li>The variables pane lists y with its two values.</li>
+    <li>The plots pane shows a plot with two points.</li>
+    <li>Loading the package you installed (ask the AI for the one line that loads it) gives no error.</li>
+  </ul><details class="sol"><summary>Solution</summary><p>What you should see: 6.5 in the console; y in the variables pane, shown as two numbers, 3.5 and 9.5; two points in the plots pane. If the console says the package cannot be found, the package was installed for a different copy of R or Python than the one your IDE is running: paste the exact message to your AI tool and say which IDE you are in.</p></details></div>
+</div>
+<div class="exp setupstep" id="step3">
+  <h3>Step 3. Prompt for code</h3>
+<p>A prompt that gets working code on the first try reads like a work order. It has four parts, and you will use the same four all term: the <b>context</b> (language, IDE, packages), the <b>ask</b> (the data and the task), the <b>constraints</b> (what the code must not do), and the <b>verify</b> line (what the script must print so that you can check it). Here is the card for the first real script of the course.</p><div class="card"><span class="tag">Prompt card: the least-squares line</span><dl><dt>Context</dt><dd>I am a student in a Predictive Analytics course. I work in <span class="fill">R / Python</span> in <span class="fill">RStudio / Positron</span>. Use only <span class="fill">base R and ggplot2 / pandas, numpy and matplotlib</span>.</dd><dt>Data</dt><dd>The data are at https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/marketing_bivariate.txt. It is a text file separated by spaces, with a header row and a row label at the start of each line. It has 234 rows and two columns: units_sold (units sold in a week) and ad_time (minutes of advertising in that week).</dd><dt>Ask</dt><dd>Write one script that reads the file from that address, fits the least-squares line that predicts units_sold from ad_time, and prints the intercept, the slope, the SSE, the MSE (the SSE divided by the number of rows) and the RMSE, each to three decimals. Then plot the data with the fitted line.</dd><dt>Constraints</dt><dd>One script, with a plain-language comment above each step. Use only the two columns named above; do not invent columns or data. Do not split the data. No packages beyond the ones I listed.</dd><dt>Verify</dt><dd>At the end, print the number of rows that were read and the predicted units_sold at 40 minutes of ad_time.</dd></dl></div><div class="block dothis"><span class="tag">Do this</span><p>Fill in the highlighted choices and send the card. On the Claude Code route, ask it to save the script in your folder as <code>week01_ols.R</code> or <code>week01_ols.py</code>, and approve the file when it asks. On the Gemini app route, copy the code from the chat into a new script in your IDE and save it under that name. Do not run it yet. Read it first.</p><details class="sol"><summary>Solution</summary><p>You should have one file in the folder. Reading it top to bottom, you should be able to find: the line that reads the data from the address, the line that fits the model, the lines that compute and print the five numbers, and the lines that draw the plot. The code itself will differ from one student to the next and from one AI tool to the next. That is fine: the acceptance test in step 4 is about what the script prints, not how it is written.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint: acceptance test</span><ul class="steps">
+    <li>The file <code>week01_ols.R</code> or <code>week01_ols.py</code> is in your course folder and opens in the script editor.</li>
+    <li>It is one script, and every step has a comment you can read.</li>
+    <li>It reads the data from the address on the card, and the only column names in it are units_sold and ad_time.</li>
+  </ul><details class="sol"><summary>Solution</summary><p>What you should see: the address from the card appears once in the script, inside the line that reads the data. If the script mentions any other column, a file on your own computer, or a package you did not list, the AI did not follow the constraints. Say so in one sentence ("You used a package I did not list; rewrite without it") and ask again.</p></details></div>
+</div>
+<div class="exp setupstep" id="step4">
+  <h3>Step 4. Run and verify</h3>
+<div class="block dothis"><span class="tag">Do this</span><p>Run the script in the IDE, one line at a time, watching the console and the variables pane. After the line that reads the data, stop and check the variables pane: the data should have 234 rows and the two columns. Then run the rest and compare what it prints with the known answer from experiment 8 of this page.</p><details class="sol"><summary>Solution</summary><div class="tablewrap"><table class="rubric"><tr><th>Quantity</th><th>Known answer</th></tr><tr><td>Rows read</td><td>234</td></tr><tr><td>Intercept β₀</td><td>20.924</td></tr><tr><td>Slope β₁</td><td>0.698</td></tr><tr><td>SSE</td><td>15802.0</td></tr><tr><td>MSE</td><td>67.530</td></tr><tr><td>RMSE</td><td>8.218</td></tr><tr><td>Predicted units_sold at 40 minutes</td><td>48.838</td></tr></table></div><p>These are the values the replication script at the end of this page prints, and they agree with the stats line of experiment 8 (20.92, 0.698, 15802.0, 67.530, 8.218 and 48.84).</p></details></div>
+<div class="block check"><span class="tag">Checkpoint: acceptance test</span><p>Your script prints 234 rows, an intercept of 20.924, a slope of 0.698, an RMSE of 8.218 and a prediction of 48.838 at 40 minutes. A script counts as working only when it reproduces a known answer. Code that runs without an error has passed no test at all.</p><details class="sol"><summary>Solution</summary><p>If your numbers differ, two causes account for most cases. An RMSE of 8.253 means the script divided the SSE by n − 2 = 232 instead of n = 234: that is the "residual standard error" that regression summaries report, a slightly different quantity, and the card asked for the SSE divided by the number of rows. An intercept of −0.672 with a slope of 0.784 means the line was fitted the wrong way round, predicting ad_time from units_sold. In both cases, tell the AI what you expected and what you got, as in step 5.</p></details></div>
+</div>
+<div class="exp setupstep" id="step5">
+  <h3>Step 5. Repair by prompt</h3>
+<p>Sooner or later a script stops with an error, or runs and prints the wrong number. Do not ask the AI to "fix it". Give it the three things it cannot see: the exact message, the line that raised it, and what you expected.</p><div class="card"><span class="tag">Prompt card: a repair</span><dl><dt>Context</dt><dd>This is my script <span class="fill">week01_ols.R / week01_ols.py</span>, in <span class="fill">R / Python</span>, run in <span class="fill">RStudio / Positron</span>.</dd><dt>What happened</dt><dd>Running line <span class="fill">the line number</span> gave this message: <span class="fill">the complete error message, pasted, not retyped</span>.</dd><dt>Expected</dt><dd><span class="fill">what the line should have produced, for example: a table with 234 rows and the columns units_sold and ad_time</span></dd><dt>Ask</dt><dd>Explain the cause in one sentence. Then give me the smallest change that fixes it. Do not rewrite the rest of the script.</dd><dt>Verify</dt><dd>Tell me what I should see when I rerun that line.</dd></dl></div><div class="block dothis"><span class="tag">Do this</span><p>If your script ran cleanly, break it on purpose to practice: change one letter in the address of the data, run the script, and repair it with the card. Then choose one line of the script that you cannot read and ask the AI: "Explain this line in plain words: what goes in, and what comes out?" Add its answer to the script as a comment, in your own words.</p><details class="sol"><summary>Solution</summary><p>With one letter of the address changed, the line that reads the data stops with a message saying that the file cannot be opened or was not found (the wording depends on the language). The AI should trace it to the address and give back the one corrected line. If it rewrites the whole script instead, remind it of the constraint.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint: acceptance test</span><ul class="steps">
+    <li>Restart R or Python from the IDE's menu so that nothing is left in memory, then run the whole script from the top.</li>
+    <li>It runs to the end without an error and prints the numbers of step 4 again.</li>
+    <li>You can say in one sentence what each step of the script does.</li>
+  </ul><details class="sol"><summary>Solution</summary><p>What you should see: an empty variables pane after the restart, then the same seven numbers as in step 4. A script that works only because of something left over in memory from earlier is not finished. The fresh restart is the test that it stands on its own.</p></details></div>
+</div>
+<div class="exp setupstep" id="step6">
+  <h3>Step 6. Create the repository, then commit and push</h3>
+<p>A repository is a folder whose history is kept. A commit is one entry in that history: a snapshot of the files, with a message that says what changed. A push copies your commits to GitHub. The course project will be built in this repository, so its history starts today.</p><div class="card"><span class="tag">Prompt card: the repository and the first commits (Claude Code route)</span><dl><dt>Context</dt><dd>My GitHub username is <span class="fill">your username</span>. This folder, predictive-analytics, holds my verified script <span class="fill">week01_ols.R / week01_ols.py</span>.</dd><dt>Ask</dt><dd>Turn this folder into a Git repository connected to a new private GitHub repository called predictive-analytics. Add a README.md that says in two sentences what the repository is for. Make a folder called week01 and move my script into it, and a folder called project that holds only a short README of its own. Then commit and push.</dd><dt>Constraints</dt><dd>Two commits: one for the README files and the folders, one for the script. Each message says what changed. Show me every command before you run it and wait for my approval. Do not commit data files or anything that holds a password or a key.</dd><dt>Verify</dt><dd>After the push, give me the web address of each commit on GitHub.</dd></dl></div><div class="block dothis"><span class="tag">Do this</span><p><b>Claude Code route.</b> Send the card. The first time, it will walk you through signing Git in to GitHub; follow its steps and approve each command after you have read it.</p>
+    <p><b>Gemini app route.</b> You make the repository and the commits yourself, and the AI writes the messages:</p>
+    <ol class="steps">
+      <li>On github.com, choose New repository. Name it <code>predictive-analytics</code>, set it to Private, and tick the option to add a README.</li>
+      <li>In GitHub Desktop, clone the repository to your computer. Inside the cloned folder make two folders, <code>week01</code> and <code>project</code>. Move your script into <code>week01</code>, and put a short <code>README.md</code> in <code>project</code> (Git does not keep empty folders).</li>
+      <li>Open the cloned folder in your IDE from now on, and rerun the script once from there.</li>
+      <li>Ask Gemini: "Write a one-line commit message for this change: I added a script that reads the advertising data, fits the least-squares line of units_sold on ad_time, and prints the intercept, slope, SSE, MSE and RMSE. I verified it against the course activity."</li>
+      <li>In GitHub Desktop, make two commits (the folders and README first, then the script), pasting a message for each, and press Push.</li>
+    </ol><details class="sol"><summary>Solution</summary><p>A good message for the second commit says what changed and how you know it is right, for example: "Add Week 1 least-squares script; reproduces slope 0.698 and RMSE 8.218 from the activity". A message such as "update" or "final version" tells a reader nothing. After the push, the repository page on GitHub lists README.md, the folder week01 with your script inside, and the folder project.</p></details></div>
+<div class="block check"><span class="tag">Checkpoint: acceptance test</span><ul class="steps">
+    <li>On github.com, your repository <code>predictive-analytics</code> shows README.md, a <code>week01</code> folder that holds your script, and a <code>project</code> folder.</li>
+    <li>The Commits page lists at least two commits, each with a message that says what changed.</li>
+    <li>Clicking the commit of the script shows every line of it marked in green as added.</li>
+  </ul><details class="sol"><summary>Solution</summary><p>What you should see: the commit list, newest first, with your username, the messages and the times. Copy the web address of the commit that added the script: the write-up asks for it. In Setup session 2, with Week 2, you will change this script by prompt, one commit at a time, and this list will become the record of your work.</p></details></div>
+</div>
+</section>
+
+<section class="part" id="writeup">
+  <h2><span class="num">Write-up</span>Seven questions</h2>
+  <p>Answer in a few sentences each. Use the panels above to support your answers with specific numbers where you can.</p>
+  <ol class="checklist">
+    <li>Explain, in your own words and without code, the difference between graph space and parameter space. Where does a single line "live" in each?
+      <details class="sol"><summary>Solution</summary><p>Graph space is the scatter plot of y against x; a model appears there as a line (or curve). Parameter space has one axis per parameter; the same model is a single point there, and the cost function is a surface drawn above that space. Moving a slider moves the line in graph space and moves the point in parameter space at the same time.</p></details></li>
+    <li>Why does the OLS line in Part 2 differ from the DGP line y = 2x even though the data were generated from the DGP?
+      <details class="sol"><summary>Solution</summary><p>The sample contains noise. OLS minimizes the cost on the observed footprint, so its estimate, (−0.05, 2.00) at seed 42, reflects the particular noise draws in these 60 points. A new sample would give a different estimate scattered around (0, 2): experiment 6 gave (−0.59, 2.17), (−0.01, 1.87) and (0.79, 1.80). The DGP is fixed; the estimate is a random variable.</p></details></li>
+    <li>In Part 4, Case 1, the best constant model is the sample mean of y. Explain why, using the cost function.
+      <details class="sol"><summary>Solution</summary><p>With ŷ = β₀ the cost is √((1/n)Σ(y<sub>i</sub> − β₀)²). The sum of squared deviations from a constant is smallest when the constant is the mean (the first-order condition Σ(y<sub>i</sub> − β₀) = 0 gives β₀ = ȳ). Here ȳ = (3.5 + 9.5)/2 = 6.5 and the residuals are ±3, so C(β) = 3.</p></details></li>
+    <li>A classmate says "my model has zero RMSE, so it must be the best model." Using Part 4, explain what you would ask them before agreeing.
+      <details class="sol"><summary>Solution</summary><p>Ask how many observations and how many parameters they used. If n ≤ p + 1 an exact fit is guaranteed regardless of whether the model resembles the DGP, so zero in-sample error is uninformative. Ask how the model does on observations that were not used to fit it; that is the error that matters for prediction.</p></details></li>
+    <li>Could the cost surface in Part 2 ever have more than one bottom? What about a cost surface for a model that is nonlinear in its parameters?
+      <details class="sol"><summary>Solution</summary><p>Not for a linear model with squared-error cost: the cost is a convex quadratic in the parameters, a single bowl, so the first-order condition picks out a unique minimum and OLS has a one-step analytical solution. Models that are nonlinear in their parameters can have cost surfaces with several valleys (local minima), which is why iterative search methods, and the choice of starting point, matter for them.</p></details></li>
+    <li>Report the least-squares line for the advertising data from experiment 8, with its cost. Interpret the slope and the cost in the units of the data, and give the predicted units sold for a week with 40 minutes of advertising. Then explain what changed, and what did not, when you centered x in experiment 10.
+      <details class="sol"><summary>Solution</summary><p>The line is predicted units_sold = 20.92 + 0.698 · ad_time, with C(β) = RMSE = 8.218. Each extra minute of advertising goes with 0.698 more units sold, and the line is typically off by about 8.2 units in a week. At 40 minutes it predicts 48.84 units.</p><p>Centering changed the intercept to 45.17, the mean of units_sold, and turned the narrow diagonal valley into upright rings, so two sweeps reached the minimum. The slope (0.698), the cost (8.218), the prediction (48.84) and the line in graph space did not change.</p></details></li>
+    <li>From Setup session 1: give the web address of the commit that added your script, list the seven numbers your script printed, and say in one sentence how you know the script is correct.
+      <details class="sol"><summary>Solution</summary><p>The address is your own. The numbers should be 234 rows, β₀ = 20.924, β₁ = 0.698, SSE = 15802.0, MSE = 67.530, RMSE = 8.218 and a prediction of 48.838 at 40 minutes. The sentence should name the known answer: the script reproduces the values of experiment 8 on this page and of the replication script, after a fresh restart.</p></details></li>
+  </ol>
+
+  <h3>Submission checklist</h3>
+  <ul class="checklist">
+    <li>Checkpoint answers for Parts 2, 3 and 4, with the numbers you observed.</li>
+    <li>The completed table for the checkpoint of experiment 14.</li>
+    <li>Written answers to the seven write-up questions.</li>
+    <li>The web address of your commit from Setup session 1.</li>
+    <li>(Optional) A screenshot of the cost surface viewed from above with the OLS diamond visible.</li>
+  </ul>
+
+  <h3>Rubric</h3>
+  <table class="rubric">
+    <tr><th>Component</th><th>Looking for</th><th>Points</th></tr>
+    <tr><td>Experiment 5 checkpoint</td><td>Correct cost at (0, 2), correctly compared with the minimum, with a reason the minimum cannot be undercut</td><td>20</td></tr>
+    <tr><td>Experiment 14 checkpoint</td><td>Complete table; pattern between n − (p + 1) and the attainable minimum stated</td><td>25</td></tr>
+    <tr><td>Write-up questions</td><td>Each answered in plain language with the right concept; numbers used where available</td><td>45</td></tr>
+    <tr><td>Clarity</td><td>Code-free explanations, correct use of graph space / parameter space / cost</td><td>10</td></tr>
+  </table>
+</section>
+
+<section class="part" id="scripts">
+  <h2><span class="num">Scripts</span>Replicate this activity in your own IDE</h2>
+  <p>One script in each language does what Parts 2 to 4 do, in the same order, with the experiments marked in the comments. Part 2 computes the three costs, sweeps the sliders, runs the coordinate descent by hand, draws the cost surface and its contour map, and draws new samples. Part 3 reads the advertising data from the class data repository, finds the least-squares line and its cost, repeats the sweeps, and centers x. Part 4 solves the exact-fit systems. The 60 simulated observations the page opens on are pasted into both scripts, so the numbers of experiments 1 to 5 match the page. The new samples of experiment 6 are drawn with each language's own random numbers, so those estimates differ from the page's, and the comments say so. The numbers of Parts 3 and 4 match the page. The block marked "Setup check" prints the two wrong answers that step 4 of Setup session 1 warns about. Pick a language, copy the script, and run it section by section.</p>
+
+  <div class="tabs">
+    <div class="tabbar" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="r">R</button>
+      <button role="tab" aria-selected="false" data-tab="py">Python</button>
+    </div>
+    <div class="tabpane active" id="tab-r"><pre><code>############################################################
+##  PREDICTIVE ANALYTICS, WEEK 1: THE LEARNING PROBLEM    ##
+##  PARAMETER SPACE, THE COST FUNCTION AND EXACT FITS     ##
+############################################################
+# RUN THIS SCRIPT SECTION BY SECTION. EACH SECTION NAMES THE PART AND THE
+# EXPERIMENTS OF THE WEEK 1 ACTIVITY THAT IT REPLICATES.
+
+############################################################
+##  PART 2: TWO PARAMETERS, ONE COST SURFACE              ##
+############################################################
+
+# THE 60 OBSERVATIONS THE ACTIVITY OPENS ON (ITS SEED 42), PASTED IN SO THAT
+# EVERY NUMBER BELOW MATCHES THE PAGE. THEY WERE SIMULATED FROM THE DGP
+# y = 2x + e, e ~ N(0, 3^2), x ~ U(0, 10).
+x &lt;- c(6.011038, 6.697340, 2.732280, 4.723171, 7.457376, 5.007295,
+       0.038430, 0.512093, 2.669560, 7.835473, 1.730052, 8.090230,
+       0.374392, 5.967295, 2.095105, 8.587109, 2.842070, 6.598598,
+       9.278399, 4.311375, 1.109432, 4.817225, 0.775824, 2.782515,
+       5.203164, 9.956386, 4.339904, 5.962391, 2.952087, 6.950652,
+       4.318915, 1.008774, 7.859426, 4.753918, 9.727464, 6.996912,
+       1.634375, 2.069541, 3.263780, 1.313928, 0.095264, 8.759234,
+       6.039325, 0.474741, 2.914921, 0.291068, 5.723517, 1.708341,
+       3.946563, 6.861368, 8.956414, 6.108698, 2.354070, 3.205657,
+       1.693046, 1.249122, 5.775358, 3.799301, 8.116995, 8.676304)
+y &lt;- c(14.303149, 7.869799, 7.395401, 13.132113, 16.414901, 8.016592,
+       1.997729, 4.034383, 8.122448, 19.000816, 1.710075, 11.871075,
+       -6.103340, 8.868843, 3.859334, 18.165385, 9.876621, 12.276343,
+       24.762427, 9.295500, -3.305657, 12.035064, 3.784427, 6.634974,
+       11.771260, 22.692949, 7.048753, 11.342999, 7.998759, 14.154919,
+       7.697442, 1.029630, 16.835276, 10.794042, 18.050340, 9.557558,
+       1.849200, 6.328776, 4.926904, 1.518283, -1.355031, 17.854036,
+       13.523481, 0.301545, 3.336100, 5.791373, 11.681434, 2.565408,
+       4.517792, 11.626613, 13.431190, 9.424558, 3.351729, 6.900274,
+       2.381166, 6.904526, 6.267554, 9.707736, 18.413757, 19.182393)
+n &lt;- length(x)
+
+# THE THREE COSTS FOR A GIVEN (b0, b1): SSE, MSE AND C(beta) = RMSE
+costs &lt;- function(b0, b1, x, y) {
+  res &lt;- y - (b0 + b1 * x)             # RESIDUALS
+  sse &lt;- sum(res^2)                    # SUM OF SQUARED RESIDUALS
+  mse &lt;- sse / length(y)               # MEAN SQUARED ERROR
+  c(SSE = sse, MSE = mse, RMSE = sqrt(mse))   # RMSE IS THE C(beta) OF THE ACTIVITY
+}
+C &lt;- function(b0, b1, xv = x, yv = y) unname(costs(b0, b1, xv, yv)["RMSE"])
+
+# THE OLS SOLUTION (ANALYTICAL): SLOPE FROM THE DEVIATIONS FROM THE MEANS,
+# INTERCEPT SO THAT THE LINE PASSES THROUGH THE POINT OF MEANS
+ols &lt;- function(x, y) {
+  b1 &lt;- sum((x - mean(x)) * (y - mean(y))) / sum((x - mean(x))^2)
+  b0 &lt;- mean(y) - b1 * mean(x)
+  c(b0 = b0, b1 = b1)
+}
+fit &lt;- ols(x, y)
+b0_hat &lt;- unname(fit["b0"]); b1_hat &lt;- unname(fit["b1"])
+round(c(b0 = b0_hat, b1 = b1_hat, C = C(b0_hat, b1_hat)), 4)
+coef(lm(y ~ x))    # lm() GIVES THE SAME LINE
+
+# EXPERIMENT 1: ONE LINE IN GRAPH SPACE, ONE POINT IN PARAMETER SPACE
+round(sapply(0:3, function(b1) C(0, b1)), 3)   # C(0, 0), C(0, 1), C(0, 2), C(0, 3)
+
+# A HAND-PICKED CANDIDATE IN GRAPH SPACE, WITH ITS RESIDUALS
+b0 &lt;- 0; b1 &lt;- 2
+plot(x, y, pch = 16, col = "steelblue4", xlim = c(0, 10))
+segments(x, y, x, b0 + b1 * x, col = adjustcolor("firebrick", .4))  # RESIDUALS
+abline(b0, b1, col = "firebrick", lwd = 2)                            # CANDIDATE
+abline(b0_hat, b1_hat, col = "gray50", lty = 2)                       # OLS
+
+# EXPERIMENT 2: THREE WAYS TO KEEP SCORE. THE RANKING OF THE LINES IS THE SAME UNDER ALL THREE.
+round(rbind("(0, 2)" = costs(0, 2, x, y), "(5, 1)" = costs(5, 1, x, y), "OLS" = costs(b0_hat, b1_hat, x, y)), 3)
+
+# EXPERIMENT 3: A SLICE THROUGH THE BOWL. HOLD THE INTERCEPT, SWEEP THE SLOPE
+# OVER THE VALUES THE SLIDER CAN TAKE, AND KEEP THE SLOPE WITH THE LOWEST COST.
+slopes     &lt;- round(seq(-2, 6, by = 0.05), 2)     # THE SLOPE SLIDER
+intercepts &lt;- round(seq(-10, 10, by = 0.1), 1)    # THE INTERCEPT SLIDER
+sweep_slope &lt;- function(b0, grid = slopes, xv = x, yv = y) {
+  cc &lt;- sapply(grid, function(b) C(b0, b, xv, yv))
+  c(best = grid[which.min(cc)], C = min(cc))
+}
+sweep_intercept &lt;- function(b1, grid = intercepts, xv = x, yv = y) {
+  cc &lt;- sapply(grid, function(a) C(a, b1, xv, yv))
+  c(best = grid[which.min(cc)], C = min(cc))
+}
+round(sapply(c("5" = 5, "0" = 0, "-5" = -5), sweep_slope), 3)   # ONE COLUMN PER INTERCEPT HELD
+
+# EXPERIMENT 4: COORDINATE DESCENT BY HAND, STARTING FROM (5, 1.20)
+b0 &lt;- 5; b1 &lt;- 1.20
+cat("start", b0, b1, round(C(b0, b1), 3), "\n")
+for (k in 1:3) {
+  s &lt;- sweep_intercept(b1); b0 &lt;- s[["best"]]; cat("sweep b0 -&gt;", b0, b1, round(s[["C"]], 3), "\n")
+  if (k &lt; 3) { s &lt;- sweep_slope(b0); b1 &lt;- s[["best"]]; cat("sweep b1 -&gt;", b0, b1, round(s[["C"]], 3), "\n") }
+}
+
+# EXPERIMENT 5: THE COST SURFACE OVER PARAMETER SPACE, AND THE VIEW FROM ABOVE
+b0_grid &lt;- seq(-10, 10, length.out = 81)
+b1_grid &lt;- seq(-2, 6, length.out = 81)
+Z &lt;- outer(b0_grid, b1_grid, Vectorize(function(a, b) C(a, b)))   # ROWS = b0, COLS = b1
+
+# CONTOUR MAP (LOOKING STRAIGHT DOWN ON THE BOWL)
+contour(b0_grid, b1_grid, Z, nlevels = 30, xlab = "beta_0", ylab = "beta_1")
+points(b0_hat, b1_hat, pch = 18, cex = 2)                  # OLS MINIMUM
+points(0, 2, pch = 3, col = "darkgreen", cex = 1.5, lwd = 2)   # DGP PARAMETERS
+
+# 3-D SURFACE (STATIC)
+persp(b0_grid, b1_grid, Z, theta = 40, phi = 25, expand = .6,
+      xlab = "beta_0", ylab = "beta_1", zlab = "RMSE", ticktype = "detailed")
+
+# 3-D SURFACE (ROTATABLE) WITH plotly. SKIP THIS BLOCK IF plotly IS NOT INSTALLED.
+if (requireNamespace("plotly", quietly = TRUE)) {
+  library(plotly)
+  print(plot_ly() %&gt;%
+    add_surface(x = b0_grid, y = b1_grid, z = t(Z), colorscale = "Viridis", opacity = .85,
+                contours = list(z = list(show = TRUE, usecolormap = TRUE, project = list(z = TRUE)))) %&gt;%
+    add_markers(x = b0_hat, y = b1_hat, z = C(b0_hat, b1_hat), name = "OLS",
+                marker = list(color = "white", size = 5, symbol = "diamond")) %&gt;%
+    layout(scene = list(xaxis = list(title = "beta_0"), yaxis = list(title = "beta_1"),
+                        zaxis = list(title = "RMSE"))))
+}
+
+# RECOVER THE MINIMUM FROM THE GRID (A SEARCH) AND COMPARE WITH OLS AND WITH THE DGP
+idx &lt;- which(Z == min(Z), arr.ind = TRUE)
+round(c(b0 = b0_grid[idx[1]], b1 = b1_grid[idx[2]], C = min(Z)), 3)
+round(c(b0 = b0_hat, b1 = b1_hat, C = C(b0_hat, b1_hat)), 3)
+round(C(0, 2), 3)   # THE COST OF THE DGP'S OWN LINE ON THIS SAMPLE
+
+# EXPERIMENT 6: THE FOOTPRINT IS NOT THE DGP. DRAW NEW SAMPLES FROM THE SAME DGP.
+# R'S RANDOM NUMBERS ARE NOT THE PAGE'S, SO THESE ESTIMATES DIFFER FROM THE
+# PAGE'S SEEDS 7, 8 AND 10. THE PATTERN IS THE SAME: THE ESTIMATES SCATTER AROUND
+# (0, 2), AND IN EVERY SAMPLE THE OLS LINE COSTS LESS THAN THE DGP'S OWN LINE.
+for (seed in c(7, 8, 10)) {
+  set.seed(seed)
+  xs &lt;- runif(60, 0, 10)
+  ys &lt;- 2 * xs + rnorm(60, 0, 3)
+  f &lt;- ols(xs, ys)
+  cat("seed", seed, ": b0 =", round(f[["b0"]], 2), ", b1 =", round(f[["b1"]], 2),
+      ", C at OLS =", round(C(f[["b0"]], f[["b1"]], xs, ys), 3), ", C at the DGP =", round(C(0, 2, xs, ys), 3), "\n")
+}
+
+############################################################
+##  PART 3: THE SAME BOWL ON REAL DATA                    ##
+############################################################
+REPO &lt;- "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+ad &lt;- read.table(paste0(REPO, "marketing_bivariate.txt"), header = TRUE)   # 234 WEEKS: units_sold, ad_time
+dim(ad); names(ad)
+xa &lt;- ad$ad_time       # MINUTES OF ADVERTISING IN THE WEEK
+ya &lt;- ad$units_sold    # UNITS SOLD IN THE WEEK
+round(c(mean_ad_time = mean(xa), sd_ad_time = sd(xa), mean_units_sold = mean(ya)), 2)
+
+# EXPERIMENT 7: GUESS A LINE BY EYE
+round(c(C(0, 0, xa, ya), C(10, 1.0, xa, ya), C(30, 0.5, xa, ya), C(20, 0.7, xa, ya)), 3)
+
+# EXPERIMENT 8: THE KNOWN ANSWER. LEAST SQUARES ON THE ADVERTISING DATA.
+fa &lt;- ols(xa, ya)
+a_hat &lt;- unname(fa["b0"]); b_hat &lt;- unname(fa["b1"])
+round(c(b0 = a_hat, b1 = b_hat, costs(a_hat, b_hat, xa, ya)), 3)
+round(c(at_40 = a_hat + b_hat * 40, at_60 = a_hat + b_hat * 60), 3)   # PREDICTED UNITS SOLD
+coef(lm(units_sold ~ ad_time, data = ad))                              # lm() GIVES THE SAME LINE
+round(C(mean(ya), 0, xa, ya), 3)                                        # COST OF THE BEST FLAT LINE (THE MEAN)
+
+plot(xa, ya, pch = 16, cex = .7, col = "steelblue4", xlab = "ad_time (minutes)", ylab = "units_sold")
+abline(a_hat, b_hat, col = "firebrick", lwd = 2)
+
+# IF YOUR OWN SCRIPT FROM SETUP SESSION 1 PRINTS DIFFERENT NUMBERS, TWO COMMON CAUSES:
+# (1) DIVIDING THE SSE BY n - 2 INSTEAD OF n (THE "RESIDUAL STANDARD ERROR" THAT summary(lm()) REPORTS)
+round(sqrt(costs(a_hat, b_hat, xa, ya)[["SSE"]] / (length(ya) - 2)), 3)
+# (2) FITTING THE LINE THE WRONG WAY ROUND (ad_time EXPLAINED BY units_sold)
+round(ols(ya, xa), 3)
+
+# EXPERIMENT 9: A LONG, NARROW VALLEY. COORDINATE DESCENT FROM (0, 0) ON THE SLIDER GRIDS.
+slopes_a     &lt;- round(seq(-0.5, 2, by = 0.01), 2)
+intercepts_a &lt;- round(seq(-20, 60, by = 0.1), 1)
+b0 &lt;- 0; b1 &lt;- 0
+for (k in 1:2) {
+  s &lt;- sweep_slope(b0, slopes_a, xa, ya);         b1 &lt;- s[["best"]]; cat("sweep b1 -&gt;", b0, b1, round(s[["C"]], 3), "\n")
+  s &lt;- sweep_intercept(b1, intercepts_a, xa, ya); b0 &lt;- s[["best"]]; cat("sweep b0 -&gt;", b0, b1, round(s[["C"]], 3), "\n")
+}
+
+# EXPERIMENT 10: CENTER x AT ITS MEAN. SAME LINE, SAME COST, A DIFFERENT BOWL.
+xc &lt;- xa - mean(xa)
+fc &lt;- ols(xc, ya)
+ac_hat &lt;- unname(fc["b0"]); bc_hat &lt;- unname(fc["b1"])
+round(c(b0 = ac_hat, b1 = bc_hat, C = C(ac_hat, bc_hat, xc, ya)), 3)
+round(ac_hat + bc_hat * (40 - mean(xa)), 3)     # THE PREDICTION AT 40 MINUTES IS UNCHANGED
+intercepts_c &lt;- round(seq(25, 65, by = 0.1), 1)
+round(C(25, 0, xc, ya), 3)                      # THE START (25, 0)
+s &lt;- sweep_slope(25, slopes_a, xc, ya); s
+s &lt;- sweep_intercept(s[["best"]], intercepts_c, xc, ya); s
+round(c(one_off_in_b0 = C(46.17, 0.698, xc, ya), one_off_in_b1 = C(45.17, 1.698, xc, ya)), 3)   # (46.17, 0.698) AND (45.17, 1.698)
+
+# THE TWO BOWLS FROM ABOVE: RAW x (A NARROW DIAGONAL VALLEY) AND CENTERED x (UPRIGHT RINGS)
+op &lt;- par(mfrow = c(1, 2))
+g1 &lt;- seq(-0.5, 2, length.out = 81)
+g0 &lt;- seq(-20, 60, length.out = 81)
+contour(g0, g1, outer(g0, g1, Vectorize(function(a, b) C(a, b, xa, ya))), nlevels = 30,
+        xlab = "beta_0", ylab = "beta_1", main = "raw ad_time")
+g0 &lt;- seq(25, 65, length.out = 81)
+contour(g0, g1, outer(g0, g1, Vectorize(function(a, b) C(a, b, xc, ya))), nlevels = 30,
+        xlab = "beta_0", ylab = "beta_1", main = "centered ad_time")
+par(op)
+
+############################################################
+##  PART 4: EXACT FITS WHEN n = p + 1                     ##
+############################################################
+
+# A HELPER: COST OF A POLYNOMIAL WITH COEFFICIENTS beta ON (xs, ys)
+poly_cost &lt;- function(beta, xs, ys) {
+  X &lt;- outer(xs, 0:(length(beta) - 1), "^")   # COLUMNS 1, x, x^2, ...
+  sqrt(mean((ys - X %*% beta)^2))
+}
+
+# EXPERIMENT 11 (CASE 1): n = 2, CONSTANT MODEL (ONE PARAMETER). NO EXACT FIT.
+xs &lt;- c(1, 5); ys &lt;- c(3.5, 9.5)
+round(poly_cost(0, xs, ys), 3)   # COST AT b0 = 0
+mean(ys)                         # BEST CONSTANT = SAMPLE MEAN
+poly_cost(mean(ys), xs, ys)      # LOWEST ATTAINABLE COST = 3
+
+# EXPERIMENT 12 (CASE 2): n = 2, LINEAR (TWO PARAMETERS). SQUARE SYSTEM, ONE SOLUTION.
+X &lt;- cbind(1, xs)
+(beta &lt;- solve(X, ys))           # SOLVES X beta = y EXACTLY
+poly_cost(beta, xs, ys)          # ZERO
+
+# EXPERIMENT 13 (CASE 3): n = 3, QUADRATIC
+xs &lt;- c(1, 3, 6); ys &lt;- c(3.25, 6.25, 7)
+X &lt;- cbind(1, xs, xs^2)
+(beta &lt;- solve(X, ys)); poly_cost(beta, xs, ys)
+# A LINE (TWO PARAMETERS) ON THE SAME THREE OBSERVATIONS CANNOT REACH ZERO
+round(poly_cost(c(3, 0.75), xs, ys), 3)
+f3 &lt;- ols(xs, ys); round(c(f3, cost = poly_cost(f3, xs, ys)), 3)
+
+# EXPERIMENT 14 (CASE 4): n = 4, CUBIC
+xs &lt;- c(1, 2, 4, 6); ys &lt;- c(2.1, 2.8, 5.4, 3.6)
+X &lt;- cbind(1, xs, xs^2, xs^3)
+(beta &lt;- solve(X, ys)); poly_cost(beta, xs, ys)
+round(sapply(c(0, 5, 7), function(x0) sum(beta * x0^(0:3))), 2)   # THE EXACT CUBIC AT x = 0, 5 AND 7
+round(poly_cost(c(3, -2, 1.25, -0.10), xs, ys), 3)                # ONE STEP OF b3 AWAY FROM THE EXACT FIT
+
+# PLOT THE EXACT CUBIC AND ITS WIGGLES BETWEEN THE POINTS
+grid &lt;- seq(0, 7, .01)
+plot(xs, ys, pch = 16, cex = 1.5, xlim = c(0, 7), ylim = c(-2, 12))
+lines(grid, cbind(1, grid, grid^2, grid^3) %*% beta, col = "firebrick", lwd = 2)
+
+# lm() GIVES THE SAME ANSWER WHEN n = p + 1 (RESIDUALS ARE ALL ZERO)
+m &lt;- lm(ys ~ xs + I(xs^2) + I(xs^3))
+coef(m); round(residuals(m), 10)
+
+# EXTENSION E1 (CASE 5): n = 2, QUADRATIC (THREE PARAMETERS). INFINITELY MANY EXACT FITS:
+# PICK ANY b2, THEN b1 = 1.5 - 6 b2 AND b0 = 2 + 5 b2 PASS THROUGH BOTH POINTS.
+xs &lt;- c(1, 5); ys &lt;- c(3.5, 9.5)
+for (b2 in c(0, 0.25, 0.5, -0.5)) {
+  beta &lt;- c(2 + 5 * b2, 1.5 - 6 * b2, b2)
+  cat("b2 =", b2, ": beta =", beta, ", cost =", round(poly_cost(beta, xs, ys), 3),
+      ", prediction at x = 3:", sum(beta * 3^(0:2)), "\n")
+}
+</code></pre></div>
+    <div class="tabpane" id="tab-py"><pre><code>############################################################
+##  PREDICTIVE ANALYTICS, WEEK 1: THE LEARNING PROBLEM    ##
+##  PARAMETER SPACE, THE COST FUNCTION AND EXACT FITS     ##
+############################################################
+# RUN THIS SCRIPT SECTION BY SECTION. EACH SECTION NAMES THE PART AND THE
+# EXPERIMENTS OF THE WEEK 1 ACTIVITY THAT IT REPLICATES.
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+############################################################
+##  PART 2: TWO PARAMETERS, ONE COST SURFACE              ##
+############################################################
+
+# THE 60 OBSERVATIONS THE ACTIVITY OPENS ON (ITS SEED 42), PASTED IN SO THAT
+# EVERY NUMBER BELOW MATCHES THE PAGE. THEY WERE SIMULATED FROM THE DGP
+# y = 2x + e, e ~ N(0, 3^2), x ~ U(0, 10).
+x = np.array([6.011038, 6.697340, 2.732280, 4.723171, 7.457376, 5.007295,
+              0.038430, 0.512093, 2.669560, 7.835473, 1.730052, 8.090230,
+              0.374392, 5.967295, 2.095105, 8.587109, 2.842070, 6.598598,
+              9.278399, 4.311375, 1.109432, 4.817225, 0.775824, 2.782515,
+              5.203164, 9.956386, 4.339904, 5.962391, 2.952087, 6.950652,
+              4.318915, 1.008774, 7.859426, 4.753918, 9.727464, 6.996912,
+              1.634375, 2.069541, 3.263780, 1.313928, 0.095264, 8.759234,
+              6.039325, 0.474741, 2.914921, 0.291068, 5.723517, 1.708341,
+              3.946563, 6.861368, 8.956414, 6.108698, 2.354070, 3.205657,
+              1.693046, 1.249122, 5.775358, 3.799301, 8.116995, 8.676304])
+y = np.array([14.303149, 7.869799, 7.395401, 13.132113, 16.414901, 8.016592,
+              1.997729, 4.034383, 8.122448, 19.000816, 1.710075, 11.871075,
+              -6.103340, 8.868843, 3.859334, 18.165385, 9.876621, 12.276343,
+              24.762427, 9.295500, -3.305657, 12.035064, 3.784427, 6.634974,
+              11.771260, 22.692949, 7.048753, 11.342999, 7.998759, 14.154919,
+              7.697442, 1.029630, 16.835276, 10.794042, 18.050340, 9.557558,
+              1.849200, 6.328776, 4.926904, 1.518283, -1.355031, 17.854036,
+              13.523481, 0.301545, 3.336100, 5.791373, 11.681434, 2.565408,
+              4.517792, 11.626613, 13.431190, 9.424558, 3.351729, 6.900274,
+              2.381166, 6.904526, 6.267554, 9.707736, 18.413757, 19.182393])
+n = len(x)
+
+# THE THREE COSTS FOR A GIVEN (b0, b1): SSE, MSE AND C(beta) = RMSE
+def costs(b0, b1, x=x, y=y):
+    res = y - (b0 + b1 * x)            # RESIDUALS
+    sse = np.sum(res ** 2)             # SUM OF SQUARED RESIDUALS
+    mse = sse / len(y)                 # MEAN SQUARED ERROR
+    return sse, mse, np.sqrt(mse)      # RMSE IS THE C(beta) OF THE ACTIVITY
+
+def C(b0, b1, x=x, y=y):
+    return costs(b0, b1, x, y)[2]
+
+# THE OLS SOLUTION (ANALYTICAL): SLOPE FROM THE DEVIATIONS FROM THE MEANS,
+# INTERCEPT SO THAT THE LINE PASSES THROUGH THE POINT OF MEANS
+def ols(x, y):
+    b1 = np.sum((x - x.mean()) * (y - y.mean())) / np.sum((x - x.mean()) ** 2)
+    b0 = y.mean() - b1 * x.mean()
+    return b0, b1
+
+b0_hat, b1_hat = ols(x, y)
+print("PART 2. OLS on the 60 observations: b0 = %.4f, b1 = %.4f, C = %.3f" % (b0_hat, b1_hat, C(b0_hat, b1_hat)))
+
+# EXPERIMENT 1: ONE LINE IN GRAPH SPACE, ONE POINT IN PARAMETER SPACE
+for b1 in [0, 1, 2, 3]:
+    print("Experiment 1. C(0, %d) = %.3f" % (b1, C(0, b1)))
+
+# A HAND-PICKED CANDIDATE IN GRAPH SPACE, WITH ITS RESIDUALS
+b0, b1 = 0.0, 2.0
+fig, ax = plt.subplots()
+ax.vlines(x, y, b0 + b1 * x, color="firebrick", alpha=.4)       # RESIDUALS
+ax.scatter(x, y, color="steelblue")
+xx = np.array([0, 10])
+ax.plot(xx, b0 + b1 * xx, color="firebrick", lw=2, label="candidate")
+ax.plot(xx, b0_hat + b1_hat * xx, "--", color="gray", label="OLS")
+ax.legend(); ax.set_xlabel("x"); ax.set_ylabel("y"); plt.show()
+
+# EXPERIMENT 2: THREE WAYS TO KEEP SCORE. THE RANKING OF THE LINES IS THE SAME UNDER ALL THREE.
+for name, (a, b) in {"(0, 2)": (0, 2), "(5, 1)": (5, 1), "OLS": (b0_hat, b1_hat)}.items():
+    print("Experiment 2. %-7s SSE = %.1f, MSE = %.3f, RMSE = %.3f" % ((name,) + costs(a, b)))
+
+# EXPERIMENT 3: A SLICE THROUGH THE BOWL. HOLD THE INTERCEPT, SWEEP THE SLOPE
+# OVER THE VALUES THE SLIDER CAN TAKE, AND KEEP THE SLOPE WITH THE LOWEST COST.
+slopes     = np.round(np.arange(-2, 6.0001, 0.05), 2)     # THE SLOPE SLIDER
+intercepts = np.round(np.arange(-10, 10.0001, 0.1), 1)    # THE INTERCEPT SLIDER
+
+def sweep_slope(b0, grid=slopes, x=x, y=y):
+    c = np.array([C(b0, b, x, y) for b in grid])
+    return grid[c.argmin()], c.min()
+
+def sweep_intercept(b1, grid=intercepts, x=x, y=y):
+    c = np.array([C(a, b1, x, y) for a in grid])
+    return grid[c.argmin()], c.min()
+
+for b0 in [5, 0, -5]:
+    print("Experiment 3. Intercept held at %2d: best slope %.2f, C = %.3f" % ((b0,) + sweep_slope(b0)))
+
+# EXPERIMENT 4: COORDINATE DESCENT BY HAND, STARTING FROM (5, 1.20)
+b0, b1 = 5.0, 1.20
+print("Experiment 4. start (%.1f, %.2f), C = %.3f" % (b0, b1, C(b0, b1)))
+for k in range(3):
+    b0, c = sweep_intercept(b1); print("Experiment 4. sweep b0 -&gt; (%.1f, %.2f), C = %.3f" % (b0, b1, c))
+    if k &lt; 2:
+        b1, c = sweep_slope(b0); print("Experiment 4. sweep b1 -&gt; (%.1f, %.2f), C = %.3f" % (b0, b1, c))
+
+# EXPERIMENT 5: THE COST SURFACE OVER PARAMETER SPACE, AND THE VIEW FROM ABOVE
+b0_grid = np.linspace(-10, 10, 81)
+b1_grid = np.linspace(-2, 6, 81)
+B0, B1 = np.meshgrid(b0_grid, b1_grid)                 # B0, B1 ARE 81 x 81
+Z = np.sqrt(np.mean((y[None, None, :] - (B0[..., None] + B1[..., None] * x[None, None, :])) ** 2, axis=2))
+
+# CONTOUR MAP (LOOKING STRAIGHT DOWN ON THE BOWL)
+fig, ax = plt.subplots()
+ax.contour(B0, B1, Z, levels=30)
+ax.plot(b0_hat, b1_hat, "kD", label="OLS minimum")
+ax.plot(0, 2, "g+", ms=12, mew=2, label="DGP parameters")
+ax.set_xlabel(r"$\beta_0$"); ax.set_ylabel(r"$\beta_1$"); ax.legend(); plt.show()
+
+# 3-D SURFACE
+fig = plt.figure(); ax = fig.add_subplot(projection="3d")
+ax.plot_surface(B0, B1, Z, cmap="viridis", alpha=.85)
+ax.scatter(b0_hat, b1_hat, C(b0_hat, b1_hat), color="white", edgecolor="k", s=50, marker="D")
+ax.set_xlabel(r"$\beta_0$"); ax.set_ylabel(r"$\beta_1$"); ax.set_zlabel("RMSE"); plt.show()
+
+# RECOVER THE MINIMUM FROM THE GRID (A SEARCH) AND COMPARE WITH OLS AND WITH THE DGP
+i, j = np.unravel_index(Z.argmin(), Z.shape)
+print("Experiment 5. grid search: b0 = %.2f, b1 = %.2f, C = %.3f" % (b0_grid[j], b1_grid[i], Z[i, j]))
+print("Experiment 5. OLS        : b0 = %.2f, b1 = %.2f, C = %.3f" % (b0_hat, b1_hat, C(b0_hat, b1_hat)))
+print("Experiment 5. DGP (0, 2) : C = %.3f" % C(0, 2))
+
+# EXPERIMENT 6: THE FOOTPRINT IS NOT THE DGP. DRAW NEW SAMPLES FROM THE SAME DGP.
+# NUMPY'S RANDOM NUMBERS ARE NOT THE PAGE'S, SO THESE ESTIMATES DIFFER FROM THE
+# PAGE'S SEEDS 7, 8 AND 10. THE PATTERN IS THE SAME: THE ESTIMATES SCATTER AROUND
+# (0, 2), AND IN EVERY SAMPLE THE OLS LINE COSTS LESS THAN THE DGP'S OWN LINE.
+for seed in [7, 8, 10]:
+    rng = np.random.default_rng(seed)
+    xs = rng.uniform(0, 10, 60)
+    ys = 2 * xs + rng.normal(0, 3, 60)
+    a, b = ols(xs, ys)
+    print("Experiment 6. seed %2d: b0 = %5.2f, b1 = %.2f, C at OLS = %.3f, C at the DGP = %.3f" % (seed, a, b, C(a, b, xs, ys), C(0, 2, xs, ys)))
+
+############################################################
+##  PART 3: THE SAME BOWL ON REAL DATA                    ##
+############################################################
+REPO = "https://raw.githubusercontent.com/slevkoff/CLASS_DATA/master/"
+ad = pd.read_csv(REPO + "marketing_bivariate.txt", sep=r"\s+")   # 234 WEEKS: units_sold, ad_time
+print(ad.shape, list(ad.columns))
+xa = ad["ad_time"].to_numpy(dtype=float)       # MINUTES OF ADVERTISING IN THE WEEK
+ya = ad["units_sold"].to_numpy(dtype=float)    # UNITS SOLD IN THE WEEK
+print("Part 3. mean of ad_time = %.2f, sd of ad_time = %.2f, mean of units_sold = %.2f" % (xa.mean(), xa.std(ddof=1), ya.mean()))
+
+# EXPERIMENT 7: GUESS A LINE BY EYE
+for a, b in [(0, 0), (10, 1.0), (30, 0.5), (20, 0.7)]:
+    print("Experiment 7. C(%d, %.2f) = %.3f" % (a, b, C(a, b, xa, ya)))
+
+# EXPERIMENT 8: THE KNOWN ANSWER. LEAST SQUARES ON THE ADVERTISING DATA.
+a_hat, b_hat = ols(xa, ya)
+sse, mse, rmse = costs(a_hat, b_hat, xa, ya)
+print("Experiment 8. b0 = %.3f, b1 = %.3f, SSE = %.1f, MSE = %.3f, RMSE = %.3f" % (a_hat, b_hat, sse, mse, rmse))
+print("Experiment 8. predicted units sold at 40 minutes = %.3f, at 60 minutes = %.3f" % (a_hat + b_hat * 40, a_hat + b_hat * 60))
+print("Experiment 8. numpy's own least squares gives the same line:", np.round(np.polyfit(xa, ya, 1)[::-1], 3))
+print("Experiment 8. cost of the best flat line (the mean of units_sold) = %.3f" % C(ya.mean(), 0, xa, ya))
+
+fig, ax = plt.subplots()
+ax.scatter(xa, ya, color="steelblue", s=14)
+xx = np.array([10, 75])
+ax.plot(xx, a_hat + b_hat * xx, color="firebrick", lw=2)
+ax.set_xlabel("ad_time (minutes)"); ax.set_ylabel("units_sold"); plt.show()
+
+# IF YOUR OWN SCRIPT FROM SETUP SESSION 1 PRINTS DIFFERENT NUMBERS, TWO COMMON CAUSES:
+# (1) DIVIDING THE SSE BY n - 2 INSTEAD OF n (THE "RESIDUAL STANDARD ERROR" OF REGRESSION OUTPUT)
+print("Setup check. square root of SSE / (n - 2) = %.3f" % np.sqrt(sse / (len(ya) - 2)))
+# (2) FITTING THE LINE THE WRONG WAY ROUND (ad_time EXPLAINED BY units_sold)
+print("Setup check. the wrong way round: intercept %.3f, slope %.3f" % ols(ya, xa))
+
+# EXPERIMENT 9: A LONG, NARROW VALLEY. COORDINATE DESCENT FROM (0, 0) ON THE SLIDER GRIDS.
+slopes_a     = np.round(np.arange(-0.5, 2.0001, 0.01), 2)
+intercepts_a = np.round(np.arange(-20, 60.0001, 0.1), 1)
+b0, b1 = 0.0, 0.0
+for k in range(2):
+    b1, c = sweep_slope(b0, slopes_a, xa, ya);         print("Experiment 9. sweep b1 -&gt; (%.1f, %.2f), C = %.3f" % (b0, b1, c))
+    b0, c = sweep_intercept(b1, intercepts_a, xa, ya); print("Experiment 9. sweep b0 -&gt; (%.1f, %.2f), C = %.3f" % (b0, b1, c))
+
+# EXPERIMENT 10: CENTER x AT ITS MEAN. SAME LINE, SAME COST, A DIFFERENT BOWL.
+xc = xa - xa.mean()
+ac_hat, bc_hat = ols(xc, ya)
+print("Experiment 10. centered: b0 = %.3f, b1 = %.3f, C = %.3f" % (ac_hat, bc_hat, C(ac_hat, bc_hat, xc, ya)))
+print("Experiment 10. prediction at 40 minutes = %.3f" % (ac_hat + bc_hat * (40 - xa.mean())))
+intercepts_c = np.round(np.arange(25, 65.0001, 0.1), 1)
+b0, b1 = 25.0, 0.0
+print("Experiment 10. start (25, 0): C = %.3f" % C(b0, b1, xc, ya))
+b1, c = sweep_slope(b0, slopes_a, xc, ya);         print("Experiment 10. sweep b1 -&gt; (%.1f, %.2f), C = %.3f" % (b0, b1, c))
+b0, c = sweep_intercept(b1, intercepts_c, xc, ya); print("Experiment 10. sweep b0 -&gt; (%.1f, %.2f), C = %.3f" % (b0, b1, c))
+print("Experiment 10. one unit off in the intercept, (46.17, 0.698): C = %.3f; one unit off in the slope, (45.17, 1.698): C = %.3f" % (C(46.17, 0.698, xc, ya), C(45.17, 1.698, xc, ya)))
+
+# THE TWO BOWLS FROM ABOVE: RAW x (A NARROW DIAGONAL VALLEY) AND CENTERED x (UPRIGHT RINGS)
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+for ax_, xv, g0, title in [(axes[0], xa, np.linspace(-20, 60, 81), "raw ad_time"), (axes[1], xc, np.linspace(25, 65, 81), "centered ad_time")]:
+    g1 = np.linspace(-0.5, 2, 81)
+    G0, G1 = np.meshgrid(g0, g1)
+    Zg = np.sqrt(np.mean((ya[None, None, :] - (G0[..., None] + G1[..., None] * xv[None, None, :])) ** 2, axis=2))
+    ax_.contour(G0, G1, Zg, levels=30); ax_.set_title(title)
+    ax_.set_xlabel(r"$\beta_0$"); ax_.set_ylabel(r"$\beta_1$")
+plt.show()
+
+############################################################
+##  PART 4: EXACT FITS WHEN n = p + 1                     ##
+############################################################
+
+# A HELPER: COST OF A POLYNOMIAL WITH COEFFICIENTS beta ON (xs, ys)
+def poly_cost(beta, xs, ys):
+    Xp = np.vander(xs, len(beta), increasing=True)   # COLUMNS 1, x, x^2, ...
+    return np.sqrt(np.mean((ys - Xp @ np.asarray(beta, dtype=float)) ** 2))
+
+# EXPERIMENT 11 (CASE 1): n = 2, CONSTANT MODEL (ONE PARAMETER). NO EXACT FIT.
+xs, ys = np.array([1., 5.]), np.array([3.5, 9.5])
+print("Experiment 11. cost at b0 = 0: %.3f; best constant = %.1f (the mean), cost = %.3f" % (poly_cost([0], xs, ys), ys.mean(), poly_cost([ys.mean()], xs, ys)))
+
+# EXPERIMENTS 12 TO 14 (CASES 2 TO 4): SQUARE SYSTEMS, ONE EXACT SOLUTION EACH
+cases = {
+    "Experiment 12, linear":    (np.array([1., 5.]),         np.array([3.5, 9.5])),
+    "Experiment 13, quadratic": (np.array([1., 3., 6.]),     np.array([3.25, 6.25, 7.0])),
+    "Experiment 14, cubic":     (np.array([1., 2., 4., 6.]), np.array([2.1, 2.8, 5.4, 3.6])),
+}
+for name, (xs, ys) in cases.items():
+    Xp = np.vander(xs, len(xs), increasing=True)    # n x (p + 1) WITH p + 1 = n
+    beta = np.linalg.solve(Xp, ys)                  # SOLVES Xp beta = y EXACTLY
+    print(name, np.round(beta, 4), "cost = %.3f" % poly_cost(beta, xs, ys))
+
+# EXPERIMENT 13: A LINE (TWO PARAMETERS) ON THE THREE OBSERVATIONS CANNOT REACH ZERO
+xs, ys = cases["Experiment 13, quadratic"]
+print("Experiment 13. line at (3, 0.75): cost = %.3f" % poly_cost([3, 0.75], xs, ys))
+a3, b3 = ols(xs, ys)
+print("Experiment 13. least-squares line: b0 = %.3f, b1 = %.3f, cost = %.3f" % (a3, b3, poly_cost([a3, b3], xs, ys)))
+
+# EXPERIMENT 14: THE EXACT CUBIC BETWEEN AND BEYOND THE POINTS, AND ONE STEP OF b3
+xs, ys = cases["Experiment 14, cubic"]
+beta = np.linalg.solve(np.vander(xs, 4, increasing=True), ys)
+for x0 in [0, 5, 7]:
+    print("Experiment 14. exact cubic at x = %d: %.2f" % (x0, np.vander([x0], 4, increasing=True)[0] @ beta))
+print("Experiment 14. cost with b3 moved from -0.15 to -0.10: %.3f" % poly_cost([3, -2, 1.25, -0.10], xs, ys))
+grid = np.linspace(0, 7, 701)
+plt.scatter(xs, ys, s=60, zorder=3)
+plt.plot(grid, np.vander(grid, 4, increasing=True) @ beta, color="firebrick", lw=2)
+plt.ylim(-2, 12); plt.xlabel("x"); plt.ylabel("y"); plt.show()
+
+# EXTENSION E1 (CASE 5): n = 2, QUADRATIC (THREE PARAMETERS). INFINITELY MANY EXACT FITS:
+# PICK ANY b2, THEN b1 = 1.5 - 6 b2 AND b0 = 2 + 5 b2 PASS THROUGH BOTH POINTS.
+xs, ys = np.array([1., 5.]), np.array([3.5, 9.5])
+for b2 in [0, 0.25, 0.5, -0.5]:
+    beta = [2 + 5 * b2, 1.5 - 6 * b2, b2]
+    print("Extension E1. b2 = %5.2f: beta = %s, cost = %.3f, prediction at x = 3: %.2f" % (b2, np.round(beta, 2), poly_cost(beta, xs, ys), beta[0] + beta[1] * 3 + beta[2] * 9))
+</code></pre></div>
+  </div>
+</section>
+</main>
+<script>
+const AD = {"ad_time":[19.0438217753382,19.2140511654726,18.8548985475727,19.3206860285222,26.2167933740391,29.3055790853241,29.0338095030415,17.4999711304603,18.4242328711499,19.6682491499408,21.1581344055342,28.3139075691945,27.5588563367219,31.0459488529859,30.7963163771473,25.5848562704387,29.8959132170806,42.0676612129566,53.2342598749387,54.2568413632897,53.7651991253773,55.2299360070405,61.0322829508909,57.2806401279874,57.7211646778306,62.9339016772565,62.082574504132,70.3581274543589,55.2992651420194,54.1671177717946,56.7310324702048,66.7936184990624,24.8376527297498,23.6531779042061,31.4804376677976,36.1339341312224,36.9922970910707,25.7689070971301,29.5056001484891,33.00191666149,34.6808629402101,32.9054084480765,32.6936865502958,34.5735243921615,38.9134362742612,38.1443996082295,37.6261720136262,39.6929910196512,36.6035197951533,37.5971716403522,37.8443107666397,39.1473565238982,48.142284036874,46.4113403235992,45.0168925487568,53.2592246600013,51.4640720840836,37.5936285415885,46.1571812923386,45.6670465096522,47.876700737836,51.1467781178403,57.3037403571428,57.1119390052608,47.8155933165747,46.2016007307146,46.723144966892,48.3127091449624,45.8466416135408,45.751156163861,52.1931814292378,51.8433919519662,57.7846023231548,59.3129824660029,45.3988052048941,50.7770646157072,57.1010302740737,42.0105475776313,40.3229069440975,39.9055601675121,40.1247456421303,46.2945360562757,50.0809307954656,41.3546376378231,41.3168490041417,45.0853183515869,47.7207799950633,46.4559003398051,52.9296929223812,52.3422109347945,37.9421400993617,37.7358377975266,40.7247703076978,39.3997695735382,47.0092767107665,45.5594663577688,46.2949188759003,45.0922824726068,54.5613401200033,16.3577425393014,17.3855766407545,17.0370706492366,15.628011904425,17.1105056842737,18.1339900875015,17.977998239938,18.8032366435817,20.7811783711662,23.4066168458889,24.2977087991406,23.7310340885478,25.30821128516,23.1181336575808,24.9800908474752,33.9882421633435,20.1616484092779,20.8316964847862,20.6152430149312,18.7491489647813,28.3008449823518,26.8665806933715,26.7980384000087,29.0948553401693,38.1225444057281,40.1466512825742,47.4458251120103,46.6304783299762,46.8843503817832,57.3419805493839,60.5371961593312,38.150675150806,41.7322653834604,44.1601641664559,46.3715208912221,56.2822252316895,54.1189058853887,53.2203652149676,39.6885400725797,39.3235606541083,45.1815512499027,49.9692544771417,22.5028866181392,22.8944808415304,24.9990455387601,23.9236186083578,34.205059178376,33.20663210587,28.7889893575645,31.344271005477,34.0291549763313,31.8018701759579,34.2951493370498,38.7448433504053,56.2406322511588,30.5231399533542,39.3904790070676,38.1328253364864,37.9407461233381,52.8795402553351,25.410553956148,25.8671982879693,26.0633557639651,24.820735288987,24.0184072241263,25.5367347671144,22.1832366197651,22.529046488335,24.7732460395432,24.3083598478969,24.1672705213619,24.0382650708078,26.0166894788175,26.2839477813723,25.3644574183649,25.0031137081849,34.1336468275574,33.8581445074873,39.749949985675,49.1135339580767,20.4354459324707,23.8934424096026,24.7077394243595,23.16128098868,31.3879543437271,29.2756631860379,34.2783588011348,20.7142783823819,23.1751051888287,24.190302355475,23.8887211887004,29.8791237726958,28.9091369053643,34.0950385237088,16.694830564774,17.4626943673519,16.2687674313437,19.7881827633015,17.8806220404973,48.2244811429872,56.1254566918452,26.4730967753818,26.7345356782289,25.6073904727642,34.7553212708939,34.5229428810538,39.9063809745405,40.311393489111,19.0805664938212,19.3973597763148,22.0442602433501,21.5594092663477,27.3402014088564,18.8061032892179,19.0649794065711,19.5318389760025,20.9606544463798,19.6489092727872,24.541663851125,24.606366580689,29.3434873015421,27.8969671065968,19.3653908943819,19.9929650899945,20.2731377201098,20.3348197880576,26.1897863467377,26.3356101443991,17.0874765403393,18.4637124179991,21.4718604434696,19.1196146619708,27.9236734541509,29.0618581344961,34.6282568285262],"units_sold":[34,34,32,33,38,38,37,38,40,35,37,40,40,40,40,41,40,43,50,66,50,58,58,38,43,38,40,41,52,71,66,58,37,33,38,34,38,41,41,45,45,41,41,58,45,47,43,43,52,55,58,58,52,52,83,58,66,58,58,83,58,62,55,66,62,83,58,58,62,83,66,62,58,66,58,58,55,58,52,58,52,52,58,58,58,62,62,58,66,58,38,40,38,41,47,45,43,45,50,30,31,31,34,31,29,27,27,34,38,37,33,32,38,38,35,38,34,35,37,41,41,41,45,52,50,58,83,52,55,71,66,55,55,66,58,62,55,58,52,52,58,34,37,32,31,37,38,38,40,40,58,58,50,55,38,38,37,35,40,40,41,37,40,38,43,38,38,38,38,40,37,40,37,50,50,52,58,50,58,34,37,32,32,38,38,35,37,34,32,32,38,38,37,33,30,28,27,28,66,55,50,50,45,58,52,55,50,34,38,34,34,41,22,34,38,34,34,34,34,43,41,22,24,34,38,35,34,34,34,35,34,38,38,38]};
+// =====================================================================
+//  Shared helpers
+// =====================================================================
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (v, d) => (v < 0 && Math.abs(v) >= 0.5 * Math.pow(10, -d) ? '−' : '') + Math.abs(v).toFixed(d);
+const fmt2 = v => fmt(v, 2);
+const CFG = { responsive: true, displayModeBar: false };
+const FONT = () => ({ family: 'IBM Plex Sans, system-ui, sans-serif', color: css('--ink') });
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const $ = id => document.getElementById(id);
+
+// Legend checkboxes: LG holds the current state of every entry, LGDEF the state the page opens with.
+const LG = {}, LGDEF = {};
+const lg = k => LG[k] !== false;
+
+// Code tabs
+document.querySelectorAll('.tabbar button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabbar button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
+}));
+
+// =====================================================================
+//  PARTS 2 AND 3: two parameters, one cost surface
+// =====================================================================
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+// The simulated sample of Part 2: y = 2x + e, e ~ N(0, 3^2), n = 60, x uniform on [0, 10].
+function simulate(seed){
+  const rand = mulberry32(seed);
+  function randn(){ let u=0,v=0; while(u===0)u=rand(); while(v===0)v=rand(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  const X = [], Y = [];
+  for (let i=0;i<60;i++){ const x = rand()*10; X.push(x); Y.push(2*x + 3*randn()); }
+  return { x:X, y:Y };
+}
+const BOWLS = {};
+const CAM = { side:{ eye:{x:1.6, y:-1.6, z:1.0}, up:{x:0,y:0,z:1}, center:{x:0,y:0,z:0}, projection:{type:'perspective'} },
+              top: { eye:{x:0, y:0, z:2.3},     up:{x:0,y:1,z:0}, center:{x:0,y:0,z:0}, projection:{type:'orthographic'} } };
+
+function makeBowl(o){
+  const id = o.id, el = s => $(s + '-' + id);
+  const st = { center:false, seed:o.seed0, b0:0, b1:0, xp:o.xp0, top:false };
+  const s0 = el('b0'), s1 = el('b1'), n0 = el('b0n'), n1 = el('b1n');
+  let X, Y, n, xbar, ybar, xc, ols, R, B0, B1, Z, zmax, yRange;
+  function loadData(){ const d = o.data(st.seed); X = d.x; Y = d.y; n = X.length; xbar = mean(X); ybar = mean(Y);
+    yRange = o.yr || [Math.min(...Y)-5, Math.max(...Y)+5]; }
+  function cost(b0,b1){ let s=0; for (let i=0;i<n;i++){ const r = Y[i]-(b0+b1*xc[i]); s+=r*r; } return { sse:s, mse:s/n, rmse:Math.sqrt(s/n) }; }
+  function prepare(){
+    xc = st.center ? X.map(v => v - xbar) : X;
+    const mx = mean(xc);
+    const b1 = xc.reduce((s,x,i)=>s+(x-mx)*(Y[i]-ybar),0) / xc.reduce((s,x)=>s+(x-mx)**2,0), b0 = ybar - b1*mx;
+    ols = { b0, b1, c:cost(b0,b1).rmse };
+    R = o.ranges[st.center ? 'c' : 'u'];
+    B0 = []; B1 = []; Z = [];
+    for (let i=0;i<=80;i++) B0.push(R.b0[0] + (R.b0[1]-R.b0[0])*i/80);
+    for (let j=0;j<=80;j++) B1.push(R.b1[0] + (R.b1[1]-R.b1[0])*j/80);
+    for (const b1v of B1) Z.push(B0.map(b0v => cost(b0v,b1v).rmse));
+    zmax = Math.max(...Z.map(r => Math.max(...r)));
+    [[s0,n0,R.b0],[s1,n1,R.b1]].forEach(([s,nb,r]) => { s.min = nb.min = r[0]; s.max = nb.max = r[1]; s.step = nb.step = r[2]; });
+  }
+  const dgp = () => o.dgp ? { b0: o.dgp.b0 + (st.center ? o.dgp.b1*xbar : 0), b1: o.dgp.b1 } : null;
+  const xRange = () => st.center ? [o.xr[0]-xbar, o.xr[1]-xbar] : o.xr;
+  const start = () => ({ b0: Math.min(R.b0[1], Math.max(R.b0[0], 0)), b1: Math.min(R.b1[1], Math.max(R.b1[0], 0)) });
+  function setB(b0,b1){ st.b0 = b0; st.b1 = b1; s0.value = b0; s1.value = b1; n0.value = +b0.toFixed(o.dec0+1); n1.value = +b1.toFixed(o.dec1+1); }
+
+  function scatterTraces(){
+    const b0 = st.b0, b1 = st.b1, xr = xRange(), g = dgp(), rx = [], ry = [];
+    for (let i=0;i<n;i++){ rx.push(xc[i],xc[i],null); ry.push(Y[i], b0+b1*xc[i], null); }
+    return [
+      { x:rx, y:ry, mode:'lines', line:{color:css('--fit'), width:1}, opacity:0.4, hoverinfo:'skip', visible:lg(id+'.res') },
+      { x:xr, y:xr.map(x => ols.b0+ols.b1*x), mode:'lines', line:{color:css('--ols'), dash:'dash', width:1.5}, hoverinfo:'skip', visible:lg(id+'.ols') },
+      { x:xr, y:g ? xr.map(x => g.b0+g.b1*x) : [null,null], mode:'lines', line:{color:css('--ok'), dash:'dot', width:2.5}, hoverinfo:'skip', visible:!!g && lg(id+'.dgp') },
+      { x:xr, y:xr.map(x => b0+b1*x), mode:'lines', line:{color:css('--fit'), width:3}, hoverinfo:'skip', visible:lg(id+'.line') },
+      { x:xc, y:Y, mode:'markers', marker:{color:css('--data'), size:o.msize}, hovertemplate:'x = %{x:.2f}<br>y = %{y:.2f}<extra></extra>', visible:lg(id+'.data') }
+    ];
+  }
+  function scatterLayout(){
+    const xv = st.center ? '·(x − x̄)' : '·x';
+    return { title:{text:'Graph space: data and candidate line', font:{size:15}},
+      margin:{l:56,r:18,t:48,b:52}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', font:FONT(),
+      xaxis:{title:o.xlab + (st.center ? ', minus its mean' : ''), range:xRange(), gridcolor:css('--rule'), zerolinecolor:css('--rule')},
+      yaxis:{title:o.ylab, range:yRange, gridcolor:css('--rule'), zerolinecolor:css('--rule')},
+      showlegend:false, hovermode:'closest',
+      annotations:[{ text:`ŷ = ${fmt(st.b0,o.dec0)} + ${fmt(st.b1,o.dec1)}${xv}`, x:0.02, y:0.98, xref:'paper', yref:'paper',
+                     showarrow:false, xanchor:'left', font:{color:css('--muted'), size:12} }] };
+  }
+  function costTraces(){
+    const c = cost(st.b0,st.b1).rmse, g = dgp(), ring = lg(id+'.ring');
+    return [
+      { type:'surface', scene:o.scene, x:B0, y:B1, z:Z, colorscale:'Viridis', opacity:0.85, showscale:true, hidesurface:!lg(id+'.surf'),
+        colorbar:{title:'C(β)', thickness:12, len:0.6},
+        contours:{ z:{ show:ring, usecolormap:true, project:{z:ring}, width:2, start:0, end:zmax, size:zmax/28 } },
+        hovertemplate:'β₀ = %{x:.2f}<br>β₁ = %{y:.2f}<br>C = %{z:.3f}<extra></extra>' },
+      { type:'scatter3d', scene:o.scene, mode:'markers', x:[ols.b0], y:[ols.b1], z:[ols.c], visible:lg(id+'.min'),
+        marker:{color:'#ffffff', size:5, symbol:'diamond', line:{color:'#000', width:1}},
+        hovertemplate:'OLS<br>β₀ = %{x:.2f}<br>β₁ = %{y:.3f}<br>C = %{z:.3f}<extra></extra>' },
+      { type:'scatter3d', scene:o.scene, mode:'markers', x:[st.b0], y:[st.b1], z:[c], visible:lg(id+'.cur'),
+        marker:{color:css('--fit'), size:7},
+        hovertemplate:'Current<br>β₀ = %{x:.2f}<br>β₁ = %{y:.3f}<br>C = %{z:.3f}<extra></extra>' },
+      { type:'scatter3d', scene:o.scene, mode:'lines', x:[st.b0,st.b0], y:[st.b1,st.b1], z:[0,c], visible:lg(id+'.cur'),
+        line:{color:css('--fit'), width:3}, hoverinfo:'skip' },
+      { type:'scatter3d', scene:o.scene, mode:'markers', x:g ? [g.b0] : [null], y:g ? [g.b1] : [null], z:g ? [cost(g.b0,g.b1).rmse] : [null], visible:!!g && lg(id+'.dgpp'),
+        marker:{color:css('--ok'), size:6, symbol:'cross'},
+        hovertemplate:'DGP<br>β₀ = %{x:.2f}<br>β₁ = %{y:.2f}<br>C = %{z:.3f}<extra></extra>' }
+    ];
+  }
+  function camNow(){ const gd = $('cost-'+id), L = gd && gd.layout && gd.layout[o.scene]; return (L && L.camera) || CAM.side; }   // keep the view the reader has chosen
+  function costLayout(){
+    const ax = t => ({ title:t, gridcolor:css('--rule'), zerolinecolor:css('--rule'), backgroundcolor:'rgba(0,0,0,0)', color:css('--ink') });
+    return { title:{text:'Parameter space: C(β) = RMSE(β₀, β₁)', font:{size:15}},
+      margin:{l:0,r:0,t:44,b:0}, paper_bgcolor:'rgba(0,0,0,0)', font:FONT(), showlegend:false, uirevision:'keep',
+      [o.scene]:{ xaxis:ax('β₀ (intercept)'), yaxis:ax('β₁ (slope)'), zaxis:Object.assign(ax(st.top ? '' : 'C(β)'), {range:[0, zmax*1.02], showticklabels:!st.top}), camera:camNow(), aspectmode:'cube', uirevision:'keep' } };
+  }
+  function readouts(){
+    const c = cost(st.b0,st.b1), g = dgp(), off = st.center ? xbar : 0;
+    el('b0cur').textContent = fmt(st.b0,o.dec0); el('b1cur').textContent = fmt(st.b1,o.dec1);
+    el('sse').textContent = c.sse.toFixed(1); el('mse').textContent = c.mse.toFixed(3); el('rmse').textContent = c.rmse.toFixed(3);
+    el('b0ols').textContent = fmt(ols.b0,o.dec0); el('b1ols').textContent = fmt(ols.b1,o.dec1); el('cmin').textContent = ols.c.toFixed(3);
+    el('nobs').textContent = n; el('xbar').textContent = xbar.toFixed(2); el('ybar').textContent = ybar.toFixed(2);
+    if (g){ el('b0dgp').textContent = fmt(g.b0,o.dec0); el('b1dgp').textContent = fmt(g.b1,o.dec1); el('cdgp').textContent = cost(g.b0,g.b1).rmse.toFixed(3); }
+    el('pyou').textContent = fmt(st.b0 + st.b1*(st.xp-off), 2); el('pols').textContent = fmt(ols.b0 + ols.b1*(st.xp-off), 2);
+    return c;
+  }
+  function show(){            // sliders moved: redraw graph space, move only the red dot in parameter space (the camera survives)
+    const c = readouts();
+    Plotly.react('scatter-'+id, scatterTraces(), scatterLayout(), CFG);
+    Plotly.restyle('cost-'+id, { x:[[st.b0],[st.b0,st.b0]], y:[[st.b1],[st.b1,st.b1]], z:[[c.rmse],[0,c.rmse]] }, [2,3]);
+  }
+  function redraw(){          // data, centering, legend or theme changed: rebuild both plots
+    readouts();
+    Plotly.react('scatter-'+id, scatterTraces(), scatterLayout(), CFG);
+    Plotly.react('cost-'+id, costTraces(), costLayout(), CFG);
+  }
+  function view(which){ const top = which === 'top'; st.top = top;   // from above the height axis has nothing to show, so its ticks and title are dropped
+    Plotly.relayout('cost-'+id, { [o.scene + '.camera']: CAM[which], [o.scene + '.zaxis.showticklabels']: !top, [o.scene + '.zaxis.title.text']: top ? '' : 'C(β)' }); }
+  function reset(full){       // new data or new centering: fresh ranges, sliders back to their start
+    if (full) loadData();
+    prepare(); const s = start(); setB(s.b0, s.b1); redraw();
+  }
+  function apply(cfg){        // used by the "Load these settings" buttons
+    let full = false;
+    if (cfg.seed !== undefined && o.seeded && cfg.seed !== st.seed){ st.seed = cfg.seed; el('seed').value = cfg.seed; full = true; }
+    if (cfg.center !== undefined && cfg.center !== st.center){ st.center = cfg.center; el('center').checked = cfg.center; }
+    if (cfg.lg) for (const k in cfg.lg){ LG[k] = cfg.lg[k]; const box = document.querySelector(`input[data-lg="${k}"]`); if (box) box.checked = cfg.lg[k]; }
+    if (cfg.xp !== undefined){ st.xp = cfg.xp; el('xp').value = cfg.xp; }
+    if (full) loadData();
+    prepare();
+    if (cfg.ols) setB(ols.b0, ols.b1); else { const s = start(); setB(cfg.b0 !== undefined ? cfg.b0 : s.b0, cfg.b1 !== undefined ? cfg.b1 : s.b1); }
+    redraw(); if (cfg.view) view(cfg.view);
+  }
+  function restore(){
+    document.querySelectorAll(`input[data-lg^="${id}."]`).forEach(b => { LG[b.dataset.lg] = LGDEF[b.dataset.lg]; b.checked = LGDEF[b.dataset.lg]; });
+    st.center = false; el('center').checked = false; st.xp = o.xp0; el('xp').value = o.xp0;
+    if (o.seeded){ st.seed = o.seed0; el('seed').value = o.seed0; }
+    const box = $('panels-'+id); if (box._both) box._both();
+    reset(true); view('side');
+  }
+  s0.addEventListener('input', () => { st.b0 = parseFloat(s0.value); n0.value = s0.value; show(); });
+  s1.addEventListener('input', () => { st.b1 = parseFloat(s1.value); n1.value = s1.value; show(); });
+  [[n0,s0,'b0'],[n1,s1,'b1']].forEach(([nb,s,k]) => nb.addEventListener('input', () => {
+    const v = parseFloat(nb.value); if (!Number.isFinite(v)) return;
+    st[k] = Math.min(parseFloat(s.max), Math.max(parseFloat(s.min), v)); s.value = st[k]; show(); }));
+  el('snap').addEventListener('click', () => { setB(ols.b0, ols.b1); show(); });
+  el('top').addEventListener('click', () => view('top'));
+  el('side').addEventListener('click', () => view('side'));
+  el('center').addEventListener('change', () => { st.center = el('center').checked; reset(false); });
+  el('xp').addEventListener('input', () => { const v = parseFloat(el('xp').value); if (Number.isFinite(v)){ st.xp = v; readouts(); } });
+  if (o.seeded) el('draw').addEventListener('click', () => { const v = Math.round(parseFloat(el('seed').value)); if (Number.isFinite(v) && v > 0){ st.seed = v; reset(true); } });
+  el('restore').addEventListener('click', restore);
+  loadData(); prepare(); { const s = start(); setB(s.b0, s.b1); }
+  const api = { st, redraw, show, apply, restore, cost:(a,b)=>cost(a,b), ols:()=>ols, draw(){ Plotly.newPlot('scatter-'+id, scatterTraces(), scatterLayout(), CFG); Plotly.newPlot('cost-'+id, costTraces(), costLayout(), CFG); readouts(); } };
+  BOWLS[id] = api; return api;
+}
+
+// Hide / Both buttons in the top-right of each pane: "Hide" collapses that pane so the other
+// takes the full width; the remaining pane's button then reads "Both" and restores the pair.
+document.querySelectorAll('.panels').forEach(box => {
+  const panes = [...box.querySelectorAll('.panel')]; let hidden = null;
+  function apply(){
+    panes.forEach((p,k) => { const btn = p.querySelector('.pane-btn');
+      p.classList.toggle('hidden', hidden === k);
+      if (hidden !== null){ btn.textContent = 'Both'; btn.setAttribute('aria-label', 'Show both panels'); }
+      else { btn.textContent = 'Hide'; btn.setAttribute('aria-label', `Hide the ${p.dataset.name} panel`); } });
+    box.classList.toggle('one', hidden !== null);
+    panes.forEach((p,k) => { if (hidden !== k) Plotly.Plots.resize(p.querySelector('.plot')); });
+  }
+  panes.forEach((p,k) => p.querySelector('.pane-btn').addEventListener('click', () => { hidden = hidden !== null ? null : k; apply(); }));
+  box._both = () => { if (hidden !== null){ hidden = null; apply(); } };
+});
+
+// =====================================================================
+//  PART 4: exact fits
+// =====================================================================
+const CASES = [
+  { id:'c0', num:'Case 1', n:2, p:0, title:'Two observations, a constant model with one parameter', modelHtml:'<b>ŷ = β₀</b>',
+    dofNote:'one more observation than parameters', bestNote:'the mean of y', xs:[1,5], ys:[3.5,9.5],
+    params:[ {sym:'β₀', min:-10, max:10, step:0.5} ] },
+  { id:'c1', num:'Case 2', n:2, p:1, title:'The same two observations, a linear model with two parameters', modelHtml:'<b>ŷ = β₀ + β₁x</b>',
+    xs:[1,5], ys:[3.5,9.5], truth:[2,1.5],
+    params:[ {sym:'β₀', min:-10, max:10, step:0.5}, {sym:'β₁', min:-5, max:5, step:0.25} ] },
+  { id:'c2', num:'Case 3', n:3, p:2, title:'Three observations, a quadratic model with three parameters', modelHtml:'<b>ŷ = β₀ + β₁x + β₂x²</b>',
+    xs:[1,3,6], ys:[3.25,6.25,7], truth:[1,2.5,-0.25],
+    params:[ {sym:'β₀', min:-10, max:10, step:0.5}, {sym:'β₁', min:-5, max:5, step:0.25}, {sym:'β₂', min:-3, max:3, step:0.25} ] },
+  { id:'c3', num:'Case 4', n:4, p:3, title:'Four observations, a cubic model with four parameters', modelHtml:'<b>ŷ = β₀ + β₁x + β₂x² + β₃x³</b>',
+    xs:[1,2,4,6], ys:[2.1,2.8,5.4,3.6], truth:[3,-2,1.25,-0.15],
+    params:[ {sym:'β₀', min:-10, max:10, step:0.5}, {sym:'β₁', min:-5, max:5, step:0.25}, {sym:'β₂', min:-3, max:3, step:0.25}, {sym:'β₃', min:-1, max:1, step:0.05} ] },
+  { id:'c4', num:'Case 5', n:2, p:2, title:'Two observations again, a quadratic model with three parameters', modelHtml:'<b>ŷ = β₀ + β₁x + β₂x²</b>',
+    dofNote:'one more parameter than observations', xs:[1,5], ys:[3.5,9.5], truth:[2,1.5,0], under:true,
+    params:[ {sym:'β₀', min:-10, max:10, step:0.25}, {sym:'β₁', min:-5, max:5, step:0.25}, {sym:'β₂', min:-0.5, max:1, step:0.25} ] },
+];
+const XRANGE=[0,7], YRANGE=[-2,12], EXACT_TOL=1e-9, BEST_TOL=1e-6, SUP=['','','²','³'];
+function poly(c,x){ let y=0; for (let k=c.length-1;k>=0;k--) y=y*x+c[k]; return y; }
+function decimals(step){ const s=String(step), i=s.indexOf('.'); return i<0?0:s.length-i-1; }
+function fmtS(v,step){ return v.toFixed(decimals(step)).replace('-','−'); }
+function linspace(a,b,m){ return Array.from({length:m},(_,i)=>a+(b-a)*i/(m-1)); }
+function rmse(y,yh){ let s=0; for (let i=0;i<y.length;i++) s+=(y[i]-yh[i])**2; return Math.sqrt(s/y.length); }
+function leastSquares(xs,ys,p){
+  const k=p+1, A=Array.from({length:k},()=>new Array(k+1).fill(0));
+  for (let i=0;i<xs.length;i++){ const row=Array.from({length:k},(_,j)=>xs[i]**j);
+    for (let r=0;r<k;r++){ for (let c=0;c<k;c++) A[r][c]+=row[r]*row[c]; A[r][k]+=row[r]*ys[i]; } }
+  for (let c=0;c<k;c++){ let piv=c; for (let r=c+1;r<k;r++) if (Math.abs(A[r][c])>Math.abs(A[piv][c])) piv=r;
+    [A[c],A[piv]]=[A[piv],A[c]];
+    for (let r=0;r<k;r++) if (r!==c){ const f=A[r][c]/A[c][c]; for (let j=c;j<=k;j++) A[r][j]-=f*A[c][j]; } }
+  return A.map((row,r)=>row[k]/row[r]);
+}
+function equationText(c,params){
+  let s='ŷ = '+fmtS(c[0],params[0].step);
+  for (let k=1;k<c.length;k++) s+=(c[k]<0?' − ':' + ')+fmtS(Math.abs(c[k]),params[k].step)+'x'+SUP[k];
+  return s;
+}
+CASES.forEach(cs=>{
+  const host=document.querySelector(`.casehost[data-case="${cs.id}"]`);
+  cs.exactPossible=!!cs.truth;
+  if (!cs.exactPossible){ cs.best=leastSquares(cs.xs,cs.ys,cs.p); cs.bestCost=rmse(cs.ys,cs.xs.map(x=>poly(cs.best,x))); }
+  const dof=cs.n-(cs.p+1);
+  const sec=document.createElement('section'); sec.className='case'; sec.id='case-'+cs.id;
+  sec.innerHTML=`
+    <div class="case-head">
+      <h4><span style="color:var(--accent)">${cs.num}.</span> ${cs.title}</h4>
+      <p class="model">Model ${cs.modelHtml}. Observations n = ${cs.n}, parameters p + 1 = ${cs.p+1}, so n − (p + 1) = ${String(dof).replace('-','−')}${cs.dofNote?': '+cs.dofNote:''}.</p>
+    </div>
+    <div class="case-body">
+      <div class="plotwrap">
+        <div class="plot" id="plot-${cs.id}"></div>
+        <div class="legend">
+          <label class="lgck"><input type="checkbox" data-lg="${cs.id}.pts" checked><i class="dot"></i><span>observations</span></label>
+          <label class="lgck"><input type="checkbox" data-lg="${cs.id}.fit" checked><i class="ln"></i><span>your model</span></label>
+          <label class="lgck"><input type="checkbox" data-lg="${cs.id}.res" checked><i class="ln dotted"></i><span>residuals</span></label>
+        </div>
+      </div>
+      <div class="cctrl">
+        <div class="eq" id="eq-${cs.id}"></div>
+        <div class="sliders">
+          ${cs.params.map((pr,k)=>`
+            <div class="param">
+              <label for="r-${cs.id}-${k}">${pr.sym}</label>
+              <input type="range" id="r-${cs.id}-${k}" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="0">
+              <input type="number" id="n-${cs.id}-${k}" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="0" aria-label="${pr.sym} value">
+            </div>`).join('')}
+        </div>
+        <div class="cost" id="cost-${cs.id}"><span class="lbl">C(β)</span><span class="val" id="val-${cs.id}">0.000</span><span class="msg" id="msg-${cs.id}"></span></div>
+        <table class="resid" id="tbl-${cs.id}"><thead><tr><th>i</th><th>x</th><th>y</th><th>ŷ</th><th>y − ŷ</th></tr></thead><tbody></tbody></table>
+        <div class="btns">
+          <button type="button" class="primary" id="solve-${cs.id}">${cs.under?'Show an exact fit for this β₂':cs.exactPossible?'Show the exact fit':'Show the best fit'}</button>
+          <button type="button" id="reset-${cs.id}">Restore defaults</button>
+        </div>
+      </div>
+    </div>`;
+  host.appendChild(sec);
+  cs.ranges=cs.params.map((_,k)=>document.getElementById(`r-${cs.id}-${k}`));
+  cs.nums=cs.params.map((_,k)=>document.getElementById(`n-${cs.id}-${k}`));
+  cs.ranges.forEach((r,k)=>r.addEventListener('input',()=>{ cs.nums[k].value=r.value; update3(cs); }));
+  cs.nums.forEach((nb,k)=>{
+    nb.addEventListener('input',()=>{ const v=parseFloat(nb.value); if (Number.isFinite(v)){ cs.ranges[k].value=v; update3(cs); } });
+    nb.addEventListener('change',()=>{ const pr=cs.params[k]; let v=parseFloat(nb.value); if(!Number.isFinite(v)) v=0;
+      v=Math.min(pr.max,Math.max(pr.min,v)); v=Math.round(v/pr.step)*pr.step;
+      nb.value=v.toFixed(decimals(pr.step)); cs.ranges[k].value=nb.value; update3(cs); });
+  });
+  document.getElementById(`solve-${cs.id}`).addEventListener('click',()=>{
+    if (cs.under){ const b2=parseFloat(cs.ranges[2].value); setCoefs(cs,[2+5*b2, 1.5-6*b2, b2]); }   // the line through both points, bent by the chosen β₂
+    else setCoefs(cs, cs.exactPossible?cs.truth:cs.best); });
+  document.getElementById(`reset-${cs.id}`).addEventListener('click',()=>{
+    sec.querySelectorAll('input[data-lg]').forEach(b=>{ LG[b.dataset.lg]=true; b.checked=true; });
+    setCoefs(cs, cs.params.map(()=>0)); });
+});
+function setCoefs(cs,c){ c.forEach((v,k)=>{ const s=v.toFixed(decimals(cs.params[k].step)); cs.ranges[k].value=s; cs.nums[k].value=s; }); update3(cs); }
+function coefs(cs){ return cs.ranges.map(r=>parseFloat(r.value)); }
+function traces3(cs,c,state){
+  const xg=linspace(XRANGE[0],XRANGE[1],141), yh=cs.xs.map(x=>poly(c,x)), rx=[], ry=[];
+  cs.xs.forEach((x,i)=>{ rx.push(x,x,null); ry.push(cs.ys[i],yh[i],null); });
+  const lineColor = state==='exact'?css('--ok'): state==='best'?css('--warn'): css('--fit');
+  return [
+    { x:rx, y:ry, mode:'lines', line:{color:css('--muted'), width:1.5, dash:'dot'}, hoverinfo:'skip', visible:lg(cs.id+'.res') },
+    { x:xg, y:xg.map(x=>poly(c,x)), mode:'lines', line:{color:lineColor, width:2.5}, hovertemplate:'x = %{x:.2f}<br>ŷ = %{y:.2f}<extra></extra>', visible:lg(cs.id+'.fit') },
+    { x:cs.xs, y:cs.ys, mode:'markers', marker:{color:css('--data'), size:12, line:{color:css('--panel'), width:1.5}}, hovertemplate:'(%{x}, %{y:.2f})<extra></extra>', visible:lg(cs.id+'.pts') },
+  ];
+}
+function layout3(){
+  return { paper_bgcolor:css('--panel'), plot_bgcolor:css('--panel'), margin:{l:50,r:18,t:18,b:46}, font:FONT(),
+    xaxis:{range:XRANGE, title:{text:'x'}, gridcolor:css('--rule'), zerolinecolor:css('--rule'), fixedrange:true},
+    yaxis:{range:YRANGE, title:{text:'y'}, gridcolor:css('--rule'), zerolinecolor:css('--rule'), fixedrange:true},
+    showlegend:false, hovermode:'closest' };
+}
+function update3(cs){
+  const c=coefs(cs), yh=cs.xs.map(x=>poly(c,x)), cost=rmse(cs.ys,yh);
+  const exact=cost<EXACT_TOL, atBest=!cs.exactPossible && Math.abs(cost-cs.bestCost)<BEST_TOL;
+  const state=exact?'exact':atBest?'best':'none';
+  Plotly.react(`plot-${cs.id}`, traces3(cs,c,state), layout3(), CFG);
+  document.getElementById(`eq-${cs.id}`).textContent=equationText(c,cs.params);
+  const box=document.getElementById(`cost-${cs.id}`); box.classList.toggle('exact',exact); box.classList.toggle('best',atBest);
+  document.getElementById(`val-${cs.id}`).textContent=exact?'0.000':cost.toFixed(3);
+  const nz=yh.filter((v,i)=>Math.abs(cs.ys[i]-v)>=EXACT_TOL).length;
+  let msg;
+  if (exact) msg=cs.under?`Exact fit: both residuals are zero. This is one of infinitely many exact fits: move β₂ and press the button again.`:`Exact fit: all ${cs.n} residuals are zero.`;
+  else if (atBest){ const at=cs.params.map((pr,k)=>`${pr.sym} = ${fmtS(cs.best[k],pr.step)}`).join(', ');
+    msg=`As low as it goes: the minimum is C(β) = ${cs.bestCost.toFixed(3)}, at ${at}${cs.bestNote?' ('+cs.bestNote+')':''}. ${cs.p+1} parameter${cs.p?'s':''} cannot pass through ${cs.n} points.`; }
+  else msg=`${nz} of ${cs.n} residuals still nonzero.`;
+  document.getElementById(`msg-${cs.id}`).textContent=msg;
+  document.querySelector(`#tbl-${cs.id} tbody`).innerHTML=cs.xs.map((x,i)=>{ const r=cs.ys[i]-yh[i], z=Math.abs(r)<EXACT_TOL;
+    return `<tr><td>${i+1}</td><td>${x}</td><td>${cs.ys[i].toFixed(2)}</td><td>${yh[i].toFixed(2).replace('-','−')}</td><td class="${z?'zero':''}">${(z?0:r).toFixed(2).replace('-','−')}</td></tr>`; }).join('');
+}
+
+// =====================================================================
+//  Boot: legends, panels, load buttons, theme changes
+// =====================================================================
+document.querySelectorAll('input[data-lg]').forEach(b => { LGDEF[b.dataset.lg] = b.checked; LG[b.dataset.lg] = b.checked; });
+const bowlA = makeBowl({ id:'a', scene:'scene', seeded:true, seed0:42, data:simulate, dgp:{b0:0, b1:2}, xr:[0,10], xlab:'x', ylab:'y', xp0:5, dec0:2, dec1:2, msize:8,
+  ranges:{ u:{b0:[-10,10,0.1], b1:[-2,6,0.05]}, c:{b0:[0,20,0.1], b1:[-2,6,0.05]} } });
+const bowlB = makeBowl({ id:'b', scene:'scene2', seeded:false, data:() => ({ x:AD.ad_time, y:AD.units_sold }), xr:[10,75], yr:[0,95], xlab:'ad_time (minutes)', ylab:'units_sold', xp0:40, dec0:2, dec1:3, msize:6,
+  ranges:{ u:{b0:[-20,60,0.1], b1:[-0.5,2,0.01]}, c:{b0:[25,65,0.1], b1:[-0.5,2,0.01]} } });
+document.addEventListener('change', e => {
+  const b = e.target.closest('input[data-lg]'); if (!b) return;
+  LG[b.dataset.lg] = b.checked; const who = b.dataset.lg.split('.')[0];
+  if (BOWLS[who]) BOWLS[who].redraw(); else update3(CASES.find(c => c.id === who));
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-load]'); if (!b) return;
+  const cfg = JSON.parse(b.dataset.load);
+  if (cfg.p) BOWLS[cfg.p].apply(cfg);
+  if (cfg.case){ const cs = CASES.find(c => c.id === cfg.case); setCoefs(cs, cfg.c || cs.params.map(() => 0)); }
+  const tgt = cfg.p ? $('ctl-' + cfg.p) : $('case-' + cfg.case);
+  if (tgt) tgt.scrollIntoView({ behavior:'smooth', block:'start' });
+});
+function drawAll(){ bowlA.draw(); bowlB.draw(); CASES.forEach(update3); }
+CASES.forEach(cs=>setCoefs(cs, cs.params.map(()=>0)));
+bowlA.draw(); bowlB.draw();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+
+</script>
+</body>
+</html>
