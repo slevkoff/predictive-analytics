@@ -67,12 +67,12 @@ html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:no
 html .legend label[hidden]{display:none!important}
 
 /* the Hide / Both switch at the top of each plot window */
-html .paneseg{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
-html .paneseg button{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
-html .paneseg button+button{border-left:0}
-html .paneseg button:last-child{border-right:0}
-html .paneseg button:hover{background:var(--rule-soft,var(--bg))}
-html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
 </style>
 </head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
