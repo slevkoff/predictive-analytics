@@ -6,15 +6,15 @@
 <title>Week 3: Regression in matrix form and the one-step solution</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F2F4F7; --surface:#FFFFFF; --ink:#1A232E; --muted:#5C6773;
-  --rule:#D2D9E1; --rule-soft:#E4E9EF;
-  --y:#0A7A74; --x:#2E5BC6; --b:#8B2B55; --u:#B9321F; --fit:#8B2B55;
-  --accent:#2E5BC6; --accent-ink:#FFFFFF;
+  --bg:#F3F6FA; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F;
+  --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --y:#0A7A74; --x:#0074C8; --b:#8B2B55; --u:#B9321F; --fit:#8B2B55;
+  --accent:#0074C8; --accent-ink:#FFFFFF;
   --hl:rgba(255,204,0,.38);
-  --code-bg:#1E2730; --code-ink:#E8EDF2;
+  --code-bg:#002B52; --code-ink:#E8EDF2;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -22,28 +22,28 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#121820; --surface:#1A2230; --ink:#E6EBF0; --muted:#9AA6B4;
-    --rule:#2C3744; --rule-soft:#232D39;
-    --y:#3FC1BA; --x:#86A6F3; --b:#E07AA6; --u:#F2836C; --fit:#E07AA6;
-    --accent:#86A6F3; --accent-ink:#0F1520;
+    --bg:#00182F; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8;
+    --rule:#1D4470; --rule-soft:#0F325A;
+    --y:#3FC1BA; --x:#75BEE9; --b:#E07AA6; --u:#F2836C; --fit:#E07AA6;
+    --accent:#75BEE9; --accent-ink:#00182F;
     --hl:rgba(255,214,80,.28);
-    --code-bg:#0C1118; --code-ink:#DCE3EA;
+    --code-bg:#000F1F; --code-ink:#DCE3EA;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#121820; --surface:#1A2230; --ink:#E6EBF0; --muted:#9AA6B4;
-  --rule:#2C3744; --rule-soft:#232D39;
-  --y:#3FC1BA; --x:#86A6F3; --b:#E07AA6; --u:#F2836C; --fit:#E07AA6;
-  --accent:#86A6F3; --accent-ink:#0F1520;
+  --bg:#00182F; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8;
+  --rule:#1D4470; --rule-soft:#0F325A;
+  --y:#3FC1BA; --x:#75BEE9; --b:#E07AA6; --u:#F2836C; --fit:#E07AA6;
+  --accent:#75BEE9; --accent-ink:#00182F;
   --hl:rgba(255,214,80,.28);
-  --code-bg:#0C1118; --code-ink:#DCE3EA;
+  --code-bg:#000F1F; --code-ink:#DCE3EA;
   color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 header.top{padding:52px 0 28px}
 .course{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:.9rem;color:var(--muted);margin:0 0 1.2em}
@@ -86,9 +86,9 @@ details.reveal .ans{padding:.5em 0 .1em;font-size:.97rem}
 
 /* matrices */
 .mat{display:inline-flex;flex-direction:column;align-items:center;font-family:"IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);vertical-align:middle;flex:none}
-.mat.sym .cells{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:1.05em}
+.mat.sym .cells{font-family:"Times New Roman",Times,Georgia,serif;font-style:italic;font-size:1.05em}
 .mat.sym .cells i{font-style:italic}
-.mat-label{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:1.08rem;line-height:1;min-height:1.7em;padding-top:.55em;color:var(--mc,var(--ink));white-space:nowrap}
+.mat-label{font-family:"Times New Roman",Times,Georgia,serif;font-style:italic;font-size:1.08rem;line-height:1;min-height:1.7em;padding-top:.55em;color:var(--mc,var(--ink));white-space:nowrap}
 .mat-label sup,.mat-label sub{font-style:normal}
 .mat-body{display:inline-flex;align-items:stretch}
 .brk{width:.5em;border:2px solid var(--mc,var(--ink));flex:none}
@@ -104,7 +104,7 @@ details.reveal .ans{padding:.5em 0 .1em;font-size:.97rem}
 .mat.idx .mat-label{color:var(--muted)}
 .eq{display:flex;align-items:center;gap:.55em;overflow-x:auto;padding:.6em 0;font-size:1rem;scrollbar-width:thin}
 .eq.center{justify-content:center}
-.op{font-family:"Source Serif 4",Georgia,serif;font-size:1.35rem;flex:none;padding:0 .1em}
+.op{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.35rem;flex:none;padding:0 .1em}
 .op.small{font-size:1.05rem}
 .scalar{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:1.05rem;flex:none}
 .frac{display:inline-flex;flex-direction:column;align-items:center;font-family:"IBM Plex Sans",system-ui,sans-serif;vertical-align:middle;line-height:1.15;font-size:.95em;flex:none}
@@ -131,7 +131,7 @@ details.reveal .ans{padding:.5em 0 .1em;font-size:.97rem}
 .editmat .egrid{display:grid;gap:6px;padding:8px 8px}
 .editmat input{width:4.2em;font:inherit;font-size:1rem;text-align:right;padding:.3em .4em;border:1px solid var(--rule);border-radius:5px;background:var(--surface);color:var(--ink)}
 .editmat input:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.editlbl{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:1.1rem;margin-right:.5em}
+.editlbl{font-family:"Times New Roman",Times,Georgia,serif;font-style:italic;font-size:1.1rem;margin-right:.5em}
 .linkbtn{font:inherit;font-size:.86rem;font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--accent);background:none;border:1px solid var(--rule);border-radius:999px;padding:.25em .75em;cursor:pointer}
 .linkbtn:hover{background:var(--rule-soft)}
 
@@ -160,7 +160,7 @@ details.reveal .ans{padding:.5em 0 .1em;font-size:.97rem}
 .plot .grid{stroke:var(--rule-soft);stroke-width:1}
 .plot .axis{stroke:var(--muted);stroke-width:1.2}
 .plot .tick{fill:var(--muted);font-size:11px}
-.plot .alabel{fill:var(--ink);font-size:13px;font-style:italic;font-family:"Source Serif 4",Georgia,serif}
+.plot .alabel{fill:var(--ink);font-size:13px;font-style:italic;font-family:"Times New Roman",Times,Georgia,serif}
 .plot .fitline{stroke:var(--fit);stroke-width:2.5;fill:none}
 .plot .fiteq{fill:var(--fit);font-size:12.5px}
 .plot .resid line{stroke:var(--u);stroke-width:2}
@@ -178,7 +178,7 @@ details.reveal .ans{padding:.5em 0 .1em;font-size:.97rem}
 .views button{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:.25em .7em;cursor:pointer}
 .views button:hover{background:var(--rule-soft)}
 .views .hint{color:var(--muted);margin-right:.3em}
-.cell.ch{color:var(--muted);font-size:.78em;font-family:"Source Serif 4",Georgia,serif;font-style:italic;text-align:center;padding-bottom:.1em;border-bottom:1px solid var(--rule-soft);border-radius:0}
+.cell.ch{color:var(--muted);font-size:.78em;font-family:"Times New Roman",Times,Georgia,serif;font-style:italic;text-align:center;padding-bottom:.1em;border-bottom:1px solid var(--rule-soft);border-radius:0}
 .seg button:disabled{color:var(--muted);opacity:.45;cursor:not-allowed}
 .seg button:disabled:hover{background:none}
 .legend{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.4em 1.2em;margin-top:.6em}
@@ -225,7 +225,7 @@ pre .cm{color:#8FB3A0}
 .vcanvas .vlabel{font-size:11px;font-weight:600;fill:currentColor;stroke:none}
 .vcanvas .para{stroke:var(--muted);stroke-dasharray:4 3;stroke-width:1;fill:none}
 .vcanvas .arc{fill:none;stroke:var(--ink);stroke-width:1.2}
-.vcanvas .arclabel{fill:var(--ink);font-size:11px;font-style:italic;font-family:"Source Serif 4",Georgia,serif}
+.vcanvas .arclabel{fill:var(--ink);font-size:11px;font-style:italic;font-family:"Times New Roman",Times,Georgia,serif}
 .mat.va{--mc:var(--x)} .mat.vb{--mc:var(--u)} .mat.vs{--mc:var(--b)}
 .cosline{font-size:1.02rem;margin:.15em 0}
 #b-cos .cosline:first-child{margin-top:.9em}
@@ -267,7 +267,7 @@ pre .cm{color:#8FB3A0}
 @media (max-width:860px){.calclab{grid-template-columns:1fr}}
 .panel.sliders{margin-top:14px;font-family:"IBM Plex Sans",system-ui,sans-serif}
 .srow{display:flex;align-items:center;gap:12px;margin:.3em 0}
-.srow label{font-family:"Source Serif 4",Georgia,serif;font-size:1.1rem;flex:0 0 2.2em}
+.srow label{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.1rem;flex:0 0 2.2em}
 .srow input[type=range]{flex:1 1 auto;accent-color:var(--accent)}
 .srow .sv{font-variant-numeric:tabular-nums;flex:0 0 5em;text-align:right}
 .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px;margin-top:.6em;padding-top:.6em;border-top:1px solid var(--rule-soft);font-size:.92rem}
@@ -411,6 +411,82 @@ table.cmp th{color:var(--muted);font-weight:600;font-size:.8rem}
 .codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:64vh;font-size:12.5px;line-height:1.5;color:var(--code-ink);background:var(--code-bg);tab-size:4;border-radius:0}
 .codewrap code{font-family:inherit;background:none;padding:0;font-size:inherit;color:inherit}
 </style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every weekly activity. The same block is in all sixteen pages. Edit Style/uniform.css, then run
+   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button{border-left:0}
+html .paneseg button:last-child{border-right:0}
+html .paneseg button:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -428,13 +504,14 @@ table.cmp th{color:var(--muted);font-weight:600;font-size:.8rem}
     <li><a href="#part5">Part 5. The pseudoinverse, one step at a time</a></li>
     <li><a href="#part6">Part 6. Check it in code</a></li>
     <li><a href="#writeup">Write-up</a></li>
+    <li><a href="#project">Course project: start the Predictive Analytics Project</a></li>
     <li><a href="#scripts">R and Python scripts</a></li>
   </ul>
   <p class="lede-note">Every matrix on this page is live. Edit the entries in Part 1, resample the data in Part 3, and hover (or tap) any number to see exactly where it comes from.</p>
   <div class="meta"><span>Work in pairs</span><span>About 90 minutes</span><span>Paper and pencil, plus this page</span><span>Code in R or Python</span><span>No data file for the page: its data are simulated from a seed</span></div>
   <div class="prose wide">
   <p>This activity follows the Week 3 deck. Every fit on this page uses every point that was drawn, so the cost <i>C</i>(<span class="vec">β</span><sup>*</sup>) = Σ<i>û</i><sub><i>i</i></sub><sup>2</sup> is measured on the same rows the model was fitted to. Divided by <i>N</i>, it is the in-sample mean squared error, this page's measure of the expected in-sample error, <i>E</i><sub>in</sub>. Nothing here measures the expected out-of-sample error, <i>E</i><sub>out</sub>, the error on points the model has not seen. The gap between the two, <i>E</i><sub>out</sub> − <i>E</i><sub>in</sub>, is the generalization error, and Week 4 is where you first compute it. The complexity of a model is determined by the number of parameters used to describe it. In matrix form that number is the number of columns of <i>X</i>: <i>K</i> + 1 for <i>K</i> inputs and an intercept. When <i>N</i> equals the number of parameters the fit is exact and <i>E</i><sub>in</sub> is zero, which says nothing about <i>E</i><sub>out</sub>.</p>
-  <p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item, and where two panels sit side by side on a wide screen their Hide and Both buttons let one take the full width. There are 16 guided experiments. The two marked <em>extension</em>, E1 and E2, are optional. The solutions quote the numbers for the settings their buttons load (seed 7 in Part 3 unless a solution says otherwise); with another seed your numbers will differ, and the solution says what should stay the same.</p>
+  <p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item, and where two panels sit side by side on a wide screen their Hide and Both buttons let one take the full width. There are 16 guided experiments. The two marked <em>extension</em>, E1 and E2, are optional. The course project starts this week: the section after the write-up, separate from the experiments, says what is due. The solutions quote the numbers for the settings their buttons load (seed 7 in Part 3 unless a solution says otherwise); with another seed your numbers will differ, and the solution says what should stay the same.</p>
   </div>
 
   <div class="intro">
@@ -1201,6 +1278,29 @@ table.cmp th{color:var(--muted);font-weight:600;font-size:.8rem}
   <li>Using the residuals of seed 7 with <i>N</i> = 4, (−2.707, 1.19, 1.395, 0.122), verify the two first-order conditions by hand. Then state what happens to each of them when the intercept is forced to zero, with the numbers from experiment 7.<details class="sol"><summary>Solution</summary><div class="ans">Σ<i>û</i><sub>i</sub> = −2.707 + 1.19 + 1.395 + 0.122 = 0, and Σ<i>x</i><sub>i</sub><i>û</i><sub>i</sub> = 6·(−2.707) + 3·1.19 + 9·1.395 + 1·0.122 = −16.242 + 3.57 + 12.555 + 0.122 = 0.005, which is zero up to the rounding of the residuals (Part 5 reports exactly 0 for both). These are the two rows of <i>X</i><sup>T</sup><span class="vec">u</span> = <span class="vec">0</span>: the residuals are orthogonal to the column of ones and to the <i>x</i> column. With the intercept forced to zero there is only one column and one condition. Σ<i>x</i><sub>i</sub><i>û</i><sub>i</sub> is still 0, but Σ<i>û</i><sub>i</sub> = −0.102: the residuals no longer average to zero, and the cost is higher, 10.717 against 10.707.</div></details></li>
   <li>Explain in your own words why <span class="vec">β</span><sup>*</sup> = (<i>X</i><sup>T</sup><i>X</i>)<sup>−1</sup><i>X</i><sup>T</sup><span class="vec">y</span> is called a one-step solution. Say which parts of it can be reused when only the outputs change, name two situations in which it cannot be computed, and say what it does not tell you about the model.<details class="sol"><summary>Solution</summary><div class="ans">The first-order conditions of the OLS cost are linear in the parameters, so they can be solved exactly with one formula: put <i>X</i> and <span class="vec">y</span> in, and the parameters that minimize the cost come out, with no search and no repetition. The pseudoinverse (<i>X</i><sup>T</sup><i>X</i>)<sup>−1</sup><i>X</i><sup>T</sup> depends on the inputs alone, so with new outputs only the last multiplication, <i>X</i><sub>pseudo</sub><span class="vec">y</span>, has to be redone. The formula needs <i>X</i><sup>T</sup><i>X</i> to have an inverse. It has none when one column of <i>X</i> is an exact combination of the others (extension E2: two points with the same <i>x</i>, determinant 0), and none when there are fewer observations than parameters (extension E1: the plane with <i>N</i> = 2). What the formula delivers is the smallest possible in-sample cost, and therefore the smallest <i>E</i><sub>in</sub>, for the columns it was given. It says nothing about <i>E</i><sub>out</sub>, and nothing about whether those were the right columns. Most of the models later in the course have no such formula, and their parameters are found by iterating: the downhill steps of experiments 11 and 12 are the idea, and Weeks 7 and 8 develop it.</div></details></li>
 </ol>
+</section>
+
+<section id="project">
+<h2><span class="partno">Course project · assigned with Week 3</span>Start the Predictive Analytics Project</h2>
+<div class="prose"><p>Weeks 1 and 2 each ended with a setup session: a script checked against the page, a repository, a history of commits, a standing instruction. Those were the preparation. This week the project they prepared you for begins, and it runs beside the weekly activities for the rest of the course.</p>
+<p>The full instructions are on their own page: <a href="https://slevkoff.github.io/predictive-analytics-activities/project/">The Predictive Analytics Project</a>. In brief, you frame a business problem three ways, find and document real data that can answer it, and solve two prediction problems with it, one with a numeric target and one with a yes-or-no target. For each you set up competing models, benchmark them on rows they were not fitted to, and tune or regularize them. You deliver the result as an interactive web page, a report typeset in LaTeX, a slide deck and a recorded talk, all regenerated from one public GitHub repository.</p>
+<p>Only the first three parts are due now, and they need nothing beyond Weeks 1 to 3. The later parts use each tool as the course reaches it; the milestones table on the project page says which week each one depends on. If you completed the BUAN 314 or BUAN 370 project, read <a href="https://slevkoff.github.io/predictive-analytics-activities/project/#carry">the section on carrying that work over</a> before anything else: most of this week's work may already be done.</p>
+<p>This section has no Solution tabs. There is no answer key for your own project, so its checkpoint lists what must be true before you move on.</p></div>
+  <div class="note do" style="max-width:none">
+          <span class="kind">Do this</span>
+          <p>On the project page:</p>
+          <ol>
+          <li>Read <a href="https://slevkoff.github.io/predictive-analytics-activities/project/#glance">At a glance</a> and <a href="https://slevkoff.github.io/predictive-analytics-activities/project/#rules">How this project works</a>.</li>
+          <li>Work through <a href="https://slevkoff.github.io/predictive-analytics-activities/project/#p0">Part 0</a>. Your GitHub account, Git, your IDE and your AI tool are in place from the setup sessions; the Overleaf account is new.</li>
+          <li>Work through <a href="https://slevkoff.github.io/predictive-analytics-activities/project/#p1">Part 1</a>: write your business problem as three statements, descriptive, predictive and prescriptive, and rewrite them in your own words.</li>
+          <li>Work through <a href="https://slevkoff.github.io/predictive-analytics-activities/project/#p2">Part 2</a> as far as a shortlist of candidate data sources. Open every link yourself.</li>
+          <li>Submit the three statements and the shortlist as Milestone 1, as directed on the course site.</li>
+          </ol>
+        </div>
+  <div class="note check" style="max-width:none">
+          <span class="kind">Checkpoint</span>
+          <p>Each of your three statements names a decision-maker, a decision, an outcome measure with units, a scope and a value. The predictive statement names a numeric target, a yes-or-no target, and the moment the prediction is made. Every source on your shortlist is one you have opened and can describe: who published it, and what one row is. The final wording is yours.</p>
+        </div>
 </section>
 
 <section id="scripts">

@@ -9,28 +9,28 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F4F6F4; --panel:#FFFFFF; --ink:#1C2426; --muted:#5E6B6E; --rule:#D9DFDD; --rule-soft:#EAEEEC;
-  --gd:#C8372D; --exact:#1E3A8A; --dots:#6F7E83; --cost:#0E7C7B;
-  --map-lo:#F3F6F5; --map-hi:#7A94A6; --map-line:rgba(40,60,70,.35); --map-grid:rgba(255,255,255,.75); --surf-edge:rgba(30,45,55,.28);
-  --accent:#0E7C7B; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
-  --focus:#0E7C7B;
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --gd:#C8372D; --exact:#003B70; --dots:#6B7C8D; --cost:#0E7C7B;
+  --map-lo:#F3F6FA; --map-hi:#6E93B5; --map-line:rgba(40,60,70,.35); --map-grid:rgba(255,255,255,.75); --surf-edge:rgba(30,45,55,.28);
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#121617; --panel:#1A2022; --ink:#E6EBE9; --muted:#9AA6A9; --rule:#2D3639; --rule-soft:#232B2E;
-    --gd:#F0564A; --exact:#8FB0FF; --dots:#93A3A8; --cost:#4FC3C1;
-    --map-lo:#1A2022; --map-hi:#5F86A3; --map-line:rgba(180,200,210,.35); --map-grid:rgba(255,255,255,.22); --surf-edge:rgba(200,215,225,.22);
-    --accent:#2FA7A5; --accent-ink:#0E1415; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
-    --focus:#4FC3C1;
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --gd:#F0564A; --exact:#8CCBF0; --dots:#9DB0C3; --cost:#4FC3C1;
+    --map-lo:#06284A; --map-hi:#5F86A3; --map-line:rgba(180,200,210,.35); --map-grid:rgba(255,255,255,.22); --surf-edge:rgba(200,215,225,.22);
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#121617; --panel:#1A2022; --ink:#E6EBE9; --muted:#9AA6A9; --rule:#2D3639; --rule-soft:#232B2E;
-  --gd:#F0564A; --exact:#8FB0FF; --dots:#93A3A8; --cost:#4FC3C1;
-  --map-lo:#1A2022; --map-hi:#5F86A3; --map-line:rgba(180,200,210,.35); --map-grid:rgba(255,255,255,.22); --surf-edge:rgba(200,215,225,.22);
-  --accent:#2FA7A5; --accent-ink:#0E1415; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
-  --focus:#4FC3C1;
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --gd:#F0564A; --exact:#8CCBF0; --dots:#9DB0C3; --cost:#4FC3C1;
+  --map-lo:#06284A; --map-hi:#5F86A3; --map-line:rgba(180,200,210,.35); --map-grid:rgba(255,255,255,.22); --surf-edge:rgba(200,215,225,.22);
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);}
 *,*::before,*::after{box-sizing:inherit;}
@@ -262,6 +262,82 @@ ol.q li .sol{margin-top:8px;}
 .stage.gridb > .panel.span2{grid-column:1 / -1;}
 @media (max-width:860px){.phead .paneseg{display:none;}}
 
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every weekly activity. The same block is in all sixteen pages. Edit Style/uniform.css, then run
+   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button{border-left:0}
+html .paneseg button:last-child{border-right:0}
+html .paneseg button:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
 </style>
 </head>
 <body>

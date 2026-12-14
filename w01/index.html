@@ -5,43 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Week 1: The Learning Problem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
 <style>
   :root {
-    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2933; --muted: #6b7480; --rule: #e1ddd3;
-    --data: #2f5d8a; --fit: #b8372c; --ols: #8a9099; --accent: #b8372c;
+    --bg: #F3F6FA; --panel: #ffffff; --ink: #1B2733; --muted: #51606F; --rule: #D3DEE9;
+    --data: #003B70; --fit: #b8372c; --ols: #8a9099; --accent: #0074C8;
     --ok: #2e7d4f; --ok-bg: #e9f4ec; --warn: #a8690f; --warn-bg: #fbf3e2;
-    --gotcha: #a8690f; --gotcha-bg: #fbf3e2; --think: #2f5d8a; --think-bg: #e8eff6;
-    --check: #2e7d4f; --check-bg: #e9f4ec; --do: #b8372c; --do-bg: #f8e9e6;
-    --sol-bg: #f1efe9; --code-bg: #f3f1ec;
+    --gotcha: #a8690f; --gotcha-bg: #fbf3e2; --think: #003B70; --think-bg: #E6F2FB;
+    --check: #2e7d4f; --check-bg: #e9f4ec; --do: #0074C8; --do-bg: #E6F2FB;
+    --sol-bg: #F3F6FA; --code-bg: #EEF3F8;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #15181d; --panel: #1d2127; --ink: #e8e6e1; --muted: #9aa1ab; --rule: #2d333c;
-      --data: #7fb1e3; --fit: #ef7c6e; --ols: #8a9099; --accent: #ef7c6e;
+      --bg: #00182F; --panel: #06284A; --ink: #E4EDF6; --muted: #A5B6C8; --rule: #1D4470;
+      --data: #8CCBF0; --fit: #ef7c6e; --ols: #8a9099; --accent: #75BEE9;
       --ok: #6fc48f; --ok-bg: #1f3427; --warn: #e0b45c; --warn-bg: #3a2f17;
-      --gotcha: #e0b45c; --gotcha-bg: #3a2f17; --think: #7fb1e3; --think-bg: #1d2a38;
-      --check: #6fc48f; --check-bg: #1f3427; --do: #ef7c6e; --do-bg: #3a2320;
-      --sol-bg: #23272e; --code-bg: #111418;
+      --gotcha: #e0b45c; --gotcha-bg: #3a2f17; --think: #8CCBF0; --think-bg: #0A3560;
+      --check: #6fc48f; --check-bg: #1f3427; --do: #75BEE9; --do-bg: #0A3560;
+      --sol-bg: #06284A; --code-bg: #000F1F;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #15181d; --panel: #1d2127; --ink: #e8e6e1; --muted: #9aa1ab; --rule: #2d333c;
-    --data: #7fb1e3; --fit: #ef7c6e; --ols: #8a9099; --accent: #ef7c6e;
+    --bg: #00182F; --panel: #06284A; --ink: #E4EDF6; --muted: #A5B6C8; --rule: #1D4470;
+    --data: #8CCBF0; --fit: #ef7c6e; --ols: #8a9099; --accent: #75BEE9;
     --ok: #6fc48f; --ok-bg: #1f3427; --warn: #e0b45c; --warn-bg: #3a2f17;
-    --gotcha: #e0b45c; --gotcha-bg: #3a2f17; --think: #7fb1e3; --think-bg: #1d2a38;
-    --check: #6fc48f; --check-bg: #1f3427; --do: #ef7c6e; --do-bg: #3a2320;
-    --sol-bg: #23272e; --code-bg: #111418;
+    --gotcha: #e0b45c; --gotcha-bg: #3a2f17; --think: #8CCBF0; --think-bg: #0A3560;
+    --check: #6fc48f; --check-bg: #1f3427; --do: #75BEE9; --do-bg: #0A3560;
+    --sol-bg: #06284A; --code-bg: #000F1F;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
          font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; }
-  h1 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.95rem; line-height: 1.2; margin: 0 0 10px; max-width: 34ch; }
-  h2 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.45rem; margin: 0 0 10px; }
+  h1 { font-family: "IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-weight: 500; font-size: 1.95rem; line-height: 1.2; margin: 0 0 10px; max-width: 34ch; }
+  h2 { font-family: "IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-weight: 500; font-size: 1.45rem; margin: 0 0 10px; }
   h2 .num { color: var(--accent); margin-right: 10px; }
-  h3 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.15rem; margin: 22px 0 6px; }
+  h3 { font-family: "IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-weight: 500; font-size: 1.15rem; margin: 22px 0 6px; }
   p { max-width: 74ch; }
   p.lede { color: var(--muted); font-size: 1.02rem; }
   .formula { font-size: 1.05rem; margin: 10px 0; }
@@ -86,9 +86,7 @@
   .panels.one .plot { height: 560px; }
   .panel { position: relative; }
   .panel.hidden { display: none; }
-  .pane-btn { position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 0.82rem; padding: 3px 10px;
-              color: var(--muted); background: var(--panel); }
-  .pane-btn:hover { color: var(--accent); }
+  .panels .panel .paneseg { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; }
   .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; min-width: 0; }
   .plot { width: 100%; height: 480px; }
   .stats { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 28px; color: var(--muted); font-size: 0.95rem; }
@@ -111,7 +109,7 @@
   .cost { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 14px; row-gap: 2px;
           padding: 12px 14px; border: 1px solid var(--rule); border-radius: 6px; transition: background-color 180ms ease, border-color 180ms ease; }
   .cost .lbl { font-weight: 500; color: var(--muted); }
-  .cost .val { font-family: "IBM Plex Serif", Georgia, serif; font-size: 2rem; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--fit); }
+  .cost .val { font-family: "IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size: 2rem; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--fit); }
   .cost .msg { grid-column: 1 / -1; color: var(--muted); font-size: 0.92rem; }
   .cost.exact { background: var(--ok-bg); border-color: var(--ok); } .cost.exact .val, .cost.exact .msg { color: var(--ok); font-weight: 500; }
   .cost.best { background: var(--warn-bg); border-color: var(--warn); } .cost.best .val, .cost.best .msg { color: var(--warn); font-weight: 500; }
@@ -129,8 +127,8 @@
   .tabbar button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); }
   .tabpane { display: none; }
   .tabpane.active { display: block; }
-  pre { margin: 0; padding: 14px 16px; overflow: auto; background: var(--code-bg); font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 0.84rem; line-height: 1.45; tab-size: 2; }
-  code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 0.92em; }
+  pre { margin: 0; padding: 14px 16px; overflow: auto; background: var(--code-bg); font-family: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace; font-size: 0.84rem; line-height: 1.45; tab-size: 2; }
+  code { font-family: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace; font-size: 0.92em; }
 
   .checklist { max-width: 78ch; }
   .checklist li { margin: 4px 0; }
@@ -145,7 +143,7 @@
   ul.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 0 0; margin: 0 0 8px; list-style: none; border-top: 1px solid var(--rule); }
   ul.toc a { color: var(--accent); text-decoration: none; font-weight: 500; }
   ul.toc a:hover, ul.toc a:focus-visible { text-decoration: underline; }
-  h4 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 500; font-size: 1.05rem; margin: 0 0 4px; }
+  h4 { font-family: "IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-weight: 500; font-size: 1.05rem; margin: 0 0 4px; }
   .exp { margin: 30px 0 0; padding-top: 14px; border-top: 1px dashed var(--rule); }
   .exp > h3 { margin: 0 0 6px; }
   .settings { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; margin: 4px 0 8px; }
@@ -192,7 +190,7 @@
 
   .note { border-color: var(--rule); background: var(--panel); } .note .tag { color: var(--muted); }
   .setupstep > .block, .setupstep > .card, .setupstep > p { max-width: 78ch; }
-  @media (max-width: 900px) { .panels, .controls, .case-body { grid-template-columns: 1fr; } .plot { height: 380px; } .pane-btn { display: none; } }
+  @media (max-width: 900px) { .panels, .controls, .case-body { grid-template-columns: 1fr; } .plot { height: 380px; } .panels .panel .paneseg { display: none; } }
   figure.shot { margin: 10px 0 14px; max-width: 78ch; }
   figure.shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
   figure.shot figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
@@ -200,6 +198,82 @@
   p.shotnote { font-size: 0.95rem; color: var(--muted); max-width: 78ch; }
   p.shotnote a, figure.shot figcaption a { color: var(--accent); }
   main a { color: var(--accent); }
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every weekly activity. The same block is in all sixteen pages. Edit Style/uniform.css, then run
+   py Style/unify.py . .   from the course folder to write it into every page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button{border-left:0}
+html .paneseg button:last-child{border-right:0}
+html .paneseg button:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
 </style>
 </head>
 <body>
@@ -273,7 +347,7 @@
 
   <div class="panels" id="panels-a">
     <div class="panel" id="panel-scatter-a" data-name="graph-space">
-      <button type="button" class="pane-btn" aria-label="Hide the graph-space panel">Hide</button>
+      <div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-pane-mode="hide">Hide</button><button type="button" data-pane-mode="both" aria-pressed="true">Both</button></div>
       <div id="scatter-a" class="plot"></div>
       <div class="legend" aria-label="Show or hide items in the graph-space plot">
         <label class="lgck"><input type="checkbox" data-lg="a.data" checked><i class="dot"></i><span>the 60 observations</span></label>
@@ -284,7 +358,7 @@
       </div>
     </div>
     <div class="panel" id="panel-cost-a" data-name="parameter-space">
-      <button type="button" class="pane-btn" aria-label="Hide the parameter-space panel">Hide</button>
+      <div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-pane-mode="hide">Hide</button><button type="button" data-pane-mode="both" aria-pressed="true">Both</button></div>
       <div id="cost-a" class="plot"></div>
       <div class="legend" aria-label="Show or hide items in the parameter-space plot">
         <label class="lgck"><input type="checkbox" data-lg="a.surf" checked><i class="sw"></i><span>cost surface</span></label>
@@ -387,7 +461,7 @@
 
   <div class="panels" id="panels-b">
     <div class="panel" id="panel-scatter-b" data-name="graph-space">
-      <button type="button" class="pane-btn" aria-label="Hide the graph-space panel">Hide</button>
+      <div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-pane-mode="hide">Hide</button><button type="button" data-pane-mode="both" aria-pressed="true">Both</button></div>
       <div id="scatter-b" class="plot"></div>
       <div class="legend" aria-label="Show or hide items in the graph-space plot">
         <label class="lgck"><input type="checkbox" data-lg="b.data" checked><i class="dot"></i><span>the 234 weeks</span></label>
@@ -398,7 +472,7 @@
       </div>
     </div>
     <div class="panel" id="panel-cost-b" data-name="parameter-space">
-      <button type="button" class="pane-btn" aria-label="Hide the parameter-space panel">Hide</button>
+      <div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-pane-mode="hide">Hide</button><button type="button" data-pane-mode="both" aria-pressed="true">Both</button></div>
       <div id="cost-b" class="plot"></div>
       <div class="legend" aria-label="Show or hide items in the parameter-space plot">
         <label class="lgck"><input type="checkbox" data-lg="b.surf" checked><i class="sw"></i><span>cost surface</span></label>
@@ -587,7 +661,7 @@
 </div>
 <div class="exp setupstep" id="step6">
   <h3>Step 6. Create the repository, then commit and push</h3>
-<p>A repository is a folder whose history is kept. A commit is one entry in that history: a snapshot of the files, with a message that says what changed. A push copies your commits to GitHub. The course project will be built in this repository, so its history starts today.</p><div class="card"><span class="tag">Prompt card: the repository and the first commits (Claude Code route)</span><dl><dt>Context</dt><dd>My GitHub username is <span class="fill">your username</span>. This folder, predictive-analytics, holds my verified script <span class="fill">week01_ols.R / week01_ols.py</span>.</dd><dt>Ask</dt><dd>Turn this folder into a Git repository connected to a new private GitHub repository called predictive-analytics. Add a README.md that says in two sentences what the repository is for. Make a folder called week01 and move my script into it, and a folder called project that holds only a short README of its own. Then commit and push.</dd><dt>Constraints</dt><dd>Two commits: one for the README files and the folders, one for the script. Each message says what changed. Show me every command before you run it and wait for my approval. Do not commit data files or anything that holds a password or a key.</dd><dt>Verify</dt><dd>After the push, give me the web address of each commit on GitHub.</dd></dl></div><div class="block dothis"><span class="tag">Do this</span><p><b>Claude Code route.</b> Send the card. The first time, it will walk you through signing Git in to GitHub; follow its steps and approve each command after you have read it.</p><figure class="shot"><a href="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-commands.webp"><img src="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-commands.webp" alt="A Claude Code reply listing thirteen commands in one code block, followed by notes and a line asking which commands are approved, with the list and that line marked." width="1040" height="626" loading="lazy"></a><figcaption>Step 6 in Claude Code: the first reply. <span class="n">1</span> The card says to show every command first, so the reply lists them and nothing has run yet. Read down the list and find the two commits, the new private repository and the push. Your list will differ in its details; this one was written for Windows. <span class="n">2</span> It waits for your answer. Reply that you approve, or say what to change.</figcaption></figure><figure class="shot"><a href="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-approve.webp"><img src="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-approve.webp" alt="The approval prompt in Claude Code, asking whether to allow the command git init -b main, with the command, the Add note and Deny buttons, the Always allow button and the Manual permission mode marked." width="1040" height="488" loading="lazy"></a><figcaption>The approval prompt. While the mode is Manual <span class="n">4</span>, one of these appears each time Claude Code is about to run a command. <span class="n">1</span> The command, exactly as it will run: check it against the list. <span class="n">2</span> Deny refuses the command, and Add note lets you say why. <span class="n">3</span> The button that approves it. Here it reads Always allow, which also lets Claude Code run that same command later without asking; the arrow beside it opens the other choices.</figcaption></figure>
+<p>A repository is a folder whose history is kept. A commit is one entry in that history: a snapshot of the files, with a message that says what changed. A push copies your commits to GitHub. The course project gets a public repository of its own in Week 3, built and kept the same way, so the habit starts today.</p><div class="card"><span class="tag">Prompt card: the repository and the first commits (Claude Code route)</span><dl><dt>Context</dt><dd>My GitHub username is <span class="fill">your username</span>. This folder, predictive-analytics, holds my verified script <span class="fill">week01_ols.R / week01_ols.py</span>.</dd><dt>Ask</dt><dd>Turn this folder into a Git repository connected to a new private GitHub repository called predictive-analytics. Add a README.md that says in two sentences what the repository is for. Make a folder called week01 and move my script into it, and a folder called project that holds only a short README of its own. Then commit and push.</dd><dt>Constraints</dt><dd>Two commits: one for the README files and the folders, one for the script. Each message says what changed. Show me every command before you run it and wait for my approval. Do not commit data files or anything that holds a password or a key.</dd><dt>Verify</dt><dd>After the push, give me the web address of each commit on GitHub.</dd></dl></div><div class="block dothis"><span class="tag">Do this</span><p><b>Claude Code route.</b> Send the card. The first time, it will walk you through signing Git in to GitHub; follow its steps and approve each command after you have read it.</p><figure class="shot"><a href="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-commands.webp"><img src="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-commands.webp" alt="A Claude Code reply listing thirteen commands in one code block, followed by notes and a line asking which commands are approved, with the list and that line marked." width="1040" height="626" loading="lazy"></a><figcaption>Step 6 in Claude Code: the first reply. <span class="n">1</span> The card says to show every command first, so the reply lists them and nothing has run yet. Read down the list and find the two commits, the new private repository and the push. Your list will differ in its details; this one was written for Windows. <span class="n">2</span> It waits for your answer. Reply that you approve, or say what to change.</figcaption></figure><figure class="shot"><a href="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-approve.webp"><img src="https://slevkoff.github.io/predictive-analytics-activities/w01/images/claude-code-approve.webp" alt="The approval prompt in Claude Code, asking whether to allow the command git init -b main, with the command, the Add note and Deny buttons, the Always allow button and the Manual permission mode marked." width="1040" height="488" loading="lazy"></a><figcaption>The approval prompt. While the mode is Manual <span class="n">4</span>, one of these appears each time Claude Code is about to run a command. <span class="n">1</span> The command, exactly as it will run: check it against the list. <span class="n">2</span> Deny refuses the command, and Add note lets you say why. <span class="n">3</span> The button that approves it. Here it reads Always allow, which also lets Claude Code run that same command later without asking; the arrow beside it opens the other choices.</figcaption></figure>
     <p><b>Gemini app route.</b> You make the repository and the commits yourself, and the AI writes the messages:</p>
     <ol class="steps">
       <li>On github.com, choose New repository. Name it <code>predictive-analytics</code>, set it to Private, and tick the option to add a README.</li>
@@ -1331,19 +1405,20 @@ function makeBowl(o){
   BOWLS[id] = api; return api;
 }
 
-// Hide / Both buttons in the top-right of each pane: "Hide" collapses that pane so the other
-// takes the full width; the remaining pane's button then reads "Both" and restores the pair.
+// Hide / Both switch in the top-right of each pane: "Hide" collapses that pane so the other
+// takes the full width; "Both" restores the pair.
 document.querySelectorAll('.panels').forEach(box => {
   const panes = [...box.querySelectorAll('.panel')]; let hidden = null;
   function apply(){
-    panes.forEach((p,k) => { const btn = p.querySelector('.pane-btn');
+    panes.forEach((p,k) => {
       p.classList.toggle('hidden', hidden === k);
-      if (hidden !== null){ btn.textContent = 'Both'; btn.setAttribute('aria-label', 'Show both panels'); }
-      else { btn.textContent = 'Hide'; btn.setAttribute('aria-label', `Hide the ${p.dataset.name} panel`); } });
+      p.querySelectorAll('.paneseg button').forEach(b => b.setAttribute('aria-pressed',
+        b.dataset.paneMode === 'both' && hidden === null ? 'true' : 'false')); });
     box.classList.toggle('one', hidden !== null);
     panes.forEach((p,k) => { if (hidden !== k) Plotly.Plots.resize(p.querySelector('.plot')); });
   }
-  panes.forEach((p,k) => p.querySelector('.pane-btn').addEventListener('click', () => { hidden = hidden !== null ? null : k; apply(); }));
+  panes.forEach((p,k) => p.querySelector('.paneseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    hidden = b.dataset.paneMode === 'hide' ? k : null; apply(); }));
   box._both = () => { if (hidden !== null){ hidden = null; apply(); } };
 });
 
