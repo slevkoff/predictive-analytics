@@ -20,6 +20,7 @@
   body { overflow-x: clip; }
   main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
   h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 0 0 28px; }
+  h1 .sub { display: block; margin-top: 6px; font-size: .58em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
   .pw { --c: var(--c7); position: relative; margin: 0 0 18px; }
   .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); } .p5 { --c: var(--c5); } .p6 { --c: var(--c6); }
   .part { position: relative; z-index: 1; margin: 0; background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: 0 10px 10px 0; overflow: hidden; }
@@ -36,8 +37,8 @@
   .deco.left img { object-position: right center; }
   .deco.right img { object-position: left center; }
   @media (max-width: 1180px) { .deco { display: none; } }
-  /* Wide windows: the title sits on one line, centered over the column. */
-  @media (min-width: 1181px) { h1 { margin: 0 -130px 28px; text-align: center; } }
+  /* Wide windows: the title is centered over the column. */
+  @media (min-width: 1181px) { h1 { text-align: center; } }
   ul { list-style: none; margin: 0; padding: 0; }
   li { border-top: 1px solid var(--rule); }
   li:first-child { border-top: 0; }
@@ -63,7 +64,7 @@
 </head>
 <body>
 <main>
-  <h1>Predictive Analytics &amp; Foundations of Artificial Intelligence</h1>
+  <h1>Predictive Analytics <span class="sub">Foundations of Artificial Intelligence</span></h1>
   <div class="pw p1">
     <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part1-left-dark.webp"><img src="images/part1-left-light.webp" alt=""></picture>
     <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part1-right-dark.webp"><img src="images/part1-right-light.webp" alt=""></picture>
