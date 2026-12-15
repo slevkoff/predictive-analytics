@@ -905,11 +905,11 @@ This is a course project in predictive analytics. I am the analyst and decision-
 <p>The weekly activities are working examples of the panels your page will need. Look at how each one lays out its controls, its plot and its table before you ask for your own.</p>
 <div class="scroll"><table>
 <tr><th>What to look at</th><th>Where</th></tr>
-<tr><td>A polynomial ladder benchmarked on one partition, with a live table</td><td><a href="https://slevkoff.github.io/predictive-analytics-activities/w06/#part2">Week 6, Part 2</a></td></tr>
-<tr><td>Knots, pieces and the cubic spline</td><td><a href="https://slevkoff.github.io/predictive-analytics-activities/w06/#part5">Week 6, Part 5</a></td></tr>
-<tr><td>The LPM and its fitted values outside 0 to 1</td><td><a href="https://slevkoff.github.io/predictive-analytics-activities/w09/#part1">Week 9, Part 1</a></td></tr>
-<tr><td>Logit and probit on one signal</td><td><a href="https://slevkoff.github.io/predictive-analytics-activities/w09/#part5">Week 9, Part 5</a></td></tr>
-<tr><td>Tree-based and ensemble models compared on one task</td><td><a href="https://slevkoff.github.io/predictive-analytics-activities/w14/#part7">Week 14, Part 7</a></td></tr>
+<tr><td>A polynomial ladder benchmarked on one partition, with a live table</td><td><a href="https://slevkoff.github.io/predictive-analytics/w06/#part2">Week 6, Part 2</a></td></tr>
+<tr><td>Knots, pieces and the cubic spline</td><td><a href="https://slevkoff.github.io/predictive-analytics/w06/#part5">Week 6, Part 5</a></td></tr>
+<tr><td>The LPM and its fitted values outside 0 to 1</td><td><a href="https://slevkoff.github.io/predictive-analytics/w09/#part1">Week 9, Part 1</a></td></tr>
+<tr><td>Logit and probit on one signal</td><td><a href="https://slevkoff.github.io/predictive-analytics/w09/#part5">Week 9, Part 5</a></td></tr>
+<tr><td>Tree-based and ensemble models compared on one task</td><td><a href="https://slevkoff.github.io/predictive-analytics/w14/#part7">Week 14, Part 7</a></td></tr>
 </table></div>
 </div>
 
@@ -1020,7 +1020,7 @@ This is a course project in predictive analytics. I am the analyst and decision-
 <div class="pcard-row"><span class="pcard-k">Verify</span><span class="pcard-v">Quote the number each of my sentences depends on.</span></div></div>
 <div class="gotcha"><strong>Gotcha.</strong> The holdout partition is an honest estimate only if it played no part in choosing the model. The moment you pick the candidate with the lowest holdout error, that error is optimistic. Select on cross-validated error; use the holdout to report.</div>
 
-<p class="small">Working examples in the course: partitioning and the benchmark table in <a href="https://slevkoff.github.io/predictive-analytics-activities/w06/#part2">Week 6, Part 2</a>; folds and leave-one-out in <a href="https://slevkoff.github.io/predictive-analytics-activities/w06/#part4">Week 6, Part 4</a>; the confusion matrix and its metrics in <a href="https://slevkoff.github.io/predictive-analytics-activities/w10/#part1">Week 10, Part 1</a>; the ROC curve and the threshold in <a href="https://slevkoff.github.io/predictive-analytics-activities/w10/#part2">Week 10, Part 2</a>.</p>
+<p class="small">Working examples in the course: partitioning and the benchmark table in <a href="https://slevkoff.github.io/predictive-analytics/w06/#part2">Week 6, Part 2</a>; folds and leave-one-out in <a href="https://slevkoff.github.io/predictive-analytics/w06/#part4">Week 6, Part 4</a>; the confusion matrix and its metrics in <a href="https://slevkoff.github.io/predictive-analytics/w10/#part1">Week 10, Part 1</a>; the ROC curve and the threshold in <a href="https://slevkoff.github.io/predictive-analytics/w10/#part2">Week 10, Part 2</a>.</p>
 
 <aside class="check"><div class="check-title">Checkpoint</div><ul>
 <li>The partition file exists, its two row counts sum to the total, and running its script again reproduces it exactly.</li>
@@ -1104,7 +1104,7 @@ This is a course project in predictive analytics. I am the analyst and decision-
 <div class="pcard-row"><span class="pcard-k">Verify</span><span class="pcard-v">For one case and one model that has an equation, show the arithmetic.</span></div></div>
 <div class="gotcha"><strong>Gotcha.</strong> Tuning and regularization are not guaranteed to help. If a model is already simple, the tuned λ may be close to zero and the holdout error may not move. That is a legitimate finding. Report it and explain it; do not search for a seed that makes the tuned model look better.</div>
 
-<p class="small">Working examples in the course: the penalty slider, error against the penalty and the coefficient paths in <a href="https://slevkoff.github.io/predictive-analytics-activities/w06/#part3">Week 6, Part 3</a>; ridge, lasso and the elastic net in <a href="https://slevkoff.github.io/predictive-analytics-activities/w05/#part4">Week 5, Parts 3 and 4</a>.</p>
+<p class="small">Working examples in the course: the penalty slider, error against the penalty and the coefficient paths in <a href="https://slevkoff.github.io/predictive-analytics/w06/#part3">Week 6, Part 3</a>; ridge, lasso and the elastic net in <a href="https://slevkoff.github.io/predictive-analytics/w05/#part4">Week 5, Parts 3 and 4</a>.</p>
 
 <aside class="check"><div class="check-title">Checkpoint</div><ul>
 <li>Every model from Part 9 has a row in a summary table: a tuned value with the holdout error before and after, or "not applicable" with a reason.</li>
@@ -1176,7 +1176,7 @@ This is a course project in predictive analytics. I am the analyst and decision-
 <li>The summary table of Part 10.</li>
 </ul>
 
-<p class="small">Working examples in the course: a distribution panel with a seed field and summary statistics in <a href="https://slevkoff.github.io/predictive-analytics-activities/w04/#part1">Week 4, Part 1</a>; the search drawn on the cost surface in <a href="https://slevkoff.github.io/predictive-analytics-activities/w08/#part1">Week 8, Part 1</a>; the constraint region on the parameter space in <a href="https://slevkoff.github.io/predictive-analytics-activities/w05/#part5">Week 5, Part 5</a>; the threshold slider tied to the ROC curve in <a href="https://slevkoff.github.io/predictive-analytics-activities/w10/#part2">Week 10, Part 2</a>.</p>
+<p class="small">Working examples in the course: a distribution panel with a seed field and summary statistics in <a href="https://slevkoff.github.io/predictive-analytics/w04/#part1">Week 4, Part 1</a>; the search drawn on the cost surface in <a href="https://slevkoff.github.io/predictive-analytics/w08/#part1">Week 8, Part 1</a>; the constraint region on the parameter space in <a href="https://slevkoff.github.io/predictive-analytics/w05/#part5">Week 5, Part 5</a>; the threshold slider tied to the ROC curve in <a href="https://slevkoff.github.io/predictive-analytics/w10/#part2">Week 10, Part 2</a>.</p>
 
 <h3>Build it one panel at a time</h3>
 <p>Build the page in the order below, and test each panel before requesting the next. When a number on the page disagrees with your scripts, give the assistant both values and ask it to find the cause before changing any code.</p>
