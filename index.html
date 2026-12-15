@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Predictive Analytics: Activities</title>
+<title>Predictive Analytics &amp; Foundations of Artificial Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -17,19 +17,21 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  main { max-width: 1120px; margin: 0 auto; padding: 48px 20px 72px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 48px 20px 72px; }
   h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 0 0 28px; }
   .part { --c: var(--c7); margin: 0 0 18px; background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: 0 10px 10px 0; overflow: hidden; }
   .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); } .p5 { --c: var(--c5); } .p6 { --c: var(--c6); }
   .part h2 { margin: 0; padding: 12px 16px 10px; font-size: 1.08rem; line-height: 1.3; font-weight: 600; background: color-mix(in srgb, var(--c) 9%, var(--panel)); border-bottom: 1px solid var(--rule); }
   .part h2 .pn { display: block; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--c); margin-bottom: 2px; }
-  .colhead { display: grid; grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 19rem); gap: 16px; margin: 0; padding: 8px 16px 0; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .colhead { display: grid; grid-template-columns: minmax(0, 1fr) 24rem minmax(0, 18rem); gap: 16px; margin: 0; padding: 8px 16px 0; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   ul { list-style: none; margin: 0; padding: 0; }
-  li { display: grid; grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 19rem); gap: 0 16px; align-items: baseline; border-top: 1px solid var(--rule); }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) 24rem minmax(0, 18rem); gap: 0 16px; align-items: baseline; border-top: 1px solid var(--rule); }
   li:first-child { border-top: 0; }
   a { color: inherit; text-decoration: none; }
   a.main { display: flex; gap: 16px; align-items: baseline; padding: 12px 16px; }
-  .links { display: flex; gap: 14px; padding: 12px 0; font-size: .93rem; white-space: nowrap; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; font-size: .93rem; }
+  .mat { white-space: nowrap; }
+  .n { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .links a { color: var(--c); text-decoration: underline; text-underline-offset: 3px; }
   .links a:hover, .links a:focus-visible { text-decoration-thickness: 2px; }
   .label { flex: 0 0 5.2rem; color: var(--c); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -37,6 +39,10 @@
   a.side { grid-column: 3; padding: 12px 16px 12px 12px; font-size: .93rem; color: var(--c); border-left: 3px solid color-mix(in srgb, var(--c) 35%, var(--panel)); }
   a.main:hover, a.main:focus-visible, a.side:hover, a.side:focus-visible { background: color-mix(in srgb, var(--c) 7%, var(--panel)); }
   a.main:hover .title, a.main:focus-visible .title, a.side:hover, a.side:focus-visible { text-decoration: underline; }
+  /* Narrower windows: the two materials stack, so the topic keeps its room. */
+  @media (max-width: 1180px) {
+    .colhead, li { grid-template-columns: minmax(0, 1fr) 14.5rem minmax(0, 15rem); }
+  }
   @media (max-width: 720px) {
     .colhead { display: none; }
     li { grid-template-columns: minmax(0, 1fr); }
@@ -54,52 +60,52 @@
       <h2><span class="pn">Part I</span>One Step Learning with Linear Regression</h2>
       <p class="colhead"><span>Week and topic</span><span>Materials</span><span>Run in parallel</span></p>
       <ul>
-        <li><a class="main" href="w01/"><span class="label">Week 1</span><span class="title">The Learning Problem</span></a><span class="links"><a href="w01/W01%20-%20The%20Learning%20Problem.pptx" download>Lecture Slides</a><a href="w01/">Interactive Lab</a></span><a class="side" href="w01/#setup">Setup session 1: IDE, AI assistant and GitHub</a></li>
-        <li><a class="main" href="w02/"><span class="label">Week 2</span><span class="title">Linear vs. Nonlinear Models, Transformations and Complexity</span></a><span class="links"><a href="w02/W02%20-%20Linear%20vs%20Nonlinear%20Models,%20Transformations%20and%20Complexity.pptx" download>Lecture Slides</a><a href="w02/">Interactive Lab</a></span><a class="side" href="w02/#setup2">Setup session 2: changing code by prompt</a></li>
-        <li><a class="main" href="w03/"><span class="label">Week 3</span><span class="title">Regression in matrix form and the one-step solution</span></a><span class="links"><a href="w03/W03%20-%20Regression%20in%20Matrix%20Form%20and%20the%20One-Step%20Solution.pptx" download>Lecture Slides</a><a href="w03/">Interactive Lab</a></span><a class="side" href="w03/#project">Course project: start, Parts 0 to 2</a></li>
+        <li><a class="main" href="w01/"><span class="label">Week 1</span><span class="title">The Learning Problem</span></a><span class="links"><span class="mat"><a href="w01/W01%20-%20The%20Learning%20Problem.pptx" download>Lecture Slides</a> <span class="n">(89)</span></span><span class="mat"><a href="w01/">Interactive Lab</a> <span class="n">(2 h 15 min)</span></span></span><a class="side" href="w01/#setup">Setup session 1: IDE, AI assistant and GitHub <span class="n">(1 h 15 min)</span></a></li>
+        <li><a class="main" href="w02/"><span class="label">Week 2</span><span class="title">Linear vs. Nonlinear Models, Transformations and Complexity</span></a><span class="links"><span class="mat"><a href="w02/W02%20-%20Linear%20vs%20Nonlinear%20Models,%20Transformations%20and%20Complexity.pptx" download>Lecture Slides</a> <span class="n">(48)</span></span><span class="mat"><a href="w02/">Interactive Lab</a> <span class="n">(2 h 30 min)</span></span></span><a class="side" href="w02/#setup2">Setup session 2: changing code by prompt <span class="n">(1 h)</span></a></li>
+        <li><a class="main" href="w03/"><span class="label">Week 3</span><span class="title">Regression in matrix form and the one-step solution</span></a><span class="links"><span class="mat"><a href="w03/W03%20-%20Regression%20in%20Matrix%20Form%20and%20the%20One-Step%20Solution.pptx" download>Lecture Slides</a> <span class="n">(65)</span></span><span class="mat"><a href="w03/">Interactive Lab</a> <span class="n">(2 h 45 min)</span></span></span><a class="side" href="w03/#project">Course project: start, Parts 0 to 2</a></li>
       </ul>
     </section>
     <section class="part p2">
       <h2><span class="pn">Part II</span>Benchmarking Model Performance In-Sample and Out-of-Sample</h2>
       <ul>
-        <li><a class="main" href="w04/"><span class="label">Week 4</span><span class="title">Complexity and the Bias-Variance Tradeoff</span></a><span class="links"><a href="w04/W04%20-%20Complexity%20and%20the%20Bias-Variance%20Tradeoff.pptx" download>Lecture Slides</a><a href="w04/">Interactive Lab</a></span></li>
-        <li><a class="main" href="w05/"><span class="label">Week 5</span><span class="title">Overfitting and Regularization</span></a><span class="links"><a href="w05/W05%20-%20Overfitting%20and%20Regularization.pptx" download>Lecture Slides</a><a href="w05/">Interactive Lab</a></span></li>
-        <li><a class="main" href="w06/"><span class="label">Week 6</span><span class="title">Validation, Model Selection, Splines and GAMs</span></a><span class="links"><a href="w06/W06%20-%20Validation%20Model%20Selection%20Splines%20and%20GAMs.pptx" download>Lecture Slides</a><a href="w06/">Interactive Lab</a></span></li>
+        <li><a class="main" href="w04/"><span class="label">Week 4</span><span class="title">Complexity and the Bias-Variance Tradeoff</span></a><span class="links"><span class="mat"><a href="w04/W04%20-%20Complexity%20and%20the%20Bias-Variance%20Tradeoff.pptx" download>Lecture Slides</a> <span class="n">(25)</span></span><span class="mat"><a href="w04/">Interactive Lab</a> <span class="n">(2 h 15 min)</span></span></span></li>
+        <li><a class="main" href="w05/"><span class="label">Week 5</span><span class="title">Overfitting and Regularization</span></a><span class="links"><span class="mat"><a href="w05/W05%20-%20Overfitting%20and%20Regularization.pptx" download>Lecture Slides</a> <span class="n">(20)</span></span><span class="mat"><a href="w05/">Interactive Lab</a> <span class="n">(3 h)</span></span></span></li>
+        <li><a class="main" href="w06/"><span class="label">Week 6</span><span class="title">Validation, Model Selection, Splines and GAMs</span></a><span class="links"><span class="mat"><a href="w06/W06%20-%20Validation%20Model%20Selection%20Splines%20and%20GAMs.pptx" download>Lecture Slides</a> <span class="n">(28)</span></span><span class="mat"><a href="w06/">Interactive Lab</a> <span class="n">(3 h)</span></span></span></li>
       </ul>
     </section>
     <section class="part p3">
       <h2><span class="pn">Part III</span>Machine Learning for Prescriptive Optimization and Model Calibration</h2>
       <ul>
-        <li><a class="main" href="w07/"><span class="label">Week 7</span><span class="title">Iterative Learning I: Bisection and Random Perturbation</span></a><span class="links"><a href="w07/W07%20-%20Iterative%20Learning%20I%20Bisection%20and%20Random%20Perturbation.pptx" download>Lecture Slides</a><a href="w07/">Interactive Lab</a></span></li>
-        <li><a class="main" href="w08/"><span class="label">Week 8</span><span class="title">Iterative Learning II: Gradient Descent and Stochastic Gradient Descent</span></a><span class="links"><a href="w08/W08%20-%20Iterative%20Learning%20II%20Gradient%20Descent%20and%20SGD.pptx" download>Lecture Slides</a><a href="w08/">Interactive Lab</a></span></li>
+        <li><a class="main" href="w07/"><span class="label">Week 7</span><span class="title">Iterative Learning I: Bisection and Random Perturbation</span></a><span class="links"><span class="mat"><a href="w07/W07%20-%20Iterative%20Learning%20I%20Bisection%20and%20Random%20Perturbation.pptx" download>Lecture Slides</a> <span class="n">(36)</span></span><span class="mat"><a href="w07/">Interactive Lab</a> <span class="n">(1 h 30 min)</span></span></span></li>
+        <li><a class="main" href="w08/"><span class="label">Week 8</span><span class="title">Iterative Learning II: Gradient Descent and Stochastic Gradient Descent</span></a><span class="links"><span class="mat"><a href="w08/W08%20-%20Iterative%20Learning%20II%20Gradient%20Descent%20and%20SGD.pptx" download>Lecture Slides</a> <span class="n">(75)</span></span><span class="mat"><a href="w08/">Interactive Lab</a> <span class="n">(4 h 15 min)</span></span></span></li>
       </ul>
     </section>
     <section class="part p4">
       <h2><span class="pn">Part IV</span>Introduction to Binary Classification</h2>
       <ul>
-        <li><a class="main" href="w09/"><span class="label">Week 9</span><span class="title">Binary Classification I</span></a><span class="links"><a href="w09/W09%20-%20Binary%20Classification%20I%20LPM%20Logit%20and%20Probit.pptx" download>Lecture Slides</a><a href="w09/">Interactive Lab</a></span></li>
-        <li><a class="main" href="w10/"><span class="label">Week 10</span><span class="title">Binary Classification II</span></a><span class="links"><a href="w10/W10%20-%20Binary%20Classification%20II%20Scoring%20and%20Descent.pptx" download>Lecture Slides</a><a href="w10/">Interactive Lab</a></span></li>
+        <li><a class="main" href="w09/"><span class="label">Week 9</span><span class="title">Binary Classification I</span></a><span class="links"><span class="mat"><a href="w09/W09%20-%20Binary%20Classification%20I%20LPM%20Logit%20and%20Probit.pptx" download>Lecture Slides</a> <span class="n">(30)</span></span><span class="mat"><a href="w09/">Interactive Lab</a> <span class="n">(2 h 30 min)</span></span></span></li>
+        <li><a class="main" href="w10/"><span class="label">Week 10</span><span class="title">Binary Classification II</span></a><span class="links"><span class="mat"><a href="w10/W10%20-%20Binary%20Classification%20II%20Scoring%20and%20Descent.pptx" download>Lecture Slides</a> <span class="n">(32)</span></span><span class="mat"><a href="w10/">Interactive Lab</a> <span class="n">(3 h 15 min)</span></span></span></li>
       </ul>
     </section>
     <section class="part p5">
       <h2><span class="pn">Part V</span>Multi-Class Tools and Tree-based Ensemble Models for Numeric and Categorical Prediction</h2>
       <ul>
-        <li><a class="main" href="w11/"><span class="label">Week 11</span><span class="title">Multinomial Logit and Neural Networks</span></a><span class="links"><a href="w11/W11%20-%20Multinomial%20Logit%20and%20Neural%20Networks.pptx" download>Lecture Slides</a><a href="w11/">Interactive Lab</a></span></li>
-        <li><a class="main" href="w12/"><span class="label">Week 12</span><span class="title">Naive Bayes and k-Nearest Neighbors</span></a><span class="links"><a href="w12/W12%20-%20Naive%20Bayes%20and%20k-Nearest%20Neighbors.pptx" download>Lecture Slides</a><a href="w12/">Interactive Lab</a></span></li>
-        <li><a class="main" href="w13/"><span class="label">Week 13</span><span class="title">Support Vector Machines</span></a><span class="links"><a href="w13/W13%20-%20Support%20Vector%20Machines.pptx" download>Lecture Slides</a><a href="w13/">Interactive Lab</a></span></li>
-        <li><a class="main" href="w14/"><span class="label">Week 14</span><span class="title">Trees and Tree-Based Ensembles</span></a><span class="links"><a href="w14/W14%20-%20Trees%20and%20Tree-Based%20Ensembles.pptx" download>Lecture Slides</a><a href="w14/">Interactive Lab</a></span></li>
+        <li><a class="main" href="w11/"><span class="label">Week 11</span><span class="title">Multinomial Logit and Neural Networks</span></a><span class="links"><span class="mat"><a href="w11/W11%20-%20Multinomial%20Logit%20and%20Neural%20Networks.pptx" download>Lecture Slides</a> <span class="n">(33)</span></span><span class="mat"><a href="w11/">Interactive Lab</a> <span class="n">(4 h 15 min)</span></span></span></li>
+        <li><a class="main" href="w12/"><span class="label">Week 12</span><span class="title">Naive Bayes and k-Nearest Neighbors</span></a><span class="links"><span class="mat"><a href="w12/W12%20-%20Naive%20Bayes%20and%20k-Nearest%20Neighbors.pptx" download>Lecture Slides</a> <span class="n">(22)</span></span><span class="mat"><a href="w12/">Interactive Lab</a> <span class="n">(3 h)</span></span></span></li>
+        <li><a class="main" href="w13/"><span class="label">Week 13</span><span class="title">Support Vector Machines</span></a><span class="links"><span class="mat"><a href="w13/W13%20-%20Support%20Vector%20Machines.pptx" download>Lecture Slides</a> <span class="n">(43)</span></span><span class="mat"><a href="w13/">Interactive Lab</a> <span class="n">(2 h 45 min)</span></span></span></li>
+        <li><a class="main" href="w14/"><span class="label">Week 14</span><span class="title">Trees and Tree-Based Ensembles</span></a><span class="links"><span class="mat"><a href="w14/W14%20-%20Trees%20and%20Tree-Based%20Ensembles.pptx" download>Lecture Slides</a> <span class="n">(51)</span></span><span class="mat"><a href="w14/">Interactive Lab</a> <span class="n">(3 h 30 min)</span></span></span></li>
       </ul>
     </section>
     <section class="part p6">
       <h2><span class="pn">Part VI</span>Introduction to Unsupervised Learning</h2>
       <ul>
-        <li><a class="main" href="w15/"><span class="label">Week 15</span><span class="title">Unsupervised Learning: Clustering and PCA</span></a><span class="links"><a href="w15/W15%20-%20Unsupervised%20Learning%20Clustering%20and%20PCA.pptx" download>Lecture Slides</a><a href="w15/">Interactive Lab</a></span></li>
+        <li><a class="main" href="w15/"><span class="label">Week 15</span><span class="title">Unsupervised Learning: Clustering and PCA</span></a><span class="links"><span class="mat"><a href="w15/W15%20-%20Unsupervised%20Learning%20Clustering%20and%20PCA.pptx" download>Lecture Slides</a> <span class="n">(40)</span></span><span class="mat"><a href="w15/">Interactive Lab</a> <span class="n">(3 h)</span></span></span></li>
       </ul>
     </section>
     <section class="part p7">
       <h2><span class="pn">All term</span>Summary and course project</h2>
       <ul>
-        <li><a class="main" href="ws/"><span class="label">Summary</span><span class="title">Summary of Techniques</span></a><span class="links"><a href="ws/WS%20-%20Summary%20of%20Techniques.pptx" download>Lecture Slides</a><a href="ws/">Interactive Lab</a></span></li>
+        <li><a class="main" href="ws/"><span class="label">Summary</span><span class="title">Summary of Techniques</span></a><span class="links"><span class="mat"><a href="ws/WS%20-%20Summary%20of%20Techniques.pptx" download>Lecture Slides</a> <span class="n">(55)</span></span><span class="mat"><a href="ws/">Interactive Lab</a> <span class="n">(3 h 15 min)</span></span></span></li>
         <li><a class="main" href="project/"><span class="label">Project</span><span class="title">The Predictive Analytics Project</span></a><span class="links"><a href="project/">Project Instructions</a></span></li>
       </ul>
     </section>
