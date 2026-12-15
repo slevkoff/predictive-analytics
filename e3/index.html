@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Unit E3: Difference-in-Differences and Fixed Effects</title>
-<meta name="claude:search" content="Predictive Analytics, optional module on econometric issues in regression, Unit E3: an interactive activity in five parts on causal questions in panel data: before-and-after and treated-against-control comparisons, difference in differences and the parallel trends assumption, event-study plots and pre-trend tests, fixed effects as dummies and as the within transformation, two-way fixed effects, clustered standard errors, staggered treatment timing, and cigarette taxes in 48 US states. Solution tabs, a write-up and R and Python scripts.">
+<title>Unit E3: Difference-in-Differences and Fixed / Random Effects</title>
+<meta name="claude:search" content="Predictive Analytics, optional module on econometric issues in regression, Unit E3: an interactive activity in five parts on causal questions in panel data: before-and-after and treated-against-control comparisons, difference in differences and the parallel trends assumption, event-study plots and pre-trend tests, fixed effects as dummies and as the within transformation, random effects and the Hausman test, two-way fixed effects, clustered standard errors, staggered treatment timing, and cigarette taxes and traffic deaths in 48 US states. Solution tabs, a write-up and R and Python scripts.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -354,14 +354,14 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 <body>
 <main>
 <p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="https://slevkoff.github.io/predictive-analytics/e3/E3%20-%20Difference-in-Differences%20and%20Fixed%20Effects.pptx" download style="color:var(--accent);">Download the Unit E3 slides (PowerPoint)</a></p>
-<h1>Unit E3: Difference-in-Differences and Fixed Effects</h1>
-<p class="lede">Predictive Analytics, optional module on econometric issues in regression, Unit E3: causal questions in data that follow the same units over time. Five parts in two groups. Unit E1 showed that an omitted variable biases a coefficient and listed the ways out: measure it, find a proxy, run an experiment, find an instrument. This unit adds a fifth. When the same units are observed more than once, each unit can serve as its own comparison, and anything about a unit that does not change drops out without ever being measured. You first build the difference-in-differences estimate from two comparisons that each fail, then meet the assumption it rests on and how far the data can check it. Then you generalize it to fixed effects, repair the standard errors that panel data break, and apply both to cigarette taxes in 48 states.</p>
+<h1>Unit E3: Difference-in-Differences and Fixed / Random Effects</h1>
+<p class="lede">Predictive Analytics, optional module on econometric issues in regression, Unit E3: causal questions in data that follow the same units over time. Five parts in two groups. Unit E1 showed that an omitted variable biases a coefficient and listed the ways out: measure it, find a proxy, run an experiment, find an instrument. This unit adds a fifth. When the same units are observed more than once, each unit can serve as its own comparison, and anything about a unit that does not change drops out without ever being measured. You first build the difference-in-differences estimate from two comparisons that each fail, then meet the assumption it rests on and how far the data can check it. Then you generalize it to fixed effects, meet random effects as the alternative, repair the standard errors that panel data break, and apply all of it to cigarette taxes and traffic deaths in 48 states.</p>
 <ul class="toc">
   <li><a href="#part1">Part 1. Difference in differences: the idea</a></li>
   <li><a href="#part2">Part 2. Parallel trends: what can be checked</a></li>
   <li><a href="#part3">Part 3. Fixed effects</a></li>
   <li><a href="#part4">Part 4. Two-way fixed effects and clustered standard errors</a></li>
-  <li><a href="#part5">Part 5. Correction on data: cigarette taxes</a></li>
+  <li><a href="#part5">Part 5. Correction on data: cigarette taxes and traffic deaths</a></li>
   <li><a href="#corr">The corrections, side by side</a></li>
   <li><a href="#writeup">Write-up</a></li>
   <li><a href="#scripts">R and Python scripts</a></li>
@@ -376,7 +376,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div><b>Fixed effects</b><span>The same idea as a regression: give every unit its own intercept, and every period its own intercept. Only variation within a unit over time, beyond what all units share, is left to estimate the coefficient.</span></div>
 </div>
 <p>The vocabulary is the module's. An estimate wears a hat; over repeated samples the estimates form a sampling distribution with a center (its distance from the truth is the bias) and a spread (which a standard error estimates); a 95% interval is the estimate plus and minus about two standard errors. Units E1 and E2 are not required, but two results from them are used and restated where they appear: the omitted variable bias of Unit E1, and the dummy variables and robust standard errors of Unit E2.</p>
-<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item, and where two plots sit side by side on a wide screen their Hide and Both buttons let one take the full width. There are 17 guided experiments. The three marked <em>extension</em>, E1 to E3, are optional. The random number generator on this page is not R's or Python's, so a seed here does not reproduce a seed in your IDE; the behavior carries over, and the scripts at the end reproduce it. As in the rest of this module, and only here, an estimate is said to be something that "can be read as the effect of changing an input" once the assumptions of the method are granted. The rest of the course makes no such claim.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item, and where two plots sit side by side on a wide screen their Hide and Both buttons let one take the full width. There are 18 guided experiments. The four marked <em>extension</em>, E1 to E4, are optional. The random number generator on this page is not R's or Python's, so a seed here does not reproduce a seed in your IDE; the behavior carries over, and the scripts at the end reproduce it. As in the rest of this module, and only here, an estimate is said to be something that "can be read as the effect of changing an input" once the assumptions of the method are granted. The rest of the course makes no such claim.</p>
 
 <!-- =================================================================== PART 1 -->
 <div class="grp"><b>Difference in differences · Parts 1 and 2</b><span>Two groups, one of which is treated at a known date. Two obvious comparisons, each biased, and the one that combines them.</span></div>
@@ -451,27 +451,18 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 </div>
 
 <div class="exp" id="exp3">
-  <h3>3. The difference in differences</h3>
+  <h3>3. The difference in differences, by hand and by regression</h3>
   <div class="settings"><span>effect 1</span><span>gap 1.5</span><span>common change 0.8</span><span>seed 16, locked</span><button class="b link" data-lab="dd" data-load='{"n":100,"tau":1,"gap":1.5,"trend":0.8,"dtrend":0,"R":1000,"seed":16,"lock":true}' type="button">Load these settings</button></div>
-  <div class="block try"><p class="tag">Do this</p><p>Compute the difference in differences for sample 1 by hand from the four averages, two ways: the difference of the two changes, and the change in the two differences. Find it in the left plot. Then read its row in the second table, and compare the three histograms.</p>
-    <details class="sol"><summary>Solution</summary><p>Changes: the treated group changed by 1.821 and the control group by 0.960; the difference is 0.861. Differences: the groups differed by 1.597 before and 2.459 after; the change is 0.861 again. In the plot it is the green bar between the gray dashed line and the treated group's average after. Over the samples the difference in differences averages 0.999 with a spread of 0.200; its histogram is the only one of the three centered on the green line.</p></details></div>
-  <div class="block check"><p class="tag">Checkpoint</p><p>Means over 1,000 samples: before and after 1.797, treated against control 2.489, difference in differences 0.999. Its 95% interval contains the true effect in 94.2% of samples.</p>
-    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the before-and-after comparison is the effect plus the common change; the control group's own change is the common change alone; subtracting leaves the effect. Read the other way, the after difference is the effect plus the gap, the before difference is the gap alone, and subtracting leaves the effect. The gap and the common change can be any size, and neither has to be measured or even known. The price is in the spread: 0.200 against 0.142 for the before-and-after comparison, because four noisy averages are combined where that comparison used two.</p></details></div>
+  <div class="block try"><p class="tag">Do this</p><p>Compute the difference in differences for sample 1 by hand from the four averages, two ways: the difference of the two changes, and the change in the two differences. Find it in the left plot. Then read its row in the second table and compare the three histograms. Last, the line under the tables reports a regression of <span class="math">y</span> on a dummy for the treated group, a dummy for the later date, and their product: match each of its four coefficients to a number in the table of four averages.</p>
+    <details class="sol"><summary>Solution</summary><p>Changes: the treated group changed by 1.821 and the control group by 0.960; the difference is 0.861. Differences: the groups differed by 1.597 before and 2.459 after; the change is 0.861 again. In the plot it is the green bar between the gray dashed line and the treated group's average after. Over the samples the difference in differences averages 0.999 with a spread of 0.200; its histogram is the only one of the three centered on the green line.</p><p>The regression: <span class="math">b<sub>0</sub></span> = 9.823 is the control group's average before. <span class="math">b<sub>1</sub></span> = 1.597 is the difference between the groups before. <span class="math">b<sub>2</sub></span> = 0.960 is the control group's change. <span class="math">b<sub>3</sub></span> = 0.861, the coefficient on the product, is the difference in differences, with a standard error of 0.204.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Means over 1,000 samples: before and after 1.797, treated against control 2.489, difference in differences 0.999. Its 95% interval contains the true effect in 94.2% of samples. In sample 1 the coefficient on treated × after equals the hand calculation, 0.861.</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the before-and-after comparison is the effect plus the common change; the control group's own change is the common change alone; subtracting leaves the effect. Read the other way, the after difference is the effect plus the gap, the before difference is the gap alone, and subtracting leaves the effect. The gap and the common change can be any size, and neither has to be measured or even known. The price is in the spread: 0.200 against 0.142 for the before-and-after comparison, because four noisy averages are combined where that comparison used two.</p><p>The regression gives the same number because two dummies and their product give it four coefficients, one for each of the four group-by-date cells, so its fitted values are exactly the four averages. The product of the two dummies is 1 only for treated units after the treatment, so its coefficient is whatever the treated group's change has beyond the control group's. The regression form matters because it extends: more periods, more groups, control variables and a standard error all come with it. The standard error here allows a unit's two observations to be related, which Part 4 takes up.</p></details></div>
   <div class="block think"><p class="tag">Think about it</p><p>The control group in this panel starts 1.5 lower than the treated group and is never treated. Is it a bad control group?</p>
     <details class="sol"><summary>Solution</summary><p>Not for this purpose. The control group is not asked to resemble the treated group in level. It is asked to show how much the treated group would have changed over the period, and for that it only has to share the treated group's trend. A control group at a very different level can be a good one, and a control group at the same level can be a poor one if it was heading somewhere else.</p></details></div>
 </div>
 
 <div class="exp" id="exp4">
-  <h3>4. The same number from a regression</h3>
-  <div class="settings"><span>same settings</span><span>seed 16, locked</span><button class="b link" data-lab="dd" data-load='{"n":100,"tau":1,"gap":1.5,"trend":0.8,"dtrend":0,"R":1000,"seed":16,"lock":true}' type="button">Load these settings</button></div>
-  <div class="block try"><p class="tag">Do this</p><p>The line under the tables reports a regression of <span class="math">y</span> on a dummy for the treated group, a dummy for the later date, and their product. Match each of the four coefficients to a number in the table of four averages.</p>
-    <details class="sol"><summary>Solution</summary><p><span class="math">b<sub>0</sub></span> = 9.823 is the control group's average before. <span class="math">b<sub>1</sub></span> = 1.597 is the difference between the groups before. <span class="math">b<sub>2</sub></span> = 0.960 is the control group's change. <span class="math">b<sub>3</sub></span> = 0.861, the coefficient on the product, is the difference in differences.</p></details></div>
-  <div class="block check"><p class="tag">Checkpoint</p><p>The coefficient on treated × after is 0.861, with a standard error of 0.204. The spread of the difference in differences over the samples is 0.200.</p>
-    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: two dummies and their product give the regression four coefficients, one for each of the four group-by-date cells, so its fitted values are exactly the four averages. Writing the cells out shows what each coefficient must be. The product of the two dummies is 1 only for treated units after the treatment, so its coefficient is whatever the treated group's change has beyond the control group's. The regression form matters because it extends: more periods, more groups, control variables and a standard error all come with it. The standard error here allows a unit's two observations to be related, which Part 4 takes up.</p></details></div>
-</div>
-
-<div class="exp" id="exp5">
-  <h3>5. When the trends are not parallel</h3>
+  <h3>4. When the trends are not parallel</h3>
   <div class="settings"><span>extra change in the treated group 0.5</span><span>seed 16, locked</span><button class="b link" data-lab="dd" data-load='{"n":100,"tau":1,"gap":1.5,"trend":0.8,"dtrend":0.5,"R":1000,"seed":16,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>The treated group now changes by an extra 0.5 between the dates for reasons that have nothing to do with the treatment. Read the difference in differences over the samples, and the share of its intervals that contain the true effect. Look through everything on the panel for a sign that something is wrong.</p>
     <details class="sol"><summary>Solution</summary><p>The difference in differences now averages 1.499, with the same spread of 0.200, and only 30.0% of its intervals contain the true effect of 1. The plot, the table of four averages and the regression look exactly as they would for a treatment with an effect of 1.5 and parallel trends. Nothing on the panel distinguishes the two.</p></details></div>
@@ -488,7 +479,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div><b>After the treatment</b><span>The points are the estimated effect in each period. Their average is the difference in differences.</span></div>
   <div><b>The pre-trend test</b><span>A joint test that all the earlier pre-treatment points are zero. A small p-value is evidence against parallel trends.</span></div>
 </div>
-<p>What this checks is the past. The assumption is about the period after the treatment, when the treated group's untreated path is not observed. Flat pre-trends make the assumption more believable. They do not prove it, and two things get past them: a trend too small for the test to detect, and anything else that happens to the treated group at the same moment as the treatment.</p>
+<p>What this checks is the past. The assumption is about the period after the treatment, when the treated group's untreated path is not observed. Flat pre-trends make the assumption more believable. They do not prove it, and two things get past them: a trend too small for the test to detect, and anything else that happens to the treated group at the same moment as the treatment. This part uses simulated data, where the truth is known. Part 5 draws the same plot for a real policy.</p>
 <p>The panel has eight periods, four before the treatment and four after. The true effect is 1 in every period after. One dial gives the treated group a trend of its own in every period; another adds a separate shock that hits the treated group when the treatment starts.</p>
 
 <section class="lab" id="lab-ev" aria-label="Several periods before and after">
@@ -527,8 +518,8 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   </div>
 </section>
 
-<div class="exp" id="exp6">
-  <h3>6. Pre-trends when the assumption holds</h3>
+<div class="exp" id="exp5">
+  <h3>5. Pre-trends when the assumption holds</h3>
   <div class="settings"><span>no trend of its own</span><span>no other shock</span><span>100 units a group</span><span>seed 34, locked</span><button class="b link" data-lab="ev" data-load='{"n":100,"dtrend":0,"shock":0,"R":1000,"seed":34,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>Describe the two lines in the left plot before and after the treatment starts. In the event-study plot, read the three earlier pre-treatment points and the four post-treatment points. Read the pre-trend test for sample 1 and the share of samples in which it rejects.</p>
     <details class="sol"><summary>Solution</summary><p>Before the treatment the two lines rise together, a constant distance apart; from period 0 the treated line steps up by about 1 and the lines are parallel again. The pre-treatment points are 0.243, −0.259 and 0.009, each with a standard error near 0.205, scattered about zero. The post-treatment points are 1.096, 0.957, 1.206 and 0.891, around the true effect of 1. The pre-trend test has a p-value of 0.1058 in sample 1 and rejects in 5.1% of samples.</p></details></div>
@@ -538,8 +529,8 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
     <details class="sol"><summary>Solution</summary><p>Every point would shift by the same amount, so that period −4 sat at zero and period −1 carried an estimate. The shape of the plot, and the difference between any two points, would not change. The last period before treatment is the usual reference because it makes the post-treatment points read directly as changes from the eve of the treatment.</p></details></div>
 </div>
 
-<div class="exp" id="exp7">
-  <h3>7. A trend of its own shows up before the treatment</h3>
+<div class="exp" id="exp6">
+  <h3>6. A trend of its own shows up before the treatment</h3>
   <div class="settings"><span>trend of its own 0.2, then 0.1</span><span>100 units a group, then 20</span><span>seed 34, locked</span><button class="b link" data-lab="ev" data-load='{"n":100,"dtrend":0.2,"shock":0,"R":1000,"seed":34,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>With a trend of 0.2 a period in the treated group, describe the event-study plot and read the difference in differences, the coverage and the pre-trend test. Reduce the trend to 0.1. Then, at 0.1, reduce the groups to 20 units each.</p>
     <details class="sol"><summary>Solution</summary><p>Trend 0.2: the pre-treatment points are all below zero (−0.357, −0.659, −0.191) and the post-treatment points rise well above 1 (1.296 to 1.691). The difference in differences averages 1.797, 0.0% of intervals contain the true effect, and the pre-trend test rejects in 77.6% of samples (p-value 0.0050 in sample 1). Trend 0.1: the estimate averages 1.397, coverage is 1.9%, and the test rejects in only 25.3% of samples. Trend 0.1 with 20 units a group: 1.395, coverage 57.4%, rejection 12.5%.</p></details></div>
@@ -548,11 +539,11 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div class="block gotcha"><p class="tag">Gotcha</p><p>"The pre-trend test does not reject" is weak evidence when the test has little power, as in a short panel or a small sample. Look at the plot and at the width of the intervals on the pre-treatment points: if they are wide enough to hide a trend that would change your conclusion, the test has not cleared the assumption.</p></div>
 </div>
 
-<div class="exp" id="exp8">
-  <h3>8. Something else happens at the same time</h3>
+<div class="exp" id="exp7">
+  <h3>7. Something else happens at the same time</h3>
   <div class="settings"><span>no trend of its own</span><span>another shock of 0.5 at the start</span><span>seed 34, locked</span><button class="b link" data-lab="ev" data-load='{"n":100,"dtrend":0,"shock":0.5,"R":1000,"seed":34,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>The groups now have parallel trends before the treatment, and a separate event raises the treated group's outcome by 0.5 from the period the treatment starts. Read the event-study plot, the difference in differences, the coverage and the pre-trend test.</p>
-    <details class="sol"><summary>Solution</summary><p>The pre-treatment points are the same as in experiment 6, scattered about zero, and the pre-trend test again rejects in 5.1% of samples. The post-treatment points are near 1.5 (1.596, 1.457, 1.706, 1.391). The difference in differences averages 1.497 and 0.4% of its intervals contain the true effect of 1.</p></details></div>
+    <details class="sol"><summary>Solution</summary><p>The pre-treatment points are the same as in experiment 5, scattered about zero, and the pre-trend test again rejects in 5.1% of samples. The post-treatment points are near 1.5 (1.596, 1.457, 1.706, 1.391). The difference in differences averages 1.497 and 0.4% of its intervals contain the true effect of 1.</p></details></div>
   <div class="block check"><p class="tag">Checkpoint</p><p>Flat pre-trends, a pre-trend test that rejects at its false alarm rate, and an estimate centered on 1.50 in place of 1.</p>
     <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the other event did not exist before the treatment started, so it leaves no trace in the pre-treatment periods, and no test on those periods can see it. From then on it moves the treated group exactly as an extra 0.5 of treatment effect would. A difference in differences estimates the effect of everything that changed for the treated group, and only for them, at that moment. Calling that "the effect of the treatment" requires an argument that nothing else did.</p></details></div>
   <div class="block think"><p class="tag">Think about it</p><p>A state raises its cigarette tax and launches an anti-smoking advertising campaign in the same year. What does a difference in differences of cigarette sales against other states estimate?</p>
@@ -571,13 +562,13 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div><b>First differences</b><span>Subtract each period's values from the next period's. The constant cancels again. With two periods this is identical to the other two.</span></div>
 </div>
 <p>What all three do is discard the comparison between units and keep only how each unit's outcome moves when its own input moves. That is also their limit, in two ways. They remove nothing that changes over time within a unit. And they have nothing to work with if the input hardly changes within units.</p>
-<p>The simulator has units observed over several periods, with true <span class="math">β</span> = 1. A dial sets how strongly the input follows the unit's hidden level. Another sets how much the input varies within a unit over time. A third adds a confounder that does change over time. In the scatter, five units are picked out in color, each with a line of the fixed-effects slope through its own points.</p>
+<p>The simulator has units observed over several periods, with true <span class="math">β</span> = 1. A dial sets how strongly the input follows the unit's hidden level. Another sets how much the input varies within a unit over time. A third adds a confounder that does change over time. In the scatter, five units are picked out in color, each with a line of the fixed-effects slope through its own points. The table also has a row for random effects, an alternative estimator taken up after experiment 11; its histogram stays switched off until then.</p>
 
 <section class="lab" id="lab-fe" aria-label="Fixed effects">
   <div class="controls">
     <div class="ctl"><span class="t">How strongly x follows the unit's hidden level</span>
-      <div class="lamrow"><input type="range" id="fe-c" min="-2" max="2" step="0.25" value="1"><input type="number" id="fe-cn" min="-2" max="2" step="0.25" value="1" aria-label="link between x and the unit effect"></div>
-      <div class="hint">Zero: the hidden level is unrelated to x.</div></div>
+      <div class="lamrow"><input type="range" id="fe-c" min="-1" max="1" step="0.25" value="1"><input type="number" id="fe-cn" min="-1" max="1" step="0.25" value="1" aria-label="link between x and the unit effect"></div>
+      <div class="hint">1: units with a high hidden level have a high x. Zero: the hidden level is unrelated to x.</div></div>
     <div class="ctl"><span class="t">How much x varies within a unit over time</span>
       <div class="lamrow"><input type="range" id="fe-sw" min="0.2" max="1.5" step="0.1" value="1"><input type="number" id="fe-swn" min="0.2" max="1.5" step="0.1" value="1" aria-label="within variation"></div></div>
     <div class="ctl"><span class="t">A confounder that changes over time</span>
@@ -599,7 +590,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
         <div><h3>Sample 1: every unit in every period</h3><canvas id="c-fe-sc"></canvas>
           <div class="legend"><label class="lgck"><input type="checkbox" data-lg="fe.pts" checked><i class="dot train"></i><span>one unit in one period</span></label><label class="lgck"><input type="checkbox" data-lg="fe.units" checked><i style="border-top-color:#C2389F"></i><span>five units, with the fixed-effects slope</span></label><label class="lgck"><input type="checkbox" data-lg="fe.pool" checked><i class="mean"></i><span>pooled least squares line</span></label><label class="lgck"><input type="checkbox" data-lg="fe.true" checked><i class="const dash"></i><span>true slope</span></label></div></div>
         <div><h3>The estimates of β over all samples</h3><canvas id="c-fe-hist"></canvas>
-          <div class="legend"><label class="lgck"><input type="checkbox" data-lg="fe.hp" checked><i class="sw" style="background:var(--mean)"></i><span>pooled</span></label><label class="lgck"><input type="checkbox" data-lg="fe.hf" checked><i class="sw" style="background:var(--fit)"></i><span>fixed effects</span></label><label class="lgck"><input type="checkbox" data-lg="fe.ht" checked><i class="const dash"></i><span>true β = 1</span></label></div></div>
+          <div class="legend"><label class="lgck"><input type="checkbox" data-lg="fe.hp" checked><i class="sw" style="background:var(--mean)"></i><span>pooled</span></label><label class="lgck"><input type="checkbox" data-lg="fe.hf" checked><i class="sw" style="background:var(--fit)"></i><span>fixed effects</span></label><label class="lgck"><input type="checkbox" data-lg="fe.hr"><i class="sw" style="background:var(--hold)"></i><span>random effects</span></label><label class="lgck"><input type="checkbox" data-lg="fe.ht" checked><i class="const dash"></i><span>true β = 1</span></label></div></div>
       </div>
       <div class="cmp-wrap" style="margin-top:12px"><table class="cmp" id="fe-table"></table></div>
       <div class="statusline" id="fe-line"></div>
@@ -607,19 +598,19 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   </div>
 </section>
 
-<div class="exp" id="exp9">
-  <h3>9. The unit as an omitted variable</h3>
+<div class="exp" id="exp8">
+  <h3>8. The unit as an omitted variable</h3>
   <div class="settings"><span>50 units, 4 periods</span><span>x follows the hidden level: 1, then 0</span><span>seed 52, locked</span><button class="b link" data-lab="fe" data-load='{"N":50,"T":4,"c":1,"sw":1,"omega":0,"R":1000,"seed":52,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>In the scatter, compare the amber pooled line with the short colored lines through the five highlighted units. Read both rows of the table. Then set the first dial to 0.</p>
-    <details class="sol"><summary>Solution</summary><p>The pooled line is steep, running through the whole cloud; the colored lines are flatter, and each unit's points line up along its own. Pooled least squares gives 1.838 in sample 1 and averages 1.982 over the samples, and 0.0% of its intervals contain the true 1. Fixed effects gives 0.860 in sample 1 and averages 0.996, with coverage of 94.7%. With the dial at 0, pooled least squares averages 0.983 with a spread of 0.160, against 0.083 for fixed effects.</p></details></div>
+    <details class="sol"><summary>Solution</summary><p>The pooled line is steep, running through the whole cloud; the colored lines are flatter, and each unit's points line up along its own. Pooled least squares gives 1.838 in sample 1 and averages 1.982 over the samples, and 0.0% of its intervals contain the true 1. Fixed effects gives 0.860 in sample 1 and averages 0.996, with coverage of 94.7%. With the dial at 0, pooled least squares averages 0.993 with a spread of 0.163, against 0.083 for fixed effects.</p></details></div>
   <div class="block check"><p class="tag">Checkpoint</p><p>Pooled least squares is centered on 1.98 where the truth is 1, with a reported standard error of 0.087. Fixed effects is centered on 1.00.</p>
     <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: units with a high hidden level have both a higher <span class="math">x</span> and a higher <span class="math">y</span> for that reason alone, so across units the cloud slopes up more steeply than <span class="math">β</span>. This is Unit E1's formula with the unit's level as the omitted variable: its coefficient, 2, times its slope on <span class="math">x</span>, here one half, adds 1 to the estimate. Fixed effects compares each unit only with itself in other periods, where the hidden level is the same, so the level cannot contribute. When the hidden level is unrelated to <span class="math">x</span> there is no bias to remove, and fixed effects is then also the more precise of the two, because it takes the units' levels out of the noise.</p></details></div>
   <div class="block think"><p class="tag">Think about it</p><p>Pooled least squares reports a standard error of 0.087, but the spread of its estimates is 0.131. Why is its standard error wrong as well as its center?</p>
     <details class="sol"><summary>Solution</summary><p>The usual standard error treats all 200 rows as independent pieces of information. They are not: a unit's four rows share the same hidden level, so its four errors move together. Fifty units observed four times carry less information than 200 unrelated rows, and the formula does not know that. Part 4 returns to this, because the same problem affects fixed-effects estimates when errors persist over time.</p></details></div>
 </div>
 
-<div class="exp" id="exp10">
-  <h3>10. Dummies, or subtracting each unit's average</h3>
+<div class="exp" id="exp9">
+  <h3>9. Dummies, or subtracting each unit's average</h3>
   <div class="settings"><span>same settings</span><span>seed 52, locked</span><button class="b link" data-lab="fe" data-load='{"N":50,"T":4,"c":1,"sw":1,"omega":0,"R":1000,"seed":52,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>The second line under the table gives the slope on <span class="math">x</span> from two computations on sample 1: a regression with a dummy for every unit, and a regression after subtracting each unit's averages. Compare the slopes and the standard errors. Count how many coefficients the dummy regression estimates.</p>
     <details class="sol"><summary>Solution</summary><p>Both give a slope of 0.860 and a standard error of 0.075. The dummy regression estimates 51 coefficients: an intercept, the slope on <span class="math">x</span>, and 49 dummies, one for every unit but the first. Only the slope is of interest.</p></details></div>
@@ -629,8 +620,8 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
     <details class="sol"><summary>Solution</summary><p>It cannot be estimated. A variable that is constant within every unit is an exact combination of the unit dummies, which is perfect collinearity; in the within form, its deviation from the unit's average is zero in every row. Fixed effects removes every unit-level constant, the unmeasured ones that cause bias and the measured ones you might have wanted a coefficient for. The effect of anything that does not vary within units is out of reach of this method.</p></details></div>
 </div>
 
-<div class="exp" id="exp11">
-  <h3>11. A confounder that changes over time</h3>
+<div class="exp" id="exp10">
+  <h3>10. A confounder that changes over time</h3>
   <div class="settings"><span>confounder that changes over time 0.7</span><span>seed 52, locked</span><button class="b link" data-lab="fe" data-load='{"N":50,"T":4,"c":1,"sw":1,"omega":0.7,"R":1000,"seed":52,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>A second unmeasured variable now moves both <span class="math">x</span> and <span class="math">y</span>, and unlike the hidden level it takes a new value in every period. Read the fixed-effects row: mean, spread and coverage.</p>
     <details class="sol"><summary>Solution</summary><p>Fixed effects now averages 1.326 with a spread of 0.077, and 1.6% of its intervals contain the true 1. Pooled least squares averages 1.986.</p></details></div>
@@ -639,8 +630,8 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div class="block gotcha"><p class="tag">Gotcha</p><p>"We included fixed effects" is not the same as "we controlled for everything about the unit". A store's location is fixed; its manager, its local competition and its neighborhood's income are not. Anything that changes within a unit and is related to both the input and the outcome is still an omitted variable.</p></div>
 </div>
 
-<div class="exp" id="exp12">
-  <h3>12. Only the variation within units is used</h3>
+<div class="exp" id="exp11">
+  <h3>11. Only the variation within units is used</h3>
   <div class="settings"><span>x varies within a unit: 1, then 0.4</span><span>seed 52, locked</span><button class="b link" data-lab="fe" data-load='{"N":50,"T":4,"c":1,"sw":1,"omega":0,"R":1000,"seed":52,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>Read the share of the variation in <span class="math">x</span> that is within units, and the spread of the fixed-effects estimate. Then reduce the within variation to 0.4 and read them again, along with the pooled row.</p>
     <details class="sol"><summary>Solution</summary><p>At 1, 50.0% of the variation in <span class="math">x</span> is within units and the fixed-effects estimate has a spread of 0.083. At 0.4, 13.8% is within units and the spread is 0.208; the estimate is still centered on the truth (0.990). Pooled least squares at 0.4 averages 2.713 with a spread of 0.097.</p></details></div>
@@ -648,6 +639,29 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
     <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: fixed effects throws away all differences between units and estimates <span class="math">β</span> from the movements of <span class="math">x</span> within each unit. When those movements are small there is little to learn from, and the spread grows in proportion: 1 / 0.4 = 2.5 times. Pooled least squares becomes more biased at the same time, because more of the variation it relies on is the between-unit variation that carries the hidden level. The less an input changes within units, the more fixed effects is needed and the less precisely it can deliver.</p></details></div>
   <div class="block think"><p class="tag">Think about it</p><p>A chain's prices are set once a year at head office and differ a great deal between stores but hardly at all within a store over time. What should you expect from a fixed-effects estimate of the effect of price on sales?</p>
     <details class="sol"><summary>Solution</summary><p>A wide interval. Nearly all the price variation is between stores, which fixed effects discards, and the estimate rests on the few small price changes within stores. Those changes may also be unusual ones, made for a reason (a local competitor, a clearance), so they may be less clean than their fixed-effects label suggests. The honest choices are a wide interval from fixed effects, or a pooled estimate with an explicit argument about which store-level differences could bias it.</p></details></div>
+</div>
+
+<h3 id="re">Random effects: the alternative to fixed effects</h3>
+<p>Fixed effects treats each unit's level <span class="math">a<sub>i</sub></span> as a separate unknown and removes it. <strong>Random effects</strong> makes an assumption about it instead: that <span class="math">a<sub>i</sub></span> is a random draw that is unrelated to the inputs. If that is true, <span class="math">a<sub>i</sub></span> is not an omitted variable in the sense of Unit E1. It is only a part of the error that a unit's rows share, and the differences between units are then usable information about <span class="math">β</span>, which fixed effects throws away.</p>
+<div class="formula"><p><span class="math">y<sub>it</sub> − θ ȳ<sub>i</sub> = β (x<sub>it</sub> − θ x̄<sub>i</sub>) + error, &nbsp; with θ between 0 and 1</span></p><p>Random effects subtracts a fraction <span class="math">θ</span> of each unit's average, where fixed effects subtracts all of it. With <span class="math">θ</span> = 0 nothing is subtracted and the fit is pooled least squares. With <span class="math">θ</span> = 1 it is fixed effects. The data choose <span class="math">θ</span>: it is close to 1 when units differ a great deal in level compared with the noise, or when there are many periods.</p></div>
+<div class="elements">
+  <div><b>What it assumes</b><span>That a unit's unmeasured level is unrelated to every input. Fixed effects needs no such assumption.</span></div>
+  <div><b>What it buys</b><span>It uses the variation between units as well as within them, so it is more precise. It can also estimate the coefficient on an input that never changes within a unit, which fixed effects cannot.</span></div>
+  <div><b>What it costs</b><span>If the assumption fails, the part of the between-unit comparison that it keeps carries the omitted variable bias of pooled least squares, scaled down.</span></div>
+  <div><b>The Hausman test</b><span>Compares the two estimates. If the assumption holds, both are centered on the truth and differ only by noise. A difference that is large for its standard error is evidence against the assumption, and for fixed effects.</span></div>
+</div>
+<p>Seen from Week 5, this is a familiar trade. Fixed effects fits a free intercept for every unit. Random effects shrinks those intercepts toward a common value, as ridge shrinks slopes toward zero: fewer effective parameters and less variance, at the price of bias when the shrinkage is not warranted. On this page random effects is fitted by maximum likelihood, as mixed-model software does it. Econometrics packages often use a closely related two-step version, which gives slightly different numbers.</p>
+
+<div class="exp" id="exp12">
+  <h3>12. Random effects against fixed effects</h3>
+  <div class="settings"><span>x follows the hidden level: 1, then 0</span><span>then within variation 0.4</span><span>seed 52, locked</span><button class="b link" data-lab="fe" data-load='{"N":50,"T":4,"c":1,"sw":1,"omega":0,"R":1000,"seed":52,"lock":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Tick "random effects" in the legend of the right plot. With the first dial at 1, read the random effects row of the table and the Hausman test in the last line under it. Set the first dial to 0 and compare the three estimators again. Then, still at 0, cut the within variation to 0.4.</p>
+    <details class="sol"><summary>Solution</summary><p>Dial at 1: random effects averages 1.168, between fixed effects (0.996) and pooled least squares (1.982), and 44.6% of its intervals contain the true 1. In sample 1 it subtracts 74.5% of each unit's averages and gives 1.013; the Hausman statistic is 52.73, and the test rejects in 100.0% of samples.</p><p>Dial at 0: random effects averages 0.995 with a spread of 0.079; fixed effects 0.996 with a spread of 0.083; pooled least squares 0.993 with a spread of 0.163. Coverage is 94.2%, 94.7% and 82.5%. The Hausman test rejects in 4.0% of samples.</p><p>Dial at 0 and within variation 0.4: the spreads are 0.168 for random effects and 0.208 for fixed effects, both centered (0.993 and 0.990).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>When the hidden level follows <span class="math">x</span>, random effects is centered on 1.17 and the Hausman test rejects in 100.0% of samples. When it does not, random effects is centered on the truth and is the more precise of the two: a spread of 0.079 against 0.083, and 0.168 against 0.208 when <span class="math">x</span> varies little within units.</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: random effects subtracts only part of each unit's average, so part of the comparison between units stays in the estimate. When units with a high hidden level have a high <span class="math">x</span>, that part is biased exactly as pooled least squares is, and the estimate lands between the two: 0.168 too high here, against 0.982 for pooled least squares. When the hidden level is unrelated to <span class="math">x</span>, the comparison between units is unbiased and adds information. The gain is small when most of the information is within units anyway (0.079 against 0.083) and larger when <span class="math">x</span> moves little within units (0.168 against 0.208). Pooled least squares is also unbiased in that case, and its reported standard error is too small, because it ignores the level that a unit's rows share: only 82.5% of its intervals cover.</p><p>The Hausman test uses the fact that fixed effects is centered on the truth either way and random effects only under its assumption. A gap between them that is large for its standard error means the assumption fails. With the dial at 0 it rejects in 4.0% of samples, close to its false alarm rate of 5%.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A chain wants the effect on sales of a store's floor area, which never changes, along with the effect of price. What can each estimator offer?</p>
+    <details class="sol"><summary>Solution</summary><p>Fixed effects can estimate the effect of price and nothing about floor area: an input that is constant within every store is absorbed by the store's own intercept. Random effects returns a coefficient on floor area, on the assumption that a store's unmeasured level is unrelated to floor area and to price. That assumption is hard to believe here, since larger stores are put in better locations. A sensible report gives the fixed-effects estimate for price, and the random-effects coefficient on floor area as a description of how sales differ across stores of different sizes, without reading it as the effect of enlarging a store.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The Hausman test compares fixed effects with random effects on one point only: whether the unit's fixed level is related to the inputs. A confounder that changes over time, as in experiment 10, biases both estimators, and the test says nothing about it. Like the pre-trend test, it can also fail to reject simply because the fixed-effects estimate is imprecise.</p></div>
 </div>
 
 <div class="exp ext" id="expE1">
@@ -752,7 +766,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 </div>
 
 <!-- =================================================================== PART 5 -->
-<h2 id="part5"><span class="partno">Part 5</span>Correction on data: cigarette taxes</h2>
+<h2 id="part5"><span class="partno">Part 5</span>Correction on data: cigarette taxes and traffic deaths</h2>
 <p>Unit E1 estimated how much cigarette consumption falls when the price rises, using the 48 continental US states in 1995 and taxes as an instrument. The same file has the same states in 1985, so it is a panel with two periods, and the question can be asked again with each state as its own comparison. States differ in lasting ways that affect smoking and are hard to measure: attitudes, the age of the population, whether tobacco is grown there. If those also relate to prices, a comparison across states is biased, and state fixed effects remove them. Prices, taxes and income are in real terms throughout.</p>
 
 <section class="lab" id="lab-ce" aria-label="Cigarette demand with and without fixed effects">
@@ -795,7 +809,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 </div>
 
 <h3>A difference in differences on the same data</h3>
-<p>Between 1985 and 1995 some states raised their cigarette-specific tax sharply and others let inflation erode it. Treat the first as a treated group and the second as a control group: the 24 states whose real tax rose by more than the median against the 24 below it. This is the design of Part 1 with real states. With only two years there are no earlier periods to plot, so parallel trends cannot be checked here; that limit is part of the exercise.</p>
+<p>Between 1985 and 1995 some states raised their cigarette-specific tax sharply and others let inflation erode it. Treat the first as a treated group and the second as a control group: the 24 states whose real tax rose by more than the median against the 24 below it. This is the design of Part 1 with real states. With only two years there are no earlier periods to plot, so parallel trends cannot be checked here; that limit is part of the exercise. The panel after this one has seven years.</p>
 
 <section class="lab" id="lab-cd" aria-label="Cigarette taxes: difference in differences">
   <div class="controls">
@@ -836,6 +850,92 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div class="block gotcha"><p class="tag">Gotcha</p><p>This comparison turned a tax change that varies continuously across states into two groups, by cutting at the median. That makes the picture simple and throws information away; the right-hand plot and the fixed-effects regression of experiment 16 use each state's own tax and price change. A two-group difference in differences is the clearest way to see the design, and often not the most precise way to use the data.</p></div>
 </div>
 
+<h3>A real event study: raising the drinking age</h3>
+<p>Between 1982 and 1988 many US states raised their minimum legal drinking age to 21. A second data file follows the 48 continental states over those seven years and records traffic deaths by age group. Seven years leave room for what the cigarette panel could not offer: periods before the treatment.</p>
+<p>Twenty-four states had a drinking age of 21 in every year and serve as the control group. The others raised the age in different years, so the comparison is lined up in <strong>event time</strong>: year 0 is the first year in which a state's drinking age rose, and year −1 is the year before. Each state that changed is compared with the 24 that did not over the same calendar years, and the results are averaged over the states that changed. A state that has already changed is never used as a control for one that changes later, which avoids the problem of extension E2.</p>
+<p>The outcome is the log of traffic deaths per 10,000 people aged 18 to 20, the group the law applies to. A second outcome, deaths among people aged 21 to 24, is a <strong>placebo</strong>: the law does not apply to them, so an effect of the law should not show up there. To see three years before the change and two after it, the panel starts with the 13 states that first raised the age in 1985 or 1986. Two other windows use other sets of states.</p>
+
+<section class="lab" id="lab-fa" aria-label="Traffic deaths: an event study of the drinking age">
+  <div class="controls">
+    <div class="ctl"><span class="t">Window around the change</span>
+      <div class="seg stack" id="fa-win"><button type="button" data-v="32">3 years before, 2 after: 13 states</button><button type="button" data-v="31">3 years before, 1 after: 16 states</button><button type="button" data-v="22">2 years before, 2 after: 17 states</button></div>
+      <div class="hint">Years after are counted from the year that follows the change. A wider window can use fewer states.</div></div>
+    <div class="ctl"><span class="t">Deaths among people aged</span>
+      <div class="seg" id="fa-out"><button type="button" data-v="1820">18 to 20</button><button type="button" data-v="2124">21 to 24 (placebo)</button></div></div>
+    <div class="restore"><button class="b link" type="button" id="fa-restore">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <div class="two">
+        <div><h3>The two groups of states in event time</h3><canvas id="c-fa-means"></canvas>
+          <div class="legend"><label class="lgck"><input type="checkbox" data-lg="fa.t" checked><i class="mean"></i><span>states that raised the age</span></label><label class="lgck"><input type="checkbox" data-lg="fa.c" checked><i></i><span>states at 21 throughout, same years</span></label><label class="lgck"><input type="checkbox" data-lg="fa.start" checked><i class="gray dash"></i><span>the age first rises</span></label></div></div>
+        <div><h3>The event-study plot</h3><canvas id="c-fa-coef"></canvas>
+          <div class="legend"><label class="lgck"><input type="checkbox" data-lg="fa.coef" checked><i class="dot" style="background:var(--fit)"></i><span>difference, with 95% interval (before in blue, after in amber)</span></label><label class="lgck"><input type="checkbox" data-lg="fa.dd" checked><i class="const dash"></i><span>average before and average after</span></label><label class="lgck"><input type="checkbox" data-lg="fa.zero" checked><i class="gray dash"></i><span>zero</span></label></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">difference in differences</div><div class="v fit" id="fa-dd">–</div></div>
+        <div class="stat"><div class="k">standard error, clustered</div><div class="v" id="fa-se">–</div></div>
+        <div class="stat"><div class="k">95% interval</div><div class="v" id="fa-ci" style="font-size:1rem">–</div></div>
+        <div class="stat"><div class="k">pre-trend test, p-value</div><div class="v mean" id="fa-pre">–</div></div>
+      </div>
+      <div class="cmp-wrap" style="margin-top:12px"><table class="cmp" id="fa-table"></table></div>
+      <div class="statusline" id="fa-line"></div>
+      <p class="cap">Data: Stock and Watson, <em>Introduction to Econometrics</em>, as distributed in the R package AER (<code>Fatalities</code>).</p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp18">
+  <h3>18. A real event study: the drinking age and traffic deaths</h3>
+  <div class="settings"><span>3 years before, 2 after</span><span>ages 18 to 20</span><span>then the other windows</span><span>then ages 21 to 24</span><button class="b link" data-lab="fa" data-load='{"win":"32","out":"1820"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>In the left plot, compare the two lines before year 0. In the event-study plot, read the two earlier pre-treatment coefficients and the pre-trend test. Then read the coefficients from year 0 on, the difference in differences, its standard error and its interval. Switch to each of the other two windows. Last, return to the first window and switch the outcome to ages 21 to 24.</p>
+    <details class="sol"><summary>Solution</summary><p>First window, 13 states: before year 0 the two lines are within 0.08 of each other and cross once, with no steady drift apart. The pre-treatment coefficients are −0.074 (standard error 0.078) and 0.017 (0.068), and the pre-trend test has a p-value of 0.2259. From year 0 on the coefficients are −0.026, −0.133 and −0.007. The difference in differences is −0.036, about −3.6%, with a standard error of 0.034 and an interval of −0.106 to 0.033.</p><p>Three years before and one after, 16 states: −0.086 (standard error 0.037, p-value 0.0271); pre-trend p-value 0.6030. Two years before and two after, 17 states: −0.052 (0.027, p-value 0.0635); the one pre-treatment coefficient is 0.062 (0.077).</p><p>Ages 21 to 24, first window: the difference in differences is −0.012 with a standard error of 0.046, and the pre-trend p-value is 0.8414.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In all three windows the pre-treatment coefficients are within about one standard error of zero and the pre-trend test does not reject. The estimate is negative in all three: −0.036, −0.086 and −0.052, with standard errors near 0.03, and only the second interval excludes zero. The placebo estimate is −0.012 with a standard error of 0.046.</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: before the change, the states that raised the drinking age and the states already at 21 were moving together, which is what parallel trends would produce. That evidence has limits. Each pre-treatment coefficient has a standard error of about 0.07, so a difference in trend of several percent a year could hide behind it, as in experiment 6.</p><p>The estimates all point the same way: deaths among people aged 18 to 20 fell by roughly 4% to 8% more where the age was raised. The intervals are wide because the evidence is 13 to 17 states, and a state's count of deaths in a three-year age band is a noisy number. The data are consistent with a reduction of several percent and, in the first window, also with no effect at all. The placebo comes out near zero, as it should if the method is not manufacturing effects, though its interval is as wide as the others.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Three windows give three estimates, and one of them has a p-value below 0.05. Which should be reported?</p>
+    <details class="sol"><summary>Solution</summary><p>All three, with one named as the main result for a reason given before the results were seen; here the first, because it shows the most years on both sides of the change. Choosing the window after seeing which one clears 0.05 selects on noise, and the p-value reported that way no longer means what it says. The spread of the three estimates, from −0.036 to −0.086, is part of the finding: it shows how much the answer depends on choices that have no single right answer.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Year 0 is the first year in which a state's drinking age rose. In most of these states the law changed partway through that year, and in several the age rose in steps, so the coefficient at year 0 reflects a partial treatment. Real treatments rarely switch on at a clean date. Deciding what counts as the start is part of the design, and it should be decided before looking at the outcome.</p></div>
+</div>
+
+<h3>Fixed against random effects on data: the beer tax</h3>
+<p>The same file supports a comparison of the estimators of Part 3 on real data, with a well-known question: do higher beer taxes reduce traffic deaths? The outcome is traffic deaths per 10,000 people of all ages, and the input is the state's tax on a case of beer.</p>
+
+<section class="lab" id="lab-bt" aria-label="Traffic deaths and the beer tax">
+  <div class="controls">
+    <div class="ctl"><span class="t">Model</span>
+      <div class="seg stack" id="bt-spec"><button type="button" data-v="pooled">Pooled: no effects</button><button type="button" data-v="re">Random effects</button><button type="button" data-v="state">State fixed effects</button><button type="button" data-v="twoway">State and year fixed effects (two-way)</button></div></div>
+    <div class="restore"><button class="b link" type="button" id="bt-restore">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <div class="two">
+        <div><h3>All states and years: death rate against beer tax</h3><canvas id="c-bt-sc"></canvas>
+          <div class="legend"><label class="lgck"><input type="checkbox" data-lg="bt.pts" checked><i class="dot train"></i><span>one state in one year</span></label><label class="lgck"><input type="checkbox" data-lg="bt.join" checked><i class="gray"></i><span>the same state over the years</span></label><label class="lgck"><input type="checkbox" data-lg="bt.fit" checked><i></i><span>slope of the chosen model</span></label><label class="lgck"><input type="checkbox" data-lg="bt.lab"><span>state labels</span></label></div></div>
+        <div><h3>The four estimates</h3><canvas id="c-bt-est"></canvas>
+          <div class="legend"><label class="lgck"><input type="checkbox" data-lg="bt.est" checked><i class="dot train"></i><span>estimate with 95% interval (chosen model in navy)</span></label><label class="lgck"><input type="checkbox" data-lg="bt.zero" checked><i class="gray dash"></i><span>zero</span></label></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">coefficient on the beer tax, chosen model</div><div class="v fit" id="bt-b">–</div></div>
+        <div class="stat"><div class="k">usual standard error</div><div class="v" id="bt-se">–</div></div>
+        <div class="stat"><div class="k">clustered by state</div><div class="v mean" id="bt-cse">–</div></div>
+        <div class="stat"><div class="k">Hausman test, fixed against random</div><div class="v" id="bt-haus" style="font-size:1rem">–</div></div>
+      </div>
+      <div class="cmp-wrap" style="margin-top:12px"><table class="cmp" id="bt-table"></table></div>
+      <div class="statusline" id="bt-line"></div>
+      <p class="cap">The slope of the chosen model is drawn through the center of the data.</p>
+    </div>
+  </div>
+</section>
+
+<div class="exp ext" id="expE4">
+  <h3>E4. Random effects on data: the beer tax <span class="exttag">extension, optional</span></h3>
+  <div class="settings"><span>pooled</span><span>then random effects, state effects, two-way</span><button class="b link" data-lab="bt" data-load='{"spec":"pooled"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>In the left plot, compare the direction of the whole cloud with the direction of the short gray lines that join each state's seven years. Read the four rows of the table, the Hausman test, and the share of the variation in the tax that is within states.</p>
+    <details class="sol"><summary>Solution</summary><p>The cloud slopes up: states with higher beer taxes have higher death rates. Pooled least squares gives 0.365 (clustered standard error 0.120). Random effects gives −0.075 (standard error 0.126); it subtracts 86.8% of each state's averages. State fixed effects gives −0.656 (usual standard error 0.188, clustered 0.291), and with year effects as well −0.640 (0.197, 0.353). R² rises from 0.093 to 0.905 when state effects enter. The Hausman statistic is 17.42, with a p-value below 0.0001. Only 1.3% of the variation in the tax is within states.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The sign changes with the estimator: 0.365 pooled, −0.075 with random effects, −0.656 with state fixed effects. The Hausman test rejects random effects.</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the states with the highest beer taxes in these years are a particular set of states, among them Georgia, South Carolina, Alabama and North Carolina, and death rates there are high in every year for reasons that have nothing to do with the tax. Comparing across states reads that lasting difference as an effect of the tax and gets the sign wrong. Within a state, years with a higher tax have fewer deaths, and fixed effects uses only that comparison.</p><p>Random effects subtracts 86.8% of each state's averages, not all of them. Because nearly all the variation in the tax is between states, the part of the cross-state comparison it keeps is enough to pull the estimate from −0.656 most of the way back to zero. The Hausman test says the gap between the two is far too large to be noise, so the assumption behind random effects, that a state's lasting level is unrelated to its beer tax, is rejected. The fixed-effects estimate has its own caution from experiment 11: it rests on 1.3% of the variation in the tax, and its clustered standard error of 0.291 is large for an estimate of −0.656.</p></details></div>
+</div>
+
 <!-- =================================================================== CORRECTIONS -->
 <h2 id="corr">The corrections, side by side</h2>
 <p>Units E1 and E2 built a grid of four issues. Two of them, the omitted variable and the endogenous input, are problems of bias, and across this module five ways of dealing with them have now appeared. None is a test and none is free. Each replaces "there is no omitted variable" with a different assumption, and each leaves part of that assumption beyond what the data can check.</p>
@@ -851,46 +951,50 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   </tbody>
 </table>
 </div>
+<p>Random effects is not in the table because it is not a correction for an omitted variable. It assumes the unit-level omitted variable away in exchange for precision, and the Hausman test checks that assumption against fixed effects.</p>
 <p>Panel data add the inference problem of Unit E2 in a new form: a unit's errors are related over time, so standard errors are clustered by unit. Read with the grid of Unit E2, this table completes the module: the grid says what can go wrong with a coefficient, and this table says what each way of putting it right asks you to believe.</p>
 
 <!-- =================================================================== WRITE-UP -->
 <h2 id="writeup">Write-up</h2>
-<p>Eight questions on the 17 core experiments. The extensions are not needed for any of them.</p>
+<p>Ten questions on the 18 core experiments. The extensions are not needed for any of them.</p>
 <ol class="q">
   <li>Using experiments 1 and 2, explain why a before-and-after comparison and a treated-against-control comparison each fail to measure the effect of a treatment. Say what each uses as its stand-in for the counterfactual and report what each was centered on.<details class="sol"><summary>Solution</summary><p>Before and after uses the treated group's own past as the counterfactual. It is wrong when anything else changes over time: it averaged 1.797, the true effect of 1 plus the common change of 0.8, and 0.997 when the common change was set to 0.</p><p>Treated against control uses the other group. It is wrong when the groups differ to begin with: it averaged 2.489, the effect plus the gap of 1.5, and 0.989 when the gap was set to 0. Each comparison removes one of the two problems and is exposed to the other.</p></details></li>
-  <li>From experiments 3 and 4, define the difference in differences, compute it from the four averages of sample 1, and say what the coefficients of the equivalent regression are. State the assumption it rests on.<details class="sol"><summary>Solution</summary><p>It is the treated group's change minus the control group's change: (13.241 − 11.420) − (10.783 − 9.823) = 0.861. Over the samples it averaged 0.999 and its intervals contained the true effect in 94.2% of them.</p><p>In the regression of <span class="math">y</span> on a treated dummy, an after dummy and their product, the intercept is the control group's average before (9.823), the treated coefficient is the gap before (1.597), the after coefficient is the control group's change (0.960) and the coefficient on the product is the difference in differences (0.861).</p><p>Assumption: parallel trends. Without the treatment, the treated group's average would have changed by as much as the control group's. The groups need not be alike in level.</p></details></li>
-  <li>Using experiments 5, 7 and 8, describe two ways the parallel trends assumption can fail and what each does to the estimate. Which of them can an event-study plot reveal, and how reliably?<details class="sol"><summary>Solution</summary><p>A trend of its own in the treated group: with an extra change of 0.5 between two dates the estimate centered on 1.50; in the longer panel, a trend of 0.1 or 0.2 a period moved it to 1.40 and 1.80. An event-study plot can reveal this, as pre-treatment points that drift from zero, but not reliably: the pre-trend test rejected in 77.6% of samples at 0.2, in only 25.3% at 0.1, and in 12.5% at 0.1 with 20 units a group, although coverage of the true effect was already 1.9%.</p><p>Something else happening to the treated group when the treatment starts: a shock of 0.5 moved the estimate to 1.50 with coverage of 0.4%. The plot cannot reveal it. The pre-treatment points were flat and the test rejected in 5.1%, its false alarm rate.</p><p>With only two dates, neither can be checked at all.</p></details></li>
-  <li>From experiments 9 and 10: what is a fixed effect, why is pooled least squares biased when the input is related to it, and why do a dummy for every unit and the within transformation give the same slope? Report the numbers.<details class="sol"><summary>Solution</summary><p>A fixed effect is everything about a unit that affects the outcome and does not change over the periods observed. If the input is related to it, it is an omitted variable in pooled least squares: the pooled estimate averaged 1.982 against a truth of 1, with 0.0% coverage. Fixed effects averaged 0.996 with 94.7% coverage.</p><p>A dummy for a unit fits that unit's average exactly, so the slope is determined by deviations from unit averages, which is what the within transformation computes directly. In sample 1 both gave 0.860 with a standard error of 0.075.</p></details></li>
-  <li>From experiments 11 and 12: name two limits of fixed effects and show each with a result.<details class="sol"><summary>Solution</summary><p>It does not remove anything that changes over time within a unit. With a time-varying confounder the fixed-effects estimate averaged 1.326, and 1.6% of its intervals contained the truth.</p><p>It uses only variation within units, so it is imprecise when the input changes little within them, and cannot estimate the effect of anything that does not change at all. Reducing the within variation so that only 13.8% of the input's variation was within units raised the spread from 0.083 to 0.208.</p></details></li>
+  <li>From experiment 3, define the difference in differences, compute it from the four averages of sample 1, and say what the coefficients of the equivalent regression are. State the assumption it rests on.<details class="sol"><summary>Solution</summary><p>It is the treated group's change minus the control group's change: (13.241 − 11.420) − (10.783 − 9.823) = 0.861. Over the samples it averaged 0.999 and its intervals contained the true effect in 94.2% of them.</p><p>In the regression of <span class="math">y</span> on a treated dummy, an after dummy and their product, the intercept is the control group's average before (9.823), the treated coefficient is the gap before (1.597), the after coefficient is the control group's change (0.960) and the coefficient on the product is the difference in differences (0.861).</p><p>Assumption: parallel trends. Without the treatment, the treated group's average would have changed by as much as the control group's. The groups need not be alike in level.</p></details></li>
+  <li>Using experiments 4, 6 and 7, describe two ways the parallel trends assumption can fail and what each does to the estimate. Which of them can an event-study plot reveal, and how reliably?<details class="sol"><summary>Solution</summary><p>A trend of its own in the treated group: with an extra change of 0.5 between two dates the estimate centered on 1.50; in the longer panel, a trend of 0.1 or 0.2 a period moved it to 1.40 and 1.80. An event-study plot can reveal this, as pre-treatment points that drift from zero, but not reliably: the pre-trend test rejected in 77.6% of samples at 0.2, in only 25.3% at 0.1, and in 12.5% at 0.1 with 20 units a group, although coverage of the true effect was already 1.9%.</p><p>Something else happening to the treated group when the treatment starts: a shock of 0.5 moved the estimate to 1.50 with coverage of 0.4%. The plot cannot reveal it. The pre-treatment points were flat and the test rejected in 5.1%, its false alarm rate.</p><p>With only two dates, neither can be checked at all.</p></details></li>
+  <li>From experiments 8 and 9: what is a fixed effect, why is pooled least squares biased when the input is related to it, and why do a dummy for every unit and the within transformation give the same slope? Report the numbers.<details class="sol"><summary>Solution</summary><p>A fixed effect is everything about a unit that affects the outcome and does not change over the periods observed. If the input is related to it, it is an omitted variable in pooled least squares: the pooled estimate averaged 1.982 against a truth of 1, with 0.0% coverage. Fixed effects averaged 0.996 with 94.7% coverage.</p><p>A dummy for a unit fits that unit's average exactly, so the slope is determined by deviations from unit averages, which is what the within transformation computes directly. In sample 1 both gave 0.860 with a standard error of 0.075.</p></details></li>
+  <li>From experiments 10 and 11: name two limits of fixed effects and show each with a result.<details class="sol"><summary>Solution</summary><p>It does not remove anything that changes over time within a unit. With a time-varying confounder the fixed-effects estimate averaged 1.326, and 1.6% of its intervals contained the truth.</p><p>It uses only variation within units, so it is imprecise when the input changes little within them, and cannot estimate the effect of anything that does not change at all. Reducing the within variation so that only 13.8% of the input's variation was within units raised the spread from 0.083 to 0.208.</p></details></li>
+  <li>From experiment 12: what does random effects assume that fixed effects does not, what does it gain when the assumption holds, what happens when it fails, and how does the Hausman test choose between the two? Report the numbers.<details class="sol"><summary>Solution</summary><p>Random effects assumes that a unit's unmeasured level is unrelated to the inputs, and subtracts only a fraction of each unit's average, keeping part of the comparison between units. Fixed effects makes no such assumption and subtracts all of it.</p><p>When the assumption holds (first dial at 0), random effects is centered on the truth (0.995) and more precise than fixed effects: a spread of 0.079 against 0.083, and 0.168 against 0.208 when the input varies little within units. It can also estimate coefficients on inputs that never change within a unit.</p><p>When it fails (first dial at 1), random effects is biased in the direction of pooled least squares: it averaged 1.168, between fixed effects at 0.996 and pooled at 1.982, and 44.6% of its intervals contained the truth.</p><p>The Hausman test compares the two estimates. A gap that is large for its standard error is evidence against the random-effects assumption. It rejected in 100.0% of samples when the assumption failed and in 4.0% when it held.</p></details></li>
   <li>From experiment 13: what do period effects add to unit effects, and how does two-way fixed effects relate to the difference in differences of Part 1?<details class="sol"><summary>Solution</summary><p>Unit effects alone compare each treated unit after with itself before, which is the before-and-after comparison: with a common trend of 0.2 a period the estimate averaged 2.003 against a truth of 1, and 1.003 with no trend. Period effects remove whatever all units share in each period, learned from the units that are never treated. With both, the estimate averaged 1.004.</p><p>With two groups and one start date, the two-way coefficient on the treatment is the difference in differences: the unit effects stand for the gap between groups and the period effects for the common change. It still rests on parallel trends.</p></details></li>
   <li>From experiments 14 and 15: why does the usual standard error fail in panel data, what does it do to inference, and what does clustering by unit do? Report coverage with and without.<details class="sol"><summary>Solution</summary><p>A unit's errors are related from period to period, so its rows are not independent pieces of evidence, and the usual formula counts them as if they were. With a persistence of 0.8 the usual standard error averaged 0.116 against a true spread of 0.218, and its 95% interval contained the effect in 69.9% of samples; at 0.5, 82.5%; with no persistence, 95.7%. The estimate itself stayed centered (1.006). Effects are declared significant too often.</p><p>The clustered standard error adds up each unit's contributions over time before squaring, treating a unit as one piece of evidence. It averaged 0.218 and restored coverage to 95.1%, with no model of the persistence, and it agreed with the usual formula when there was none (0.162 against 0.163).</p></details></li>
   <li>From experiments 16 and 17: report the price elasticity of cigarette demand with and without state effects, and the difference in differences for the states with larger tax increases. Say what each rests on and what remains unchecked.<details class="sol"><summary>Solution</summary><p>Elasticity: −1.143 across states with a year effect (clustered standard error 0.185) and −1.085 with state and year effects (0.168); with income controlled the two-way estimate is −1.056. The state effects raise R² from 0.525 to 0.966 and barely move the elasticity: lasting differences between states matter a great deal for smoking and little for this coefficient. The within estimate rests on nothing that changed differently across states being related to both price and smoking, and it does not address the simultaneity of price and quantity.</p><p>Difference in differences: log packs fell by 0.336 in the 24 states with the larger tax increases and by 0.167 in the others, a difference of −0.169 (standard error 0.029), or −13.0 packs per person in levels. It rests on parallel trends between the two groups of states, which cannot be checked with two years, and which there is some reason to doubt since states chose their taxes.</p></details></li>
+  <li>From experiment 18: describe the design of the event study of the drinking age, and report what it shows about pre-trends, about the effect on deaths among people aged 18 to 20, and about the placebo. What can and cannot be concluded?<details class="sol"><summary>Solution</summary><p>Design: 13 states first raised their drinking age in 1985 or 1986. In event time, each is compared with the 24 states at 21 throughout over the same calendar years, three years before the change and two after it, with year −1 as the reference and standard errors clustered by state.</p><p>Pre-trends: the two earlier pre-treatment coefficients are −0.074 and 0.017, with standard errors of 0.078 and 0.068, and the pre-trend test has a p-value of 0.2259. Nothing suggests the groups were on different paths, though the standard errors are wide enough to hide a modest difference in trend.</p><p>Effect: the difference in differences is −0.036 (standard error 0.034), an interval from −0.106 to 0.033. The other two windows give −0.086 (0.037) and −0.052 (0.027). The placebo, deaths among people aged 21 to 24, gives −0.012 (0.046).</p><p>Conclusion: the estimates agree in sign and suggest a reduction of several percent, the pre-trends and the placebo give no reason to distrust the design, and the data are too few to rule out no effect in the main window. It cannot be concluded that the law had no effect, or that the one window with a p-value below 0.05 settles the matter.</p></details></li>
 </ol>
 
 <!-- =================================================================== SCRIPTS -->
 <h2 id="scripts">Replicate this activity in your own IDE</h2>
-<p>One script in each language does what the page does, in the same order. Part 1 simulates two groups at two dates and computes the three comparisons, the two-by-two table and the equivalent regression. Part 2 simulates eight periods, draws the event-study plot and runs the pre-trend test. Part 3 compares pooled least squares with fixed effects computed three ways. Part 4 fits two-way fixed effects with usual and clustered standard errors under persistent errors, staggered starts and few clusters. Part 5 fits the cigarette regressions and the difference in differences. The simulated data are regenerated with each language's own random numbers, so their exact values differ from the page; every real-data result matches the page. The experiments are marked in the comments, the extensions as E1 to E3. Pick a language, copy the script, and run it section by section.</p>
+<p>One script in each language does what the page does, in the same order. Part 1 simulates two groups at two dates and computes the three comparisons, the two-by-two table and the equivalent regression. Part 2 simulates eight periods, draws the event-study plot and runs the pre-trend test. Part 3 compares pooled least squares with fixed effects computed three ways and with random effects. Part 4 fits two-way fixed effects with usual and clustered standard errors under persistent errors, staggered starts and few clusters. Part 5 fits the cigarette regressions and the difference in differences, the event study of the drinking age, and the beer tax models. The simulated data are regenerated with each language's own random numbers, so their exact values differ from the page; every real-data result matches the page. The experiments are marked in the comments, the extensions as E1 to E4. Pick a language, copy the script, and run it section by section.</p>
 <div class="seg code-seg" role="group" aria-label="Choose a language">
   <button type="button" data-lang="r" aria-pressed="true">R</button>
   <button type="button" data-lang="py" aria-pressed="false">Python</button>
 </div>
 <div id="code-r">
 <div class="codewrap">
-  <div class="codebar"><span>unit_e3_did_and_fixed_effects.R <em>needs sandwich and lmtest</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <div class="codebar"><span>unit_e3_did_and_fixed_effects.R <em>needs sandwich, lmtest and lme4</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
   <pre><code id="src-r">###########################################################################
 ####  PREDICTIVE ANALYTICS, OPTIONAL MODULE: ECONOMETRIC ISSUES        ####
-####  UNIT E3: DIFFERENCE-IN-DIFFERENCES AND FIXED EFFECTS             ####
+####  UNIT E3: DIFFERENCE-IN-DIFFERENCES AND FIXED / RANDOM EFFECTS    ####
 ####  Part 1: difference in differences: the idea                      ####
 ####  Part 2: parallel trends: what can be checked                     ####
-####  Part 3: fixed effects                                            ####
+####  Part 3: fixed effects and random effects                         ####
 ####  Part 4: two-way fixed effects and clustered standard errors      ####
-####  Part 5: correction on data: cigarette taxes                      ####
+####  Part 5: correction on data: cigarette taxes and traffic deaths   ####
 ###########################################################################
 
 ## PACKAGES ##
-# install.packages(c(&quot;sandwich&quot;, &quot;lmtest&quot;))   # run once if they are not installed
+# install.packages(c(&quot;sandwich&quot;, &quot;lmtest&quot;, &quot;lme4&quot;))   # run once if they are not installed
 library(sandwich)   # vcovCL(): a covariance matrix clustered by unit
 library(lmtest)     # coeftest(): a coefficient table with a covariance matrix of your choice
+library(lme4)       # lmer(): random effects (a random intercept for every unit)
 
 ## DATA: read from the data folder beside this script if it is there, otherwise from the course repository ##
 read_course &lt;- function(file) {
@@ -941,7 +1045,7 @@ sim_dd &lt;- function(R = 1000, n = 100, tau = 1, gap = 1.5, trend = 0.8, extra 
 
 ## EXPERIMENT 1: before and after ##
 ## EXPERIMENT 2: treated against control ##
-## EXPERIMENT 3: the difference in differences ##
+## EXPERIMENT 3: the difference in differences, by hand and by regression ##
 round(sim_dd(), 3)              # before and after: effect + common change; treated against control: effect + gap; only the last is centered on 1
 round(sim_dd(trend = 0), 3)     # with no common change, before and after is right
 round(sim_dd(gap = 0), 3)       # with no gap, treated against control is right
@@ -962,13 +1066,13 @@ lines(c(0, 1), m4[&quot;control&quot;, 1:2], type = &quot;b&quot;, pch = 19, col
 lines(c(0, 1), m4[&quot;treated&quot;, &quot;before&quot;] + c(0, m4[&quot;control&quot;, &quot;change&quot;]), lty = 2, col = &quot;gray40&quot;)
 legend(&quot;topleft&quot;, c(&quot;treated&quot;, &quot;control&quot;, &quot;treated, had it changed as the control did&quot;), col = c(&quot;#B45309&quot;, &quot;#1F4E79&quot;, &quot;gray40&quot;), lty = c(1, 1, 2), lwd = 2, bty = &quot;n&quot;)
 
-## EXPERIMENT 4: the same number from a regression ##
+# experiment 3, continued: the same number from a regression
 long &lt;- data.frame(unit = rep(d$unit, 2), treated = rep(d$treated, 2), after = rep(c(0, 1), each = nrow(d)), y = c(d$before, d$after))
 m &lt;- lm(y ~ treated * after, data = long)
 coeftest(m, vcov = clustered(m, long$unit))   # intercept: control before; treated: the gap before; after: the control group's change;
                                               # treated:after: the difference in differences, with the standard error computed above
 
-## EXPERIMENT 5: when the trends are not parallel ##
+## EXPERIMENT 4: when the trends are not parallel ##
 round(sim_dd(extra = 0.5), 3)   # centered on 1.5, the same spread, and nothing in the four averages to show that anything is wrong
 
 ###########################################################################
@@ -1014,7 +1118,7 @@ plot_event &lt;- function(e, main) {
   segments(-0.5, 1, 3.3, 1, lty = 2, col = &quot;#15803D&quot;, lwd = 2)   # the true effect
 }
 
-## EXPERIMENT 6: pre-trends when the assumption holds ##
+## EXPERIMENT 5: pre-trends when the assumption holds ##
 s &lt;- draw_ev(); e &lt;- event_study(s)
 round(rbind(period = periods, coefficient = e$coef, se = e$se), 3)
 c(wald = e$wald, p = e$p, did = e$did, se = e$did_se)
@@ -1028,26 +1132,28 @@ m &lt;- lm(y ~ treated * period, data = long)
 ct &lt;- coeftest(m, vcov = clustered(m, long$unit))
 round(ct[grep(&quot;treated:&quot;, rownames(ct)), 1:2], 3)   # the event-study coefficients and standard errors above, period by period
 
-## EXPERIMENT 7: a trend of its own shows up before the treatment ##
+## EXPERIMENT 6: a trend of its own shows up before the treatment ##
 plot_event(event_study(draw_ev(own_trend = 0.2)), &quot;A trend of 0.2 a period in the treated group&quot;)
 round(sim_ev(own_trend = 0.2), 3)            # biased by 4 x 0.2; the test usually catches it
 round(sim_ev(own_trend = 0.1), 3)            # biased by 0.4, coverage collapses, and the test catches it about a quarter of the time
 round(sim_ev(own_trend = 0.1, n = 20), 3)    # a small sample: the test has almost no power
 
-## EXPERIMENT 8: something else happens at the same time ##
+## EXPERIMENT 7: something else happens at the same time ##
 plot_event(event_study(draw_ev(shock = 0.5)), &quot;Another shock of 0.5 when the treatment starts&quot;)
 round(sim_ev(shock = 0.5), 3)                # flat pre-trends, a test that rejects 5% of the time, and an estimate centered on 1.5
 
 ###########################################################################
-####  PART 3: FIXED EFFECTS                                            ####
+####  PART 3: FIXED EFFECTS AND RANDOM EFFECTS                         ####
 ###########################################################################
 
-# the DGP: N units over T periods. x = link * a_i + confounder * z_it + within_sd * w_it;  y = 1 + 1 x + 2 a_i + confounder * z_it + e_it
-# a_i is the unit's own level and never changes; z_it changes every period; neither is in the data. The true slope is 1
+# the DGP: N units over T periods.
+# x = link * a_i + sqrt(1 - link^2) * g_i + confounder * z_it + within_sd * w_it;  y = 1 + 1 x + 2 a_i + confounder * z_it + e_it
+# a_i is the unit's own level and never changes; g_i is another fixed difference between units, unrelated to a_i;
+# z_it changes every period. None of the three is in the data. The true slope is 1. link is between -1 and 1
 draw_fe &lt;- function(N = 50, T = 4, link = 1, within_sd = 1, confounder = 0) {
   unit &lt;- rep(1:N, each = T)
-  a &lt;- rnorm(N)[unit]; z &lt;- rnorm(N * T)
-  x &lt;- link * a + confounder * z + within_sd * rnorm(N * T)
+  a &lt;- rnorm(N)[unit]; g &lt;- rnorm(N)[unit]; z &lt;- rnorm(N * T)
+  x &lt;- link * a + sqrt(1 - link^2) * g + confounder * z + within_sd * rnorm(N * T)
   data.frame(unit = unit, period = rep(1:T, N), x = x, y = 1 + x + 2 * a + confounder * z + rnorm(N * T))
 }
 within &lt;- function(v, unit) v - ave(v, unit)                       # subtract each unit's own average
@@ -1061,23 +1167,48 @@ fd_slope &lt;- function(d) {                                          # first di
   dx &lt;- diff(d$x)[same]; dy &lt;- diff(d$y)[same]
   sum(dx * dy) / sum(dx^2)
 }
+# random effects with one input on a balanced panel, by maximum likelihood (what lmer(REML = FALSE) computes, written out).
+# lam = var(e) / (var(e) + T var(a)) is between 0 and 1. For a given lam the slope combines the within cross-products (W)
+# and the between cross-products (B): at lam = 1 it is pooled least squares, near 0 it is fixed effects.
+# theta = 1 - sqrt(lam) is the share of each unit's average that random effects subtracts
+re_slope &lt;- function(d) {
+  N &lt;- length(unique(d$unit)); T &lt;- nrow(d) / N; n &lt;- N * T
+  xt &lt;- within(d$x, d$unit); yt &lt;- within(d$y, d$unit)
+  xb &lt;- tapply(d$x, d$unit, mean) - mean(d$x); yb &lt;- tapply(d$y, d$unit, mean) - mean(d$y)
+  Wxx &lt;- sum(xt^2); Wxy &lt;- sum(xt * yt); Wyy &lt;- sum(yt^2); Bxx &lt;- T * sum(xb^2); Bxy &lt;- T * sum(xb * yb); Byy &lt;- T * sum(yb^2)
+  at &lt;- function(u) { lam &lt;- exp(u); b &lt;- (Wxy + lam * Bxy) / (Wxx + lam * Bxx); Q &lt;- Wyy + lam * Byy - b * (Wxy + lam * Bxy)
+    list(lam = lam, b = b, Q = Q, deviance = n * log(Q / n) - N * u) }
+  r &lt;- at(optimize(function(u) at(u)$deviance, c(-23, 0), tol = 1e-10)$minimum)
+  if (at(0)$deviance &lt;= r$deviance) r &lt;- at(0)                 # no unit-level variance at all: pooled least squares
+  c(b = r$b, se = sqrt(r$Q / n / (Wxx + r$lam * Bxx)), theta = 1 - sqrt(r$lam))
+}
+# the Hausman test for one coefficient: is the gap between fixed and random effects larger than noise?
+hausman &lt;- function(b_fe, se_fe, b_re, se_re) {
+  H &lt;- (b_fe - b_re)^2 / (se_fe^2 - se_re^2)                  # not defined if the random effects standard error is the larger
+  c(statistic = H, p = pchisq(H, 1, lower.tail = FALSE))
+}
+
 sim_fe &lt;- function(R = 1000, N = 50, T = 4, link = 1, within_sd = 1, confounder = 0) {
   out &lt;- as.data.frame(t(replicate(R, {
     d &lt;- draw_fe(N, T, link, within_sd, confounder)
-    po &lt;- coef(summary(lm(y ~ x, d)))[&quot;x&quot;, 1:2]; fe &lt;- fe_slope(d)
-    c(pooled = po[[1]], pooled_se = po[[2]], fe = fe[[&quot;b&quot;]], fe_se = fe[[&quot;se&quot;]], fd = fd_slope(d))
+    po &lt;- coef(summary(lm(y ~ x, d)))[&quot;x&quot;, 1:2]; fe &lt;- fe_slope(d); re &lt;- re_slope(d)
+    c(pooled = po[[1]], pooled_se = po[[2]], fe = fe[[&quot;b&quot;]], fe_se = fe[[&quot;se&quot;]], fd = fd_slope(d), re = re[[&quot;b&quot;]], re_se = re[[&quot;se&quot;]],
+      hausman_p = hausman(fe[[&quot;b&quot;]], fe[[&quot;se&quot;]], re[[&quot;b&quot;]], re[[&quot;se&quot;]])[[&quot;p&quot;]])
   })))
   c(pooled = mean(out$pooled), pooled_spread = sd(out$pooled), pooled_mean_se = mean(out$pooled_se),
     pooled_coverage = mean(abs(out$pooled - 1) &lt;= qt(0.975, N * T - 2) * out$pooled_se),
     fe = mean(out$fe), fe_spread = sd(out$fe), fe_mean_se = mean(out$fe_se),
     fe_coverage = mean(abs(out$fe - 1) &lt;= qt(0.975, N * T - N - 1) * out$fe_se),
+    re = mean(out$re), re_spread = sd(out$re), re_mean_se = mean(out$re_se), re_coverage = mean(abs(out$re - 1) &lt;= qnorm(0.975) * out$re_se),
+    hausman_rejects = mean(out$hausman_p &lt; 0.05, na.rm = TRUE),
     fd = mean(out$fd), fd_spread = sd(out$fd),
-    within_share_of_x = (confounder^2 + within_sd^2) / (link^2 + confounder^2 + within_sd^2))
+    within_share_of_x = (confounder^2 + within_sd^2) / (1 + confounder^2 + within_sd^2))
 }
 
-## EXPERIMENT 9: the unit as an omitted variable ##
+## EXPERIMENT 8: the unit as an omitted variable ##
 round(sim_fe(), 3)            # pooled is centered near 2 and its intervals never cover; fixed effects is centered on 1
-round(sim_fe(link = 0), 3)    # when the unit's level is unrelated to x, pooled is unbiased too, and less precise than fixed effects
+round(sim_fe(link = 0), 3)    # when the unit's level is unrelated to x, pooled is unbiased too, less precise than fixed effects,
+                              # and its standard error is too small: a unit's rows share a level that the formula ignores
 
 d &lt;- draw_fe()
 plot(d$x, d$y, pch = 19, col = &quot;#1F4E7955&quot;, xlab = &quot;x&quot;, ylab = &quot;y&quot;, main = &quot;Every unit in every period&quot;)
@@ -1086,15 +1217,28 @@ for (u in 1:5) { k &lt;- d$unit == u; points(d$x[k], d$y[k], pch = 19, col = u +
   xs &lt;- range(d$x[k]); lines(xs, mean(d$y[k]) + fe_slope(d)[[&quot;b&quot;]] * (xs - mean(d$x[k])), col = u + 1, lwd = 2) }
 legend(&quot;topleft&quot;, c(&quot;pooled least squares&quot;, &quot;five units, fixed-effects slope&quot;), col = c(&quot;#B45309&quot;, 2), lwd = 2, bty = &quot;n&quot;)
 
-## EXPERIMENT 10: dummies, or subtracting each unit's average ##
+## EXPERIMENT 9: dummies, or subtracting each unit's average ##
 coef(summary(lm(y ~ x + factor(unit), d)))[&quot;x&quot;, 1:2]   # a dummy for every unit but one: 51 coefficients
 fe_slope(d)                                            # the within transformation: the same slope and the same standard error
 
-## EXPERIMENT 11: a confounder that changes over time ##
+## EXPERIMENT 10: a confounder that changes over time ##
 round(sim_fe(confounder = 0.7), 3)   # fixed effects is now centered near 1.33: it removes only what is constant within a unit
 
-## EXPERIMENT 12: only the variation within units is used ##
+## EXPERIMENT 11: only the variation within units is used ##
 round(sim_fe(within_sd = 0.4), 3)    # still centered on 1, with 2.5 times the spread; pooled is more biased than before
+
+## EXPERIMENT 12: random effects against fixed effects ##
+round(sim_fe()[c(&quot;pooled&quot;, &quot;fe&quot;, &quot;re&quot;, &quot;re_spread&quot;, &quot;re_coverage&quot;, &quot;hausman_rejects&quot;)], 3)   # the level follows x: random effects is biased,
+                                                                                              # between pooled and fixed effects; Hausman rejects
+round(sim_fe(link = 0)[c(&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;, &quot;re_coverage&quot;, &quot;hausman_rejects&quot;)], 3)   # unrelated: unbiased and a little more precise
+round(sim_fe(link = 0, within_sd = 0.4)[c(&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;)], 3)                     # the gain is larger when x moves little within units
+
+# one sample: the function above against lmer, and the Hausman test
+re &lt;- re_slope(d); fe &lt;- fe_slope(d)
+m &lt;- lmer(y ~ x + (1 | unit), data = d, REML = FALSE)
+rbind(written_out = re[c(&quot;b&quot;, &quot;se&quot;)], lmer = c(fixef(m)[[&quot;x&quot;]], sqrt(vcov(m)[&quot;x&quot;, &quot;x&quot;])))   # the same estimate and standard error
+re[[&quot;theta&quot;]]                                                                                # the share of each unit's average that is subtracted
+hausman(fe[[&quot;b&quot;]], fe[[&quot;se&quot;]], re[[&quot;b&quot;]], re[[&quot;se&quot;]])
 
 ## EXTENSION E1: first differences ##
 d2 &lt;- draw_fe(T = 2); c(fixed_effects = fe_slope(d2)[[&quot;b&quot;]], first_differences = fd_slope(d2))   # identical with two periods
@@ -1175,7 +1319,7 @@ for (N in c(60, 20, 10)) print(round(c(N = N, sim_tw(N = N)[c(&quot;spread&quot;
 # with few units the clustered standard error runs a little small, and is still far better than the usual one
 
 ###########################################################################
-####  PART 5: CORRECTION ON DATA: CIGARETTE TAXES                      ####
+####  PART 5: CORRECTION ON DATA: CIGARETTE TAXES AND TRAFFIC DEATHS   ####
 ###########################################################################
 
 # 48 continental US states in 1985 and 1995 (Stock and Watson, as distributed in the R package AER)
@@ -1222,7 +1366,63 @@ axis(1, at = c(1985, 1995))
 lines(c(1985, 1995), a[&quot;smaller ones&quot;, 1:2], type = &quot;b&quot;, pch = 19, lwd = 2, col = &quot;#1F4E79&quot;)
 lines(c(1985, 1995), a[&quot;larger increases&quot;, 1] + c(0, a[&quot;smaller ones&quot;, &quot;change&quot;]), lty = 2, col = &quot;gray40&quot;)
 legend(&quot;bottomleft&quot;, c(&quot;larger tax increases&quot;, &quot;smaller ones&quot;, &quot;the first group, had it changed as the second did&quot;), col = c(&quot;#B45309&quot;, &quot;#1F4E79&quot;, &quot;gray40&quot;), lty = c(1, 1, 2), lwd = 2, bty = &quot;n&quot;)
-# with two years there is no earlier period in which to check that the two groups of states were moving together</code></pre>
+# with two years there is no earlier period in which to check that the two groups of states were moving together
+
+# 48 continental US states, 1982 to 1988: traffic deaths, drinking laws and beer taxes (Stock and Watson, as distributed in the R package AER)
+fat &lt;- read_course(&quot;Fatalities.csv&quot;)
+fat &lt;- fat[order(fat$state, fat$year), ]
+fat$rate &lt;- fat$fatal / fat$pop * 1e4                          # traffic deaths per 10,000 people
+fat$l1820 &lt;- log(fat$fatal1820 / fat$pop1820 * 1e4)            # log deaths per 10,000 people aged 18 to 20
+fat$l2124 &lt;- log(fat$fatal2124 / fat$pop2124 * 1e4)            # log deaths per 10,000 people aged 21 to 24: the law does not apply to them
+
+## EXPERIMENT 18: a real event study: the drinking age and traffic deaths ##
+age &lt;- t(sapply(split(fat$drinkage, fat$state), identity)); colnames(age) &lt;- 1982:1988
+first_rise &lt;- apply(age, 1, function(z) { k &lt;- which(diff(z) &gt; 1e-9); if (length(k)) (1983:1988)[min(k)] else 0 })   # 0: at 21 in every year
+table(first_rise)
+
+# event time 0 is the first year a state's drinking age rose. Each state that changed is compared with the 24 states at 21 throughout
+# over the same calendar years, relative to event time -1; the results are averaged over the states that changed.
+# One number per state and event time, so the standard errors are clustered by state
+event_study_states &lt;- function(outcome, cohorts, ks) {
+  Y &lt;- t(sapply(split(fat[[outcome]], fat$state), identity)); colnames(Y) &lt;- 1982:1988
+  tr &lt;- names(first_rise)[first_rise %in% cohorts]; ct &lt;- names(first_rise)[first_rise == 0]
+  w &lt;- table(factor(first_rise[tr], levels = cohorts)) / length(tr)          # each start year's share of the states that changed
+  at &lt;- function(s, year) Y[s, as.character(year)]
+  D &lt;- sapply(ks, function(k) sapply(tr, function(s) at(s, first_rise[s] + k) - at(s, first_rise[s] - 1)))
+  M &lt;- sapply(ks, function(k) sapply(ct, function(s) sum(sapply(seq_along(cohorts), function(j) w[j] * (at(s, cohorts[j] + k) - at(s, cohorts[j] - 1))))))
+  nT &lt;- length(tr); nC &lt;- length(ct); G &lt;- nT + nC
+  coef &lt;- colMeans(D) - colMeans(M)
+  V &lt;- (cov(D) * (nT - 1) / nT^2 + cov(M) * (nC - 1) / nC^2) * G / (G - 1)
+  pre &lt;- which(ks &lt; -1); W &lt;- drop(coef[pre] %*% solve(V[pre, pre, drop = FALSE], coef[pre]))
+  a &lt;- ifelse(ks &gt;= 0, 1 / sum(ks &gt;= 0), -1 / sum(ks &lt; 0)); did &lt;- sum(a * coef); se &lt;- sqrt(drop(a %*% V %*% a))
+  list(states = split(toupper(tr), first_rise[tr]), table = round(rbind(year = ks, coefficient = coef, se = sqrt(diag(V))), 3),
+       pretrend = c(wald = W, p = pchisq(W, length(pre), lower.tail = FALSE)),
+       did = c(estimate = did, se = se, percent = 100 * (exp(did) - 1), p = 2 * pt(-abs(did / se), G - 2),
+               low = did - qt(0.975, G - 2) * se, high = did + qt(0.975, G - 2) * se), coef = coef, se = sqrt(diag(V)), ks = ks)
+}
+e &lt;- event_study_states(&quot;l1820&quot;, 1985:1986, -3:2)                # three years before, two after: 13 states
+e$states; e$table; round(e$pretrend, 4); round(e$did, 4)
+lo &lt;- e$coef - qt(0.975, 35) * e$se; hi &lt;- e$coef + qt(0.975, 35) * e$se
+plot(e$ks, e$coef, pch = 19, col = ifelse(e$ks &lt; 0, &quot;#1F4E79&quot;, &quot;#B45309&quot;), ylim = range(lo, hi),
+     xlab = &quot;years since the drinking age first rose&quot;, ylab = &quot;treated minus control, relative to year -1&quot;, main = &quot;Deaths among people aged 18 to 20&quot;)
+segments(e$ks, lo, e$ks, hi, col = ifelse(e$ks &lt; 0, &quot;#1F4E79&quot;, &quot;#B45309&quot;), lwd = 2); abline(h = 0, lty = 2, col = &quot;gray40&quot;); abline(v = -0.5, lty = 2, col = &quot;gray40&quot;)
+round(event_study_states(&quot;l1820&quot;, 1985:1987, -3:1)$did, 4)      # three before, one after: 16 states
+round(event_study_states(&quot;l1820&quot;, 1984:1986, -2:2)$did, 4)      # two before, two after: 17 states
+round(event_study_states(&quot;l2124&quot;, 1985:1986, -3:2)$did, 4)      # the placebo: ages 21 to 24, first window
+# the estimates agree in sign and differ in size; only one interval excludes zero. Report all three, and name the main one in advance
+
+## EXTENSION E4: random effects on data: the beer tax ##
+beer &lt;- function(f) { m &lt;- lm(f, data = fat)
+  c(coefficient = coef(m)[[&quot;beertax&quot;]], usual_se = coef(summary(m))[&quot;beertax&quot;, 2], clustered_se = sqrt(clustered(m, fat$state)[&quot;beertax&quot;, &quot;beertax&quot;]), r2 = summary(m)$r.squared) }
+round(rbind(&quot;pooled&quot; = beer(rate ~ beertax), &quot;state fixed effects&quot; = beer(rate ~ beertax + factor(state)),
+            &quot;state and year fixed effects&quot; = beer(rate ~ beertax + factor(state) + factor(year))), 3)
+m_re &lt;- lmer(rate ~ beertax + (1 | state), data = fat, REML = FALSE)
+re &lt;- c(b = fixef(m_re)[[&quot;beertax&quot;]], se = sqrt(vcov(m_re)[&quot;beertax&quot;, &quot;beertax&quot;])); round(re, 3)   # random effects: between pooled and fixed effects
+vc &lt;- as.data.frame(VarCorr(m_re))$vcov                                                             # variance of the state level, then of the error
+1 - sqrt(vc[2] / (vc[2] + 7 * vc[1]))                                                               # theta: the share of each state's average subtracted
+fe &lt;- beer(rate ~ beertax + factor(state))
+round(hausman(fe[[&quot;coefficient&quot;]], fe[[&quot;usual_se&quot;]], re[[&quot;b&quot;]], re[[&quot;se&quot;]]), 5)                     # rejects: a state's lasting level is related to its beer tax
+sum(within(fat$beertax, fat$state)^2) / sum((fat$beertax - mean(fat$beertax))^2)                    # the share of the tax's variation that is within states</code></pre>
 </div>
 </div>
 <div id="code-py" hidden>
@@ -1230,12 +1430,12 @@ legend(&quot;bottomleft&quot;, c(&quot;larger tax increases&quot;, &quot;smaller
   <div class="codebar"><span>unit_e3_did_and_fixed_effects.py <em>needs numpy, pandas, scipy, statsmodels, matplotlib</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
   <pre><code id="src-py">###########################################################################
 ####  PREDICTIVE ANALYTICS, OPTIONAL MODULE: ECONOMETRIC ISSUES        ####
-####  UNIT E3: DIFFERENCE-IN-DIFFERENCES AND FIXED EFFECTS             ####
+####  UNIT E3: DIFFERENCE-IN-DIFFERENCES AND FIXED / RANDOM EFFECTS    ####
 ####  Part 1: difference in differences: the idea                      ####
 ####  Part 2: parallel trends: what can be checked                     ####
-####  Part 3: fixed effects                                            ####
+####  Part 3: fixed effects and random effects                         ####
 ####  Part 4: two-way fixed effects and clustered standard errors      ####
-####  Part 5: correction on data: cigarette taxes                      ####
+####  Part 5: correction on data: cigarette taxes and traffic deaths   ####
 ###########################################################################
 
 ## PACKAGES ##
@@ -1246,6 +1446,7 @@ import matplotlib.pyplot as plt
 import statsmodels.formula.api as smf
 from statsmodels.stats.sandwich_covariance import cov_cluster
 from scipy import stats
+from scipy.optimize import minimize_scalar
 
 ## DATA: read from the data folder beside this script if it is there, otherwise from the course repository ##
 def read_course(file):
@@ -1297,7 +1498,7 @@ def sim_dd(R=1000, n=100, tau=1.0, gap=1.5, trend=0.8, extra=0.0):
 
 ## EXPERIMENT 1: before and after ##
 ## EXPERIMENT 2: treated against control ##
-## EXPERIMENT 3: the difference in differences ##
+## EXPERIMENT 3: the difference in differences, by hand and by regression ##
 print(sim_dd())             # before and after: effect + common change; treated against control: effect + gap; only the last is centered on 1
 print(sim_dd(trend=0))      # with no common change, before and after is right
 print(sim_dd(gap=0))        # with no gap, treated against control is right
@@ -1321,7 +1522,7 @@ ax.set_xticks([0, 1]); ax.set_xticklabels([&quot;before&quot;, &quot;after&quot;
 ax.set_ylabel(&quot;average of y&quot;); ax.set_title(&quot;Two groups at two dates&quot;); ax.legend(frameon=False)
 plt.show()
 
-## EXPERIMENT 4: the same number from a regression ##
+# experiment 3, continued: the same number from a regression
 long = pd.DataFrame(dict(unit=np.tile(d.unit, 2), treated=np.tile(d.treated, 2), after=np.repeat([0, 1], len(d)),
                          y=np.concatenate([d.before, d.after])))
 m = smf.ols(&quot;y ~ treated * after&quot;, data=long).fit()
@@ -1329,7 +1530,7 @@ print(pd.DataFrame(dict(coefficient=m.params, clustered_se=clustered_se(m, long.
 # Intercept: control before; treated: the gap before; after: the control group's change;
 # treated:after: the difference in differences, with the standard error computed above
 
-## EXPERIMENT 5: when the trends are not parallel ##
+## EXPERIMENT 4: when the trends are not parallel ##
 print(sim_dd(extra=0.5))    # centered on 1.5, the same spread, and nothing in the four averages to show that anything is wrong
 
 ###########################################################################
@@ -1377,7 +1578,7 @@ def plot_event(e, title):
     ax.set_xlabel(&quot;period (treatment starts at 0)&quot;); ax.set_ylabel(&quot;treated minus control, relative to period -1&quot;); ax.set_title(title)
     plt.show()
 
-## EXPERIMENT 6: pre-trends when the assumption holds ##
+## EXPERIMENT 5: pre-trends when the assumption holds ##
 Y, treated = draw_ev(); e = event_study(Y, treated)
 print(pd.DataFrame(dict(period=periods, coefficient=e[&quot;coef&quot;], se=e[&quot;se&quot;])).round(3).T)
 print(dict(wald=round(e[&quot;wald&quot;], 3), p=round(e[&quot;p&quot;], 4), did=round(e[&quot;did&quot;], 3), se=round(e[&quot;did_se&quot;], 3)))
@@ -1390,26 +1591,28 @@ m = smf.ols(&quot;y ~ treated * C(period, Treatment(reference=-1))&quot;, data=l
 tab = pd.DataFrame(dict(coefficient=m.params, clustered_se=clustered_se(m, long.unit)))
 print(tab[tab.index.str.startswith(&quot;treated:&quot;)].round(3))   # the event-study coefficients and standard errors above, period by period
 
-## EXPERIMENT 7: a trend of its own shows up before the treatment ##
+## EXPERIMENT 6: a trend of its own shows up before the treatment ##
 plot_event(event_study(*draw_ev(own_trend=0.2)), &quot;A trend of 0.2 a period in the treated group&quot;)
 print(sim_ev(own_trend=0.2))            # biased by 4 x 0.2; the test usually catches it
 print(sim_ev(own_trend=0.1))            # biased by 0.4, coverage collapses, and the test catches it about a quarter of the time
 print(sim_ev(own_trend=0.1, n=20))      # a small sample: the test has almost no power
 
-## EXPERIMENT 8: something else happens at the same time ##
+## EXPERIMENT 7: something else happens at the same time ##
 plot_event(event_study(*draw_ev(shock=0.5)), &quot;Another shock of 0.5 when the treatment starts&quot;)
 print(sim_ev(shock=0.5))                # flat pre-trends, a test that rejects 5% of the time, and an estimate centered on 1.5
 
 ###########################################################################
-####  PART 3: FIXED EFFECTS                                            ####
+####  PART 3: FIXED EFFECTS AND RANDOM EFFECTS                         ####
 ###########################################################################
 
-# the DGP: N units over T periods. x = link * a_i + confounder * z_it + within_sd * w_it;  y = 1 + 1 x + 2 a_i + confounder * z_it + e_it
-# a_i is the unit's own level and never changes; z_it changes every period; neither is in the data. The true slope is 1
+# the DGP: N units over T periods.
+# x = link * a_i + sqrt(1 - link^2) * g_i + confounder * z_it + within_sd * w_it;  y = 1 + 1 x + 2 a_i + confounder * z_it + e_it
+# a_i is the unit's own level and never changes; g_i is another fixed difference between units, unrelated to a_i;
+# z_it changes every period. None of the three is in the data. The true slope is 1. link is between -1 and 1
 # x and y are arrays with one row per unit and one column per period
 def draw_fe(N=50, T=4, link=1.0, within_sd=1.0, confounder=0.0):
-    a = rng.standard_normal((N, 1)); z = rng.standard_normal((N, T))
-    x = link * a + confounder * z + within_sd * rng.standard_normal((N, T))
+    a = rng.standard_normal((N, 1)); g = rng.standard_normal((N, 1)); z = rng.standard_normal((N, T))
+    x = link * a + np.sqrt(1 - link ** 2) * g + confounder * z + within_sd * rng.standard_normal((N, T))
     return x, 1 + x + 2 * a + confounder * z + rng.standard_normal((N, T))
 
 def pooled_slope(x, y):                 # least squares over all rows, with its usual standard error
@@ -1427,22 +1630,54 @@ def fd_slope(x, y):                     # first differences: changes on changes,
     dx, dy = np.diff(x, axis=1), np.diff(y, axis=1)
     return (dx * dy).sum() / (dx ** 2).sum()
 
+# random effects with one input on a balanced panel, by maximum likelihood (what a mixed-model routine computes, written out).
+# lam = var(e) / (var(e) + T var(a)) is between 0 and 1. For a given lam the slope combines the within cross-products (W)
+# and the between cross-products (B): at lam = 1 it is pooled least squares, near 0 it is fixed effects.
+# theta = 1 - sqrt(lam) is the share of each unit's average that random effects subtracts
+def re_slope(x, y):
+    N, T = x.shape; n = N * T
+    xt, yt = x - x.mean(axis=1, keepdims=True), y - y.mean(axis=1, keepdims=True)
+    xb, yb = x.mean(axis=1) - x.mean(), y.mean(axis=1) - y.mean()
+    Wxx, Wxy, Wyy = (xt ** 2).sum(), (xt * yt).sum(), (yt ** 2).sum()
+    Bxx, Bxy, Byy = T * (xb ** 2).sum(), T * (xb * yb).sum(), T * (yb ** 2).sum()
+    def at(u):
+        lam = np.exp(u); b = (Wxy + lam * Bxy) / (Wxx + lam * Bxx); Q = Wyy + lam * Byy - b * (Wxy + lam * Bxy)
+        return lam, b, Q, n * np.log(Q / n) - N * u
+    u = minimize_scalar(lambda v: at(v)[3], bounds=(-23, 0), method=&quot;bounded&quot;, options=dict(xatol=1e-10)).x
+    if at(0.0)[3] &lt;= at(u)[3]:
+        u = 0.0                                               # no unit-level variance at all: pooled least squares
+    lam, b, Q, _ = at(u)
+    return b, np.sqrt(Q / n / (Wxx + lam * Bxx)), 1 - np.sqrt(lam)
+
+# the Hausman test for one coefficient: is the gap between fixed and random effects larger than noise?
+def hausman(b_fe, se_fe, b_re, se_re):
+    dv = se_fe ** 2 - se_re ** 2
+    if dv &lt;= 0:
+        return np.nan, np.nan                                 # not defined if the random effects standard error is the larger
+    H = (b_fe - b_re) ** 2 / dv
+    return H, stats.chi2.sf(H, 1)
+
 def sim_fe(R=1000, N=50, T=4, link=1.0, within_sd=1.0, confounder=0.0):
-    out = np.empty((R, 5))
+    out = np.empty((R, 8))
     for r in range(R):
         x, y = draw_fe(N, T, link, within_sd, confounder)
-        out[r] = [*pooled_slope(x, y), *fe_slope(x, y), fd_slope(x, y)]
+        fe, re = fe_slope(x, y), re_slope(x, y)
+        out[r] = [*pooled_slope(x, y), *fe, fd_slope(x, y), re[0], re[1], hausman(fe[0], fe[1], re[0], re[1])[1]]
     return pd.Series(dict(
         pooled=out[:, 0].mean(), pooled_spread=out[:, 0].std(ddof=1), pooled_mean_se=out[:, 1].mean(),
         pooled_coverage=np.mean(np.abs(out[:, 0] - 1) &lt;= stats.t.ppf(0.975, N * T - 2) * out[:, 1]),
         fe=out[:, 2].mean(), fe_spread=out[:, 2].std(ddof=1), fe_mean_se=out[:, 3].mean(),
         fe_coverage=np.mean(np.abs(out[:, 2] - 1) &lt;= stats.t.ppf(0.975, N * T - N - 1) * out[:, 3]),
+        re=out[:, 5].mean(), re_spread=out[:, 5].std(ddof=1), re_mean_se=out[:, 6].mean(),
+        re_coverage=np.mean(np.abs(out[:, 5] - 1) &lt;= stats.norm.ppf(0.975) * out[:, 6]),
+        hausman_rejects=np.mean(out[:, 7] &lt; 0.05),
         fd=out[:, 4].mean(), fd_spread=out[:, 4].std(ddof=1),
-        within_share_of_x=(confounder ** 2 + within_sd ** 2) / (link ** 2 + confounder ** 2 + within_sd ** 2))).round(3)
+        within_share_of_x=(confounder ** 2 + within_sd ** 2) / (1 + confounder ** 2 + within_sd ** 2))).round(3)
 
-## EXPERIMENT 9: the unit as an omitted variable ##
+## EXPERIMENT 8: the unit as an omitted variable ##
 print(sim_fe())             # pooled is centered near 2 and its intervals never cover; fixed effects is centered on 1
-print(sim_fe(link=0))       # when the unit's level is unrelated to x, pooled is unbiased too, and less precise than fixed effects
+print(sim_fe(link=0))       # when the unit's level is unrelated to x, pooled is unbiased too, less precise than fixed effects,
+                            # and its standard error is too small: a unit's rows share a level that the formula ignores
 
 x, y = draw_fe()
 fig, ax = plt.subplots(figsize=(6, 4.5))
@@ -1456,17 +1691,31 @@ for u in range(5):          # five units, each with the fixed-effects slope thro
 ax.set_xlabel(&quot;x&quot;); ax.set_ylabel(&quot;y&quot;); ax.set_title(&quot;Every unit in every period&quot;); ax.legend(frameon=False)
 plt.show()
 
-## EXPERIMENT 10: dummies, or subtracting each unit's average ##
+## EXPERIMENT 9: dummies, or subtracting each unit's average ##
 long = pd.DataFrame(dict(unit=np.repeat(np.arange(50), 4), x=x.ravel(), y=y.ravel()))
 m = smf.ols(&quot;y ~ x + C(unit)&quot;, data=long).fit()           # a dummy for every unit but one: 51 coefficients
 print(round(m.params[&quot;x&quot;], 6), round(m.bse[&quot;x&quot;], 6))
 print(np.round(fe_slope(x, y), 6))                        # the within transformation: the same slope and the same standard error
 
-## EXPERIMENT 11: a confounder that changes over time ##
+## EXPERIMENT 10: a confounder that changes over time ##
 print(sim_fe(confounder=0.7))   # fixed effects is now centered near 1.33: it removes only what is constant within a unit
 
-## EXPERIMENT 12: only the variation within units is used ##
+## EXPERIMENT 11: only the variation within units is used ##
 print(sim_fe(within_sd=0.4))    # still centered on 1, with 2.5 times the spread; pooled is more biased than before
+
+## EXPERIMENT 12: random effects against fixed effects ##
+print(sim_fe()[[&quot;pooled&quot;, &quot;fe&quot;, &quot;re&quot;, &quot;re_spread&quot;, &quot;re_coverage&quot;, &quot;hausman_rejects&quot;]])   # the level follows x: random effects is biased,
+                                                                                          # between pooled and fixed effects; Hausman rejects
+print(sim_fe(link=0)[[&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;, &quot;re_coverage&quot;, &quot;hausman_rejects&quot;]])   # unrelated: unbiased and a little more precise
+print(sim_fe(link=0, within_sd=0.4)[[&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;]])                       # the gain is larger when x moves little within units
+
+# one sample: the function above against statsmodels' mixed model, and the Hausman test
+b_re, se_re, theta = re_slope(x, y); b_fe, se_fe = fe_slope(x, y)
+mm = smf.mixedlm(&quot;y ~ x&quot;, long, groups=long[&quot;unit&quot;]).fit(reml=False, method=[&quot;powell&quot;])
+print(dict(written_out=round(b_re, 5), mixedlm=round(mm.fe_params[&quot;x&quot;], 5), se=round(se_re, 5), theta=round(theta, 4)))
+# statsmodels reports a standard error from the curvature of its likelihood (mm.bse_fe[&quot;x&quot;]); the one used here is the usual
+# generalized least squares formula, which is also what R's lmer reports
+print(np.round(hausman(b_fe, se_fe, b_re, se_re), 5))
 
 ## EXTENSION E1: first differences ##
 x2, y2 = draw_fe(T=2)
@@ -1554,7 +1803,7 @@ for N in (60, 20, 10):
 # with few units the clustered standard error runs a little small, and is still far better than the usual one
 
 ###########################################################################
-####  PART 5: CORRECTION ON DATA: CIGARETTE TAXES                      ####
+####  PART 5: CORRECTION ON DATA: CIGARETTE TAXES AND TRAFFIC DEATHS   ####
 ###########################################################################
 
 # 48 continental US states in 1985 and 1995 (Stock and Watson, as distributed in the R package AER)
@@ -1611,13 +1860,73 @@ ax.plot([1985, 1995], [a.loc[&quot;larger increases&quot;, 1985], a.loc[&quot;la
         label=&quot;the first group, had it changed as the second did&quot;)
 ax.set_xticks([1985, 1995]); ax.set_ylabel(&quot;log packs per person&quot;); ax.set_title(&quot;Cigarette consumption in two groups of states&quot;); ax.legend(frameon=False)
 plt.show()
-# with two years there is no earlier period in which to check that the two groups of states were moving together</code></pre>
+# with two years there is no earlier period in which to check that the two groups of states were moving together
+
+# 48 continental US states, 1982 to 1988: traffic deaths, drinking laws and beer taxes (Stock and Watson, as distributed in the R package AER)
+fat = read_course(&quot;Fatalities.csv&quot;).sort_values([&quot;state&quot;, &quot;year&quot;]).reset_index(drop=True)
+fat[&quot;rate&quot;] = fat.fatal / fat[&quot;pop&quot;] * 1e4                       # traffic deaths per 10,000 people
+fat[&quot;l1820&quot;] = np.log(fat.fatal1820 / fat.pop1820 * 1e4)         # log deaths per 10,000 people aged 18 to 20
+fat[&quot;l2124&quot;] = np.log(fat.fatal2124 / fat.pop2124 * 1e4)         # log deaths per 10,000 people aged 21 to 24: the law does not apply to them
+
+## EXPERIMENT 18: a real event study: the drinking age and traffic deaths ##
+age = fat.pivot(index=&quot;state&quot;, columns=&quot;year&quot;, values=&quot;drinkage&quot;)
+rose = age.diff(axis=1) &gt; 1e-9
+first_rise = rose.idxmax(axis=1).where(rose.any(axis=1), 0).astype(int)   # 0: at 21 in every year
+print(first_rise.value_counts().sort_index())
+
+# event time 0 is the first year a state's drinking age rose. Each state that changed is compared with the 24 states at 21 throughout
+# over the same calendar years, relative to event time -1; the results are averaged over the states that changed.
+# One number per state and event time, so the standard errors are clustered by state
+def event_study_states(outcome, cohorts, ks):
+    Y = fat.pivot(index=&quot;state&quot;, columns=&quot;year&quot;, values=outcome)
+    tr = [s_ for s_ in Y.index if first_rise[s_] in cohorts]; ct = [s_ for s_ in Y.index if first_rise[s_] == 0]
+    w = np.array([np.mean([first_rise[s_] == g for s_ in tr]) for g in cohorts])     # each start year's share of the states that changed
+    D = np.array([[Y.loc[s_, first_rise[s_] + k] - Y.loc[s_, first_rise[s_] - 1] for k in ks] for s_ in tr])
+    M = np.array([[sum(w[j] * (Y.loc[s_, g + k] - Y.loc[s_, g - 1]) for j, g in enumerate(cohorts)) for k in ks] for s_ in ct])
+    nT, nC = len(tr), len(ct); G = nT + nC; ks = np.array(ks)
+    coef = D.mean(axis=0) - M.mean(axis=0)
+    V = (np.cov(D.T, bias=True) / nT + np.cov(M.T, bias=True) / nC) * G / (G - 1)
+    pre = np.where(ks &lt; -1)[0]; W = coef[pre] @ np.linalg.solve(V[np.ix_(pre, pre)], coef[pre])
+    a = np.where(ks &gt;= 0, 1 / (ks &gt;= 0).sum(), -1 / (ks &lt; 0).sum()); did = a @ coef; se = np.sqrt(a @ V @ a); crit = stats.t.ppf(0.975, G - 2)
+    return dict(states={g: [s_.upper() for s_ in tr if first_rise[s_] == g] for g in cohorts},
+                table=pd.DataFrame(dict(year=ks, coefficient=coef, se=np.sqrt(np.diag(V)))).round(3).T,
+                pretrend=dict(wald=round(W, 4), p=round(stats.chi2.sf(W, len(pre)), 4)),
+                did=dict(estimate=round(did, 4), se=round(se, 4), percent=round(100 * (np.exp(did) - 1), 2), p=round(2 * stats.t.sf(abs(did / se), G - 2), 4),
+                         low=round(did - crit * se, 4), high=round(did + crit * se, 4)), coef=coef, se=np.sqrt(np.diag(V)), ks=ks, crit=crit)
+
+e = event_study_states(&quot;l1820&quot;, [1985, 1986], [-3, -2, -1, 0, 1, 2])       # three years before, two after: 13 states
+print(e[&quot;states&quot;]); print(e[&quot;table&quot;]); print(e[&quot;pretrend&quot;]); print(e[&quot;did&quot;])
+fig, ax = plt.subplots(figsize=(6, 4.5))
+for k, c_, s_ in zip(e[&quot;ks&quot;], e[&quot;coef&quot;], e[&quot;se&quot;]):
+    ax.errorbar(k, c_, yerr=e[&quot;crit&quot;] * s_, fmt=&quot;o&quot;, color=&quot;#1F4E79&quot; if k &lt; 0 else &quot;#B45309&quot;, lw=2)
+ax.axhline(0, ls=&quot;--&quot;, color=&quot;gray&quot;); ax.axvline(-0.5, ls=&quot;--&quot;, color=&quot;gray&quot;)
+ax.set_xlabel(&quot;years since the drinking age first rose&quot;); ax.set_ylabel(&quot;treated minus control, relative to year -1&quot;); ax.set_title(&quot;Deaths among people aged 18 to 20&quot;)
+plt.show()
+print(event_study_states(&quot;l1820&quot;, [1985, 1986, 1987], [-3, -2, -1, 0, 1])[&quot;did&quot;])   # three before, one after: 16 states
+print(event_study_states(&quot;l1820&quot;, [1984, 1985, 1986], [-2, -1, 0, 1, 2])[&quot;did&quot;])    # two before, two after: 17 states
+print(event_study_states(&quot;l2124&quot;, [1985, 1986], [-3, -2, -1, 0, 1, 2])[&quot;did&quot;])      # the placebo: ages 21 to 24, first window
+# the estimates agree in sign and differ in size; only one interval excludes zero. Report all three, and name the main one in advance
+
+## EXTENSION E4: random effects on data: the beer tax ##
+def beer(formula):
+    m = smf.ols(formula, data=fat).fit()
+    return dict(coefficient=m.params[&quot;beertax&quot;], usual_se=m.bse[&quot;beertax&quot;], clustered_se=clustered_se(m, fat.state)[&quot;beertax&quot;], r2=m.rsquared)
+tab = pd.DataFrame({&quot;pooled&quot;: beer(&quot;rate ~ beertax&quot;), &quot;state fixed effects&quot;: beer(&quot;rate ~ beertax + C(state)&quot;),
+                    &quot;state and year fixed effects&quot;: beer(&quot;rate ~ beertax + C(state) + C(year)&quot;)}).T
+print(tab.round(3))
+X = fat.pivot(index=&quot;state&quot;, columns=&quot;year&quot;, values=&quot;beertax&quot;).values; Yr = fat.pivot(index=&quot;state&quot;, columns=&quot;year&quot;, values=&quot;rate&quot;).values
+b_re, se_re, theta = re_slope(X, Yr)                                       # random effects: between pooled and fixed effects
+mm = smf.mixedlm(&quot;rate ~ beertax&quot;, fat, groups=fat[&quot;state&quot;]).fit(reml=False, method=[&quot;powell&quot;])
+print(dict(random_effects=round(b_re, 3), se=round(se_re, 3), mixedlm=round(mm.fe_params[&quot;beertax&quot;], 3), theta=round(theta, 4)))
+print(np.round(hausman(tab.loc[&quot;state fixed effects&quot;, &quot;coefficient&quot;], tab.loc[&quot;state fixed effects&quot;, &quot;usual_se&quot;], b_re, se_re), 5))   # rejects
+print(round(((X - X.mean(axis=1, keepdims=True)) ** 2).sum() / ((X - X.mean()) ** 2).sum(), 4))   # the share of the tax's variation that is within states</code></pre>
 </div>
 </div>
 </main>
 
 <script>
 const DATA_CIG={"state":["AL","AR","AZ","CA","CO","CT","DE","FL","GA","IA","ID","IL","IN","KS","KY","LA","MA","MD","ME","MI","MN","MO","MS","MT","NC","ND","NE","NH","NJ","NM","NV","NY","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VA","VT","WA","WI","WV","WY","AL","AR","AZ","CA","CO","CT","DE","FL","GA","IA","ID","IL","IN","KS","KY","LA","MA","MD","ME","MI","MN","MO","MS","MT","NC","ND","NE","NH","NJ","NM","NV","NY","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VA","VT","WA","WI","WV","WY"],"year":[1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1985,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995,1995],"cpi":[1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.07599997520447,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281,1.5239999294281],"population":[3973000,2327000,3184000,26444000,3209000,3201000,618000,11352000,5963000,2830000,994000,11401000,5460000,2428000,3695000,4409000,5881000,4414000,1163000,9077000,4185000,5001000,2588000,822000,6255000,677000,1585000,997000,7566000,1439000,951000,17794000,10736000,3272000,2673000,11772000,967000,3304000,698000,4716000,16275000,1643000,5716000,530000,4401000,4748000,1907000,500000,4262731,2480121,4306908,31493524,3738061,3265293,718265,14185403,7188538,2840860,1165000,11884935,5791819,2586942,3855248,4327978,6062335,5023650,1237438,9659871,4605445,5324610,2690788,868522,7185403,641548,1635142,1145604,7965523,1682417,1525777,18150928,11155493,3265547,3141421,12044780,989203,3699943,728251,5241168,18679706,1976774,6601392,582827,5431024,5137004,1820560,478447],"packs":[116.486282348633,128.534591674805,104.522613525391,100.363037109375,112.963539123535,109.278350830078,143.851135253906,122.181121826172,127.234619140625,113.745582580566,103.018112182617,123.208480834961,137.63737487793,116.680397033691,186.035186767578,127.557266235352,115.677597045898,120.978706359863,128.116943359375,128.004852294922,112.903228759766,130.373931884766,117.040184020996,104.257904052734,155.283767700195,105.465286254883,107.381706237793,197.993988037109,116.521278381348,88.7421798706055,141.955841064453,116.66291809082,127.598739624023,127.139366149902,119.453796386719,117.703025817871,132.781784057617,127.209442138672,106.590255737305,129.834594726562,115.102928161621,68.046257019043,134.009796142578,145.283020019531,96.2281265258789,107.876998901367,112.84740447998,129.399993896484,101.085433959961,111.04296875,71.9541702270508,56.8593063354492,82.5829238891602,79.4721908569336,124.466598510742,93.0745544433594,97.4746246337891,92.4015960693359,74.8497848510742,83.2650756835938,134.258346557617,88.7534408569336,172.64778137207,105.176132202148,76.6206436157227,77.4735488891602,102.469779968262,81.3882522583008,82.9452972412109,122.45027923584,105.582450866699,87.1595687866211,121.538063049316,79.8069686889648,87.2707061767578,156.33674621582,80.3713684082031,64.6688690185547,93.5261154174805,70.8173217773438,111.380104064941,108.680107116699,92.1557464599609,95.6430892944336,92.5998001098633,108.082748413086,97.2192306518555,122.320053100586,73.0793075561523,49.2721977233887,105.386871337891,122.334754943848,65.5309219360352,92.4663467407227,115.568832397461,112.238136291504],"income":[46014968,26210736,43956936,447102816,49466672,60063368,9927301,166919248,78364336,37902896,11577261,176786352,71751616,34784360,42703144,53431900,98328688,74851664,14575292,133728040,63152360,69341920,25678534,9785230,79104656,8672948,21778072,15767469,133549208,17258916,14581495,297728512,153455776,43395580,36205164,170033840,14229156,38536176,8340000,57749668,231003152,19462380,87361632,6887097,64846548,65732720,20852964,7116756,83903280,45995496,88870496,771470144,92946544,104315120,18237436,333525344,159800448,60170928,22868920,304767456,126525008,56626672,74079712,84572688,170051568,135115456,25045934,231594240,113216856,117639672,46241956,16296835,157633568,12243384,36293064,28649564,233208576,31716160,39377292,503163328,255312928,63333300,71209312,285923232,23786644,72050072,14454129,114259984,402096768,37278220,161441792,12448607,129680832,115959680,32611268,10293195],"tax":[32.5000038146973,37.0,31.0,26.0,31.0,42.0,30.0,37.0,28.0,34.0,25.1000003814697,28.0000057220459,26.5,32.0,19.0,32.0,42.0,29.0,36.0,37.0,34.0,29.0000038146973,27.5833320617676,32.0,18.0,34.0,34.0,33.0,41.0,28.0,31.0,37.0000038146973,30.0,34.0,35.0,34.0,39.0,23.0,31.0,29.0,35.25,28.0,18.5000019073486,33.0,39.0,41.0,33.0,24.0,40.5000038146973,55.5,65.3333282470703,61.0,44.0,74.0,48.0,57.9000015258789,36.0,60.0,52.0,68.0000076293945,39.5,48.0,27.0,44.0,75.0,60.0,61.0,99.0,72.0,41.0000038146973,42.0,42.0,29.0,68.0,58.0,49.0,64.0,45.0,59.0,80.0,48.0,47.0,62.0,55.0,80.0,31.0,47.0,37.0,65.0,50.5,26.5000057220459,44.0,80.5,62.0,41.0,36.0],"price":[102.181671142578,101.474998474121,108.578750610352,107.837341308594,94.2666625976562,128.024993896484,102.491661071777,115.290000915527,97.0251693725586,101.842002868652,102.89933013916,104.440254211426,96.1800003051758,98.9229125976562,87.0012512207031,108.393997192383,112.208335876465,91.966667175293,107.047500610352,104.914169311523,113.64966583252,99.3381652832031,105.293334960938,99.2916641235352,84.9679946899414,106.807998657227,104.606666564941,95.5,110.416664123535,102.77799987793,114.188499450684,109.997825622559,100.42374420166,101.468078613281,97.033332824707,109.074005126953,100.941665649414,90.6412506103516,97.0833358764648,101.945503234863,107.379997253418,110.195838928223,91.6153335571289,100.983337402344,129.461090087891,114.590003967285,108.911247253418,93.466667175293,158.371337890625,175.542510986328,198.607498168945,210.504669189453,167.350006103516,218.280502319336,165.600006103516,187.717178344727,156.57307434082,190.889999389648,179.637512207031,198.476165771484,154.533752441406,175.210006713867,145.979675292969,167.795349121094,217.105010986328,186.033752441406,197.230651855469,240.849670410156,220.348663330078,157.230087280273,169.229400634766,156.216674804688,149.994003295898,192.248672485352,182.175003051758,166.641662597656,203.087173461914,176.146240234375,206.599166870117,221.858001708984,165.891250610352,170.134994506836,190.300003051758,176.163162231445,224.459243774414,152.818740844727,168.037994384766,167.067001342773,198.202331542969,180.976257324219,166.661254882812,175.638748168945,239.109344482422,201.381256103516,166.517181396484,158.541656494141],"taxs":[33.3483352661133,37.0,36.1704177856445,32.1040000915527,31.0,51.4833335876465,30.0,42.4900016784668,28.841833114624,37.9169998168945,29.0576667785645,28.9152565002441,31.0799999237061,34.8812484741211,23.1429176330566,36.1689987182617,42.0,29.0,41.0974998474121,37.8308334350586,40.4329986572266,29.8548374176025,33.5433311462402,32.0,21.2679996490479,38.1080017089844,38.0233345031738,33.0,41.0,31.9529991149902,37.4635009765625,37.8811721801758,34.7820816040039,34.826416015625,35.0,40.173999786377,39.0,27.3162498474121,31.0,34.7705001831055,39.3800010681152,34.2374992370605,22.0236682891846,33.0,47.4694175720215,46.4566650390625,38.1862487792969,24.0,41.904670715332,63.8591690063477,74.7908248901367,74.7713317871094,44.0,86.3554992675781,48.0,68.525505065918,37.4314155578613,69.0899963378906,60.5541687011719,79.234504699707,46.8587493896484,56.343334197998,35.2630004882812,50.4536666870117,85.3383331298828,68.8587493896484,72.1640014648438,112.633003234863,86.4153366088867,42.3884201049805,53.0710830688477,42.0,34.7690010070801,78.8820037841797,66.6750030517578,49.0,75.4954986572266,53.3879165649414,72.5158309936523,88.5329971313477,55.8995819091797,55.1016654968262,62.0,64.9714965820312,94.6842498779297,38.2770843505859,53.4630012512207,49.3753318786621,76.2190017700195,59.1179161071777,34.4362564086914,52.3637504577637,96.1426696777344,71.5895843505859,50.4254989624023,36.0]};
+const DATA_FAT={"state":["AL","AL","AL","AL","AL","AL","AL","AZ","AZ","AZ","AZ","AZ","AZ","AZ","AR","AR","AR","AR","AR","AR","AR","CA","CA","CA","CA","CA","CA","CA","CO","CO","CO","CO","CO","CO","CO","CT","CT","CT","CT","CT","CT","CT","DE","DE","DE","DE","DE","DE","DE","FL","FL","FL","FL","FL","FL","FL","GA","GA","GA","GA","GA","GA","GA","ID","ID","ID","ID","ID","ID","ID","IL","IL","IL","IL","IL","IL","IL","IN","IN","IN","IN","IN","IN","IN","IA","IA","IA","IA","IA","IA","IA","KS","KS","KS","KS","KS","KS","KS","KY","KY","KY","KY","KY","KY","KY","LA","LA","LA","LA","LA","LA","LA","ME","ME","ME","ME","ME","ME","ME","MD","MD","MD","MD","MD","MD","MD","MA","MA","MA","MA","MA","MA","MA","MI","MI","MI","MI","MI","MI","MI","MN","MN","MN","MN","MN","MN","MN","MS","MS","MS","MS","MS","MS","MS","MO","MO","MO","MO","MO","MO","MO","MT","MT","MT","MT","MT","MT","MT","NE","NE","NE","NE","NE","NE","NE","NV","NV","NV","NV","NV","NV","NV","NH","NH","NH","NH","NH","NH","NH","NJ","NJ","NJ","NJ","NJ","NJ","NJ","NM","NM","NM","NM","NM","NM","NM","NY","NY","NY","NY","NY","NY","NY","NC","NC","NC","NC","NC","NC","NC","ND","ND","ND","ND","ND","ND","ND","OH","OH","OH","OH","OH","OH","OH","OK","OK","OK","OK","OK","OK","OK","OR","OR","OR","OR","OR","OR","OR","PA","PA","PA","PA","PA","PA","PA","RI","RI","RI","RI","RI","RI","RI","SC","SC","SC","SC","SC","SC","SC","SD","SD","SD","SD","SD","SD","SD","TN","TN","TN","TN","TN","TN","TN","TX","TX","TX","TX","TX","TX","TX","UT","UT","UT","UT","UT","UT","UT","VT","VT","VT","VT","VT","VT","VT","VA","VA","VA","VA","VA","VA","VA","WA","WA","WA","WA","WA","WA","WA","WV","WV","WV","WV","WV","WV","WV","WI","WI","WI","WI","WI","WI","WI","WY","WY","WY","WY","WY","WY","WY"],"year":[1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988,1982,1983,1984,1985,1986,1987,1988],"beertax":[1.53937947750092,1.78899073600769,1.71428561210632,1.65254235267639,1.60990703105927,1.55999994277954,1.50144362449646,0.214797139167786,0.206422030925751,0.296703308820724,0.381355941295624,0.371517032384872,0.360000014305115,0.346487015485764,0.650358021259308,0.67545872926712,0.598901093006134,0.577330529689789,0.562435507774353,0.545000016689301,0.52454286813736,0.107398569583893,0.103211015462875,0.0989011004567146,0.0953389853239059,0.0928792580962181,0.0900000035762787,0.0866217538714409,0.214797139167786,0.206422030925751,0.197802200913429,0.190677970647812,0.185758516192436,0.180000007152557,0.173243507742882,0.224343672394753,0.233563080430031,0.248010993003845,0.239078402519226,0.232910230755806,0.225690007209778,0.217218488454819,0.173031017184258,0.166284397244453,0.159340649843216,0.153601691126823,0.149638801813126,0.144999995827675,0.139557257294655,1.07398569583893,1.17041277885437,1.1868132352829,1.14406788349152,1.11455118656158,1.08000004291534,1.03946101665497,2.72076368331909,2.61467885971069,2.5054943561554,2.41525411605835,2.35294103622437,2.27999997138977,2.19441771507263,0.402744650840759,0.387041300535202,0.370879113674164,0.357521206140518,0.348297208547592,0.337500005960464,0.324831575155258,0.188544154167175,0.181192666292191,0.173626378178596,0.16737288236618,0.163054704666138,0.158000007271767,0.152069300413132,0.30913245677948,0.297079116106033,0.284673631191254,0.274420529603958,0.267340540885925,0.259052991867065,0.249329149723053,0.375894993543625,0.361238539218903,0.346153855323792,0.33368644118309,0.383126944303513,0.427500009536743,0.484926879405975,0.484009563922882,0.465137630701065,0.445714294910431,0.42966103553772,0.41857585310936,0.405600011348724,0.390375375747681,0.215990453958511,0.207568794488907,0.19890108704567,0.191737279295921,0.186790496110916,0.180999994277954,0.174205958843231,0.866348445415497,0.832568824291229,0.797802209854126,0.769067823886871,0.749226033687592,0.726000010967255,0.698748826980591,0.805489301681519,0.774082601070404,0.741758227348328,0.715042412281036,0.749807000160217,0.787500023841858,0.757940351963043,0.241050124168396,0.23165138065815,0.221978023648262,0.213983058929443,0.208462342619896,0.202000007033348,0.194417715072632,0.28639617562294,0.27522936463356,0.263736248016357,0.254237294197083,0.247678011655807,0.239999994635582,0.230991333723068,0.545653939247131,0.524378418922424,0.502481281757355,0.484383463859558,0.471886456012726,0.457257986068726,0.440094321966171,0.346062034368515,0.332568794488907,0.318681299686432,0.307203382253647,0.299277603626251,0.316249996423721,0.320981711149216,1.14594280719757,1.10126149654388,1.05527472496033,1.07663142681122,1.06538701057434,0.960300028324127,0.92425411939621,0.346612185239792,0.333097487688065,0.3191879093647,0.307691752910614,0.299753367900848,0.290461003780365,0.27955824136734,0.346447467803955,0.332939207553864,0.319036245346069,0.319078385829926,0.322081536054611,0.32379999756813,0.322910487651825,0.375894993543625,0.361238539218903,0.346153855323792,0.36943855881691,0.464396268129349,0.466874986886978,0.498075067996979,0.161097854375839,0.199971333146095,0.222527474164963,0.214512705802917,0.208978325128555,0.202500000596046,0.194898948073387,0.483293563127518,0.567660570144653,0.741758227348328,0.715042412281036,0.696594417095184,0.675000011920929,0.649663150310516,0.0894988104701042,0.0860091745853424,0.0824175849556923,0.0794491544365883,0.077399380505085,0.0750000029802322,0.072184793651104,0.241646781563759,0.348337173461914,0.445054948329926,0.429025411605835,0.417956650257111,0.405000001192093,0.389797896146774,0.119331747293472,0.132855504751205,0.135999992489815,0.131101697683334,0.127719298005104,0.123759999871254,0.11911453306675,1.43198096752167,1.37614679336548,1.31868135929108,1.27118647098541,1.23839008808136,1.20000004768372,1.15495669841766,0.429594278335571,0.412844061851501,0.395604401826859,0.381355941295624,0.371517032384872,0.360000014305115,0.346487015485764,0.429594278335571,0.412844061851501,0.395604401826859,0.381355941295624,0.371517032384872,0.360000014305115,0.346487015485764,0.866348445415497,0.832568824291229,0.947390079498291,0.961334764957428,0.936532557010651,0.907500028610229,0.873436033725739,0.225190937519073,0.216410562396049,0.207373633980751,0.199904665350914,0.194747164845467,0.188710004091263,0.181626573204994,0.28639617562294,0.27522936463356,0.263736248016357,0.254237294197083,0.247678011655807,0.239999994635582,0.230991333723068,0.174224346876144,0.167431190609932,0.160439550876617,0.154661014676094,0.150670796632767,0.145999997854233,0.140519723296165,2.06205248832703,1.98165142536163,1.89890110492706,1.83050847053528,1.7832818031311,1.72800004482269,1.66313767433167,0.718377113342285,0.690366983413696,0.661538481712341,0.637711882591248,0.621259033679962,0.609252989292145,0.593364775180817,0.338094264268875,0.324911683797836,0.311343938112259,0.300130277872086,0.29238697886467,0.283322989940643,0.272688150405884,0.433174222707748,0.416284412145615,0.418846160173416,0.461440682411194,0.449535608291626,0.435600012540817,0.419249296188354,0.35684010386467,0.629254579544067,0.877348363399506,0.845748901367188,0.823928773403168,0.798386991024017,0.768418669700623,0.711515486240387,0.683772921562195,0.655219793319702,0.631620764732361,0.615325093269348,0.596249997615814,0.573869109153748,0.758949875831604,0.729357779026031,0.698901057243347,0.673728764057159,0.65634673833847,0.635999977588654,0.612127006053925,0.231758952140808,0.231558486819267,0.221889019012451,0.213897243142128,0.208378747105598,0.201919004321098,0.194339752197266,0.476363956928253,0.45779013633728,0.438673615455627,0.422873914241791,0.411963880062103,0.399192988872528,0.384208858013153,0.173031017184258,0.166284397244453,0.159340649843216,0.153601691126823,0.149638801813126,0.144999995827675,0.139557257294655,0.0536992847919464,0.0516055077314377,0.0494505502283573,0.047669492661953,0.0464396290481091,0.0450000017881393,0.0433108769357204],"drinkage":[19.0,19.0,19.0,19.6700000762939,21.0,21.0,21.0,19.0,19.0,19.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,18.5,19.25,20.0,20.3299999237061,21.0,21.0,21.0,20.0,20.0,21.0,21.0,21.0,21.0,21.0,19.0,19.0,19.0,20.0,21.0,21.0,21.0,19.0,19.0,19.0,19.25,20.25,21.0,21.0,19.0,19.0,19.0,19.0,19.0,20.5,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,19.0,19.0,19.0,19.0,20.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,18.0,18.0,18.0,18.0,18.0,20.5,21.0,20.0,20.0,20.0,20.5,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,20.0,20.0,20.0,20.5,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,19.0,19.0,19.0,19.0,19.6700000762939,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,19.0,19.0,19.0,19.0,19.0,20.3299999237061,21.0,20.0,20.0,20.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,20.0,20.0,20.0,20.0,20.5,21.0,21.0,19.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,19.0,19.0,19.0,19.1599998474121,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,20.0,20.0,20.5,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,19.0,19.0,19.6700000762939,21.0,21.0,21.0,21.0,19.0,19.0,19.0,19.0,19.6700000762939,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,18.0,18.0,18.0,18.0,19.5,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,21.0,18.0,18.5,19.0,19.0,19.6700000762939,21.0,21.0,18.0,18.0,18.5,19.0,19.6700000762939,21.0,21.0,19.0,19.0,19.0,19.0,19.0,19.0,19.5],"fatal":[839.0,930.0,932.0,882.0,1081.0,1110.0,1023.0,724.0,675.0,869.0,893.0,1007.0,937.0,944.0,550.0,557.0,525.0,534.0,603.0,639.0,610.0,4615.0,4573.0,5020.0,4960.0,5253.0,5504.0,5390.0,668.0,646.0,608.0,579.0,603.0,591.0,497.0,515.0,438.0,469.0,448.0,450.0,449.0,484.0,122.0,110.0,130.0,104.0,136.0,146.0,160.0,2653.0,2686.0,2814.0,2832.0,2830.0,2839.0,3078.0,1229.0,1296.0,1410.0,1361.0,1530.0,1599.0,1653.0,256.0,263.0,242.0,255.0,258.0,262.0,257.0,1651.0,1526.0,1547.0,1534.0,1596.0,1660.0,1837.0,961.0,1016.0,925.0,974.0,1038.0,1055.0,1101.0,480.0,514.0,420.0,474.0,441.0,491.0,557.0,498.0,411.0,510.0,486.0,500.0,491.0,483.0,822.0,778.0,754.0,712.0,805.0,844.0,838.0,1091.0,933.0,961.0,931.0,932.0,827.0,925.0,166.0,224.0,232.0,206.0,214.0,232.0,255.0,640.0,656.0,643.0,729.0,784.0,814.0,782.0,659.0,651.0,666.0,742.0,752.0,689.0,725.0,1392.0,1314.0,1531.0,1545.0,1605.0,1597.0,1704.0,571.0,555.0,582.0,608.0,571.0,530.0,612.0,730.0,715.0,679.0,662.0,771.0,756.0,722.0,890.0,911.0,967.0,931.0,1129.0,1044.0,1103.0,254.0,286.0,238.0,223.0,222.0,234.0,198.0,261.0,255.0,285.0,237.0,290.0,297.0,261.0,280.0,253.0,249.0,259.0,233.0,262.0,286.0,173.0,191.0,192.0,191.0,172.0,179.0,166.0,1061.0,932.0,922.0,964.0,1039.0,1023.0,1051.0,577.0,531.0,497.0,535.0,499.0,568.0,487.0,2162.0,2077.0,2060.0,2006.0,2122.0,2333.0,2255.0,1303.0,1234.0,1450.0,1482.0,1647.0,1584.0,1573.0,148.0,116.0,100.0,90.0,100.0,101.0,104.0,1607.0,1582.0,1646.0,1646.0,1673.0,1772.0,1763.0,1054.0,848.0,797.0,744.0,699.0,597.0,634.0,518.0,550.0,572.0,559.0,619.0,620.0,677.0,1819.0,1721.0,1727.0,1771.0,1894.0,1987.0,1931.0,105.0,100.0,79.0,109.0,124.0,113.0,125.0,730.0,844.0,916.0,951.0,1059.0,1086.0,1034.0,148.0,175.0,143.0,130.0,134.0,134.0,147.0,1055.0,1037.0,1095.0,1101.0,1230.0,1248.0,1266.0,4213.0,3823.0,3912.0,3678.0,3567.0,3261.0,3393.0,295.0,283.0,315.0,303.0,313.0,296.0,297.0,107.0,94.0,114.0,115.0,109.0,119.0,129.0,881.0,901.0,1013.0,976.0,1126.0,1021.0,1071.0,748.0,698.0,746.0,744.0,703.0,780.0,778.0,450.0,425.0,438.0,420.0,440.0,471.0,460.0,770.0,725.0,822.0,744.0,747.0,797.0,807.0,201.0,173.0,157.0,152.0,168.0,129.0,155.0],"pop":[3942002.25,3960008.0,3988991.75,4021007.75,4049993.75,4082999.0,4101992.25,2896996.5,2977004.25,3071995.75,3186998.0,3278998.0,3385996.25,3488995.0,2306998.5,2324999.0,2346001.75,2359001.0,2371000.5,2387999.5,2395002.75,24785976.0,25311062.0,25795048.0,26365028.0,27001048.0,27663018.0,28314028.0,3071998.75,3149007.5,3189993.5,3231008.75,3265991.5,3296004.5,3301009.75,3126992.5,3140010.0,3154998.75,3173996.0,3193006.5,3210996.0,3233003.25,600001.0,606000.5,614001.125,621998.375,632999.75,644000.1875,660000.6875,10478007.0,10753980.0,11049985.0,11366008.0,11694022.0,12022987.0,12334992.0,5650990.5,5732991.0,5841993.0,5976008.0,6099991.5,6222007.5,6342008.0,977998.8125,988001.25,999001.0,1005001.3125,1002000.125,998000.25,1003001.1875,11478031.0,11490963.0,11521990.0,11534962.0,11550988.0,11581988.0,11614013.0,5483000.5,5473990.5,5491993.5,5499003.5,5503011.0,5531002.5,5556004.5,2906994.5,2904004.0,2902998.5,2884001.0,2849997.0,2834005.75,2834000.0,2407995.75,2426998.0,2440004.5,2450004.25,2458996.25,2475996.5,2495002.25,3694000.25,3713993.75,3720003.25,3725993.0,3726006.75,3726993.25,3726995.5,4383004.5,4440996.5,4460990.5,4481002.5,4499003.0,4461011.0,4407994.5,1135998.125,1145001.125,1156000.25,1163999.625,1171999.125,1186998.375,1205001.5,4272990.5,4300990.5,4349002.0,4391989.5,4461009.0,4534996.0,4621995.5,5746976.0,5766011.5,5798010.0,5821982.0,5833979.5,5855010.0,5888994.0,9116988.0,9054014.0,9057993.0,9088021.0,9138998.0,9199998.0,9239979.0,4133009.0,4145008.0,4163000.75,4192987.75,4212996.0,4246012.5,4307008.0,2566996.75,2582999.25,2597999.0,2612996.5,2624002.0,2625000.0,2619995.5,4942001.0,4963009.0,5001008.5,5029007.0,5064006.5,5102988.5,5140992.5,804999.8125,816000.4375,822999.75,825999.3125,816999.5,808999.9375,804999.1875,1589999.375,1596004.25,1605000.875,1605995.625,1597998.75,1593997.5,1602003.375,877998.9375,897000.875,916998.6875,936001.3125,967001.5625,1006999.0625,1054001.0,948002.3125,958999.0625,978000.0625,997998.75,1027000.5,1057001.375,1085002.875,7430023.5,7468008.5,7517019.5,7561970.5,7625017.0,7672001.5,7721014.5,1367998.75,1401998.75,1426001.375,1449998.125,1479000.625,1499998.625,1506998.0,17586958.0,17685024.0,17746076.0,17783058.0,17794996.0,17824944.0,17909050.0,6016002.5,6076991.5,6165988.5,6255012.0,6331011.5,6413007.0,6489006.5,672000.3125,680998.9375,687001.9375,684999.25,679001.875,671998.3125,667000.1875,10774027.0,10738019.0,10739989.0,10743985.0,10747990.0,10783968.0,10854976.0,3230998.0,3310999.5,3310007.0,3301003.5,3305996.25,3272003.75,3242005.0,2669002.5,2659999.0,2675998.25,2686996.25,2701994.75,2724005.5,2767003.5,11879029.0,11891025.0,11886981.0,11852972.0,11893997.0,11936013.0,12001019.0,953999.0625,955995.5,961995.125,968002.6875,975003.75,986003.9375,993001.375,3226006.0,3257995.5,3301995.75,3347000.75,3380999.25,3425003.0,3469996.5,694001.5625,698999.0625,704999.5625,707999.3125,707998.3125,708998.5,713000.375,4665004.0,4688997.5,4726000.0,4762007.5,4800000.0,4854992.0,4895005.0,15374004.0,15816016.0,16083013.0,16370022.0,16688968.0,16789028.0,16840966.0,1558002.625,1595004.25,1623000.25,1644995.75,1663999.75,1680004.5,1689996.625,520000.59375,524998.875,530000.8125,535000.6875,540999.3125,548000.6875,556999.625,5488994.0,5558983.0,5636012.5,5706000.5,5795013.0,5903986.5,6014995.5,4278001.5,4305001.0,4348992.0,4408993.5,4463010.5,4537997.0,4647995.0,1960997.875,1963003.25,1951002.125,1936001.25,1917002.5,1896998.25,1875996.625,4745997.0,4747001.5,4761987.5,4774985.5,4783004.0,4806996.5,4855011.5,509999.5625,516000.46875,512999.8125,508999.5625,506999.9375,490000.53125,478999.71875],"fatal1820":[99.0,108.0,103.0,100.0,120.0,127.0,105.0,81.0,83.0,118.0,100.0,104.0,99.0,100.0,62.0,65.0,72.0,56.0,66.0,72.0,61.0,567.0,513.0,593.0,545.0,571.0,601.0,583.0,91.0,68.0,71.0,58.0,76.0,54.0,44.0,86.0,61.0,65.0,53.0,56.0,42.0,57.0,24.0,9.0,15.0,10.0,18.0,9.0,19.0,259.0,274.0,270.0,239.0,263.0,227.0,278.0,131.0,141.0,167.0,151.0,153.0,134.0,171.0,38.0,38.0,26.0,38.0,31.0,34.0,30.0,203.0,187.0,179.0,162.0,178.0,173.0,210.0,127.0,130.0,102.0,109.0,119.0,99.0,132.0,59.0,77.0,62.0,71.0,65.0,55.0,63.0,56.0,59.0,60.0,61.0,63.0,62.0,59.0,113.0,92.0,87.0,84.0,89.0,87.0,93.0,155.0,117.0,119.0,118.0,108.0,82.0,108.0,26.0,30.0,39.0,31.0,22.0,34.0,28.0,90.0,69.0,62.0,90.0,75.0,90.0,80.0,92.0,85.0,101.0,103.0,80.0,94.0,92.0,178.0,163.0,174.0,168.0,176.0,169.0,176.0,65.0,76.0,93.0,74.0,89.0,55.0,81.0,81.0,76.0,82.0,72.0,85.0,85.0,72.0,120.0,102.0,131.0,105.0,138.0,98.0,129.0,38.0,31.0,41.0,20.0,30.0,26.0,13.0,34.0,38.0,27.0,28.0,40.0,35.0,33.0,39.0,32.0,24.0,20.0,30.0,22.0,24.0,26.0,35.0,24.0,21.0,26.0,16.0,28.0,143.0,109.0,98.0,103.0,95.0,98.0,112.0,66.0,59.0,45.0,63.0,59.0,53.0,45.0,288.0,269.0,241.0,202.0,232.0,235.0,227.0,169.0,143.0,150.0,172.0,174.0,154.0,161.0,27.0,9.0,12.0,12.0,9.0,10.0,12.0,221.0,201.0,217.0,207.0,205.0,204.0,215.0,130.0,88.0,79.0,82.0,59.0,55.0,73.0,66.0,64.0,62.0,53.0,60.0,73.0,83.0,216.0,211.0,186.0,178.0,213.0,202.0,215.0,18.0,12.0,10.0,13.0,17.0,15.0,13.0,77.0,88.0,82.0,111.0,95.0,131.0,115.0,15.0,12.0,17.0,7.0,14.0,15.0,16.0,154.0,153.0,151.0,117.0,158.0,150.0,173.0,526.0,471.0,455.0,388.0,420.0,385.0,404.0,35.0,29.0,38.0,25.0,36.0,35.0,23.0,27.0,19.0,23.0,14.0,14.0,18.0,19.0,125.0,137.0,127.0,109.0,149.0,124.0,118.0,107.0,92.0,87.0,77.0,83.0,83.0,98.0,58.0,56.0,55.0,47.0,53.0,51.0,52.0,126.0,120.0,126.0,101.0,95.0,82.0,102.0,28.0,22.0,20.0,20.0,25.0,19.0,23.0],"pop1820":[221553.4375,219125.46875,216724.09375,214349.03125,212000.0,208998.453125,193000.515625,156378.703125,157521.4375,158672.53125,159832.03125,161000.0,162000.296875,157000.65625,121269.5,120698.1015625,120129.390625,119563.3671875,119000.0,117000.875,109999.1015625,1321004.375,1309863.125,1298815.875,1287861.75,1277000.0,1268012.75,1227988.875,169956.84375,167671.96875,165417.8125,163193.953125,161000.0,156999.5625,149001.015625,162300.140625,160443.484375,158608.078125,156793.65625,155000.0,150000.0,143000.5,36772.8984375,36059.1640625,35359.27734375,34672.9765625,34000.0,33999.47265625,30000.15625,492108.40625,497250.15625,502445.65625,507695.375,513000.0,512994.34375,492000.59375,323855.625,324141.34375,324427.3125,324713.53125,325000.0,324000.1875,307001.8125,52247.95703125,51676.6640625,51111.6171875,50552.75390625,50000.0,48000.2265625,46999.83984375,618339.0,605350.75,592635.25,580186.875,568000.0,552998.3125,517994.125,310440.28125,303874.875,297448.28125,291157.625,285000.0,278998.96875,260001.171875,159388.625,155393.765625,151499.046875,147701.9375,144000.0,138000.25,125999.9921875,134654.734375,131373.015625,128171.28125,125047.578125,122000.0,118000.8359375,110000.7421875,208284.1875,205142.796875,202048.765625,199001.40625,196000.0,192002.109375,178000.65625,251680.296875,248966.65625,246282.265625,243626.8125,241000.0,230998.921875,208998.5625,62254.05859375,61682.7265625,61116.63671875,60555.7421875,60000.0,59000.12109375,55999.99609375,234008.0625,231722.796875,229459.84375,227218.984375,225000.0,221997.484375,214001.015625,332032.375,325323.6875,318750.5625,312310.21875,306000.0,295997.75,273997.09375,517776.75,505932.3125,494358.8125,483050.0625,472000.0,463001.03125,442000.0625,231810.09375,226957.3125,222206.109375,217554.359375,213000.0,206000.21875,192002.265625,150960.09375,149960.171875,148966.890625,147980.171875,147000.0,143999.453125,130999.59375,270439.0,265442.46875,260538.265625,255724.671875,251000.0,245000.0,225998.609375,42323.12109375,41466.6953125,40627.59765625,39805.484375,39000.0,37000.140625,34000.26171875,87722.625,85724.75,83772.375,81864.4609375,80000.0,76999.2265625,70999.8046875,42000.0,42000.0,42000.0,42000.0,42000.0,42999.828125,40999.7109375,54426.32421875,54569.18359375,54712.41015625,54856.01953125,55000.0,54999.83203125,50999.9609375,372372.8125,370515.75,368667.96875,366829.40625,364999.96875,354995.3125,343000.65625,77136.4921875,76850.78125,76566.140625,76282.546875,76000.0,73999.609375,69999.6875,922604.5625,910465.9375,898487.0,886665.75,875000.0,848988.375,802999.8125,355732.28125,353018.3125,350325.0625,347652.3125,345000.0,341002.1875,316997.78125,38843.15234375,37844.5078125,36871.5390625,35923.5859375,35000.0,33000.03125,30000.0,582422.0,568580.875,555068.6875,541877.625,529000.0,518003.15625,494003.03125,170964.765625,169964.84375,168970.75,167982.484375,167000.0,160000.0,148000.96875,128896.9921875,126612.7421875,124368.9609375,122164.953125,119999.9921875,118000.78125,117000.28125,629687.375,617411.125,605374.3125,593572.125,582000.0,566000.75,530000.5,55891.45703125,54892.109375,53910.625,52946.6953125,52000.0,50999.9375,45999.953125,195651.40625,194222.984375,192805.0,191397.375,189999.984375,186999.9375,170999.90625,39847.15625,38848.44140625,37874.76171875,36925.484375,36000.0,35000.03515625,31999.998046875,255683.078125,252969.421875,250284.546875,247628.171875,244999.984375,241999.890625,224999.96875,842419.25,843562.0625,844706.5,845852.5,847000.0625,829991.8125,778000.375,87822.1015625,87107.9140625,86399.53125,85696.90625,85000.0,83999.328125,83999.8515625,32127.525390625,31841.85546875,31558.728515625,31278.115234375,31000.0,29999.998046875,28000.05859375,315716.34375,313002.46875,310311.90625,307644.5,304999.96875,303000.6875,293000.28125,219551.96875,217124.0,214722.875,212348.3125,210000.0,206998.03125,206999.984375,100136.3046875,98565.65625,97019.6484375,95497.890625,94000.0,91999.640625,87000.1640625,269586.125,264019.53125,258567.890625,253228.8125,247999.984375,239997.65625,219998.28125,25670.91015625,25242.580078125,24821.3984375,24407.244140625,23999.998046875,22999.916015625,20999.962890625],"fatal2124":[120.0,124.0,118.0,114.0,119.0,138.0,123.0,96.0,80.0,123.0,121.0,130.0,121.0,116.0,61.0,73.0,67.0,57.0,78.0,65.0,69.0,758.0,702.0,770.0,762.0,757.0,717.0,702.0,100.0,98.0,101.0,100.0,101.0,59.0,69.0,96.0,87.0,81.0,64.0,63.0,69.0,76.0,23.0,18.0,17.0,21.0,22.0,24.0,20.0,350.0,317.0,344.0,341.0,347.0,326.0,382.0,161.0,160.0,168.0,163.0,183.0,190.0,170.0,32.0,36.0,33.0,27.0,32.0,34.0,30.0,224.0,195.0,231.0,232.0,238.0,225.0,225.0,141.0,146.0,137.0,157.0,142.0,118.0,141.0,66.0,75.0,56.0,76.0,51.0,56.0,73.0,77.0,64.0,68.0,67.0,59.0,66.0,52.0,119.0,101.0,107.0,92.0,105.0,106.0,106.0,175.0,142.0,152.0,134.0,141.0,127.0,110.0,19.0,43.0,22.0,22.0,41.0,26.0,29.0,92.0,102.0,109.0,123.0,132.0,118.0,100.0,109.0,109.0,119.0,101.0,109.0,80.0,86.0,169.0,179.0,196.0,179.0,189.0,180.0,192.0,96.0,82.0,75.0,74.0,63.0,63.0,79.0,102.0,95.0,76.0,101.0,91.0,95.0,84.0,122.0,112.0,138.0,130.0,153.0,125.0,150.0,51.0,49.0,24.0,27.0,24.0,35.0,20.0,31.0,42.0,37.0,28.0,46.0,37.0,23.0,50.0,27.0,32.0,38.0,32.0,30.0,42.0,30.0,26.0,36.0,36.0,17.0,28.0,28.0,147.0,138.0,121.0,119.0,128.0,123.0,137.0,91.0,66.0,85.0,79.0,69.0,78.0,57.0,298.0,248.0,246.0,263.0,257.0,304.0,281.0,175.0,177.0,213.0,234.0,228.0,228.0,186.0,23.0,24.0,17.0,15.0,12.0,13.0,19.0,223.0,231.0,226.0,218.0,285.0,229.0,204.0,164.0,103.0,89.0,84.0,97.0,65.0,76.0,64.0,79.0,83.0,79.0,69.0,74.0,68.0,282.0,253.0,236.0,261.0,263.0,265.0,245.0,18.0,16.0,16.0,28.0,14.0,24.0,13.0,101.0,131.0,130.0,144.0,153.0,141.0,133.0,27.0,22.0,24.0,22.0,20.0,17.0,18.0,143.0,141.0,165.0,177.0,175.0,152.0,156.0,632.0,592.0,600.0,523.0,485.0,437.0,432.0,42.0,27.0,34.0,43.0,33.0,32.0,31.0,14.0,21.0,15.0,16.0,19.0,22.0,15.0,117.0,124.0,175.0,149.0,162.0,144.0,160.0,100.0,97.0,123.0,103.0,91.0,99.0,94.0,76.0,58.0,62.0,56.0,57.0,57.0,55.0,133.0,114.0,122.0,112.0,110.0,108.0,119.0,26.0,20.0,28.0,24.0,25.0,12.0,19.0],"pop2124":[290000.0625,290000.15625,288000.15625,284000.3125,263000.28125,258999.765625,262999.78125,217999.984375,218999.890625,219999.96875,220000.0,210999.90625,211999.90625,218000.046875,157000.015625,159000.171875,162000.09375,161000.125,145000.015625,142000.140625,145999.921875,1892998.125,1886001.75,1873999.125,1854998.5,1766998.875,1753999.75,1770000.75,246000.046875,243000.109375,239000.078125,232999.765625,220999.796875,216000.109375,208999.71875,216000.203125,215999.875,216000.0,216000.21875,200000.0,194000.0625,201999.796875,47999.96484375,48000.0,47000.015625,46999.94921875,41000.02734375,40999.9921875,45000.04296875,687999.9375,701000.1875,713000.6875,718999.75,670999.5,670000.25,698999.9375,420999.78125,427000.3125,432999.75,439000.46875,411999.78125,411000.09375,425000.0,69000.015625,69000.015625,68000.015625,64999.94140625,62999.94140625,61000.00390625,56999.9765625,839999.0,827000.0625,816000.625,796998.875,741999.3125,723000.75,730998.875,412000.03125,404999.78125,399000.46875,388000.1875,358000.03125,351000.34375,357999.75,215999.6875,211999.75,207000.3125,198000.203125,176999.75,169999.875,174000.09375,185000.09375,182000.1875,176999.90625,168999.875,156000.046875,151999.84375,152000.125,276999.90625,276999.96875,273999.96875,269000.34375,246000.15625,239999.8125,245000.03125,345000.25,343000.125,338000.09375,329999.6875,302999.6875,290000.0,295000.28125,80000.0,81000.03125,80999.9765625,80000.0,74000.0078125,72000.0234375,77000.078125,310000.1875,312000.0625,314999.78125,315999.59375,293999.75,289000.34375,309999.65625,445999.3125,440999.15625,435000.34375,426000.375,386000.5625,373000.375,398000.71875,685000.875,666999.5,656001.0625,642999.0625,613999.1875,603000.9375,599000.4375,313000.28125,309000.21875,303999.4375,293999.625,267999.5625,259000.25,269000.28125,191999.984375,193999.890625,194999.796875,191999.875,171999.9375,167000.078125,173000.046875,356999.6875,354999.9375,352000.40625,343999.96875,311000.25,304000.15625,313000.15625,58000.0234375,57999.96875,56999.94921875,55999.984375,50000.0,47999.9765625,45999.9609375,119001.9140625,117001.421875,114999.6953125,111000.9921875,100999.0078125,97000.8359375,99001.375,64000.0,64000.7578125,64999.69921875,64999.48828125,61999.8828125,62000.12109375,66000.375,70999.1953125,70999.453125,71000.3125,71000.3125,65998.9140625,66000.3828125,71999.7890625,489005.6875,492998.0,500000.0,502003.78125,466999.875,454999.4375,477002.90625,101999.984375,104000.0625,104999.9765625,104000.0546875,96000.0,94000.0234375,93999.9921875,1218998.375,1224999.875,1224002.375,1214001.125,1108002.125,1074000.0,1138998.375,470999.84375,469999.6875,466999.78125,459999.65625,426999.84375,420999.78125,428000.4375,54999.9765625,54000.05078125,52999.953125,49999.99609375,44999.9453125,42999.94140625,41999.99609375,783999.375,765998.9375,751000.1875,732000.5,691999.5,677000.0625,670999.6875,241999.984375,245000.09375,238999.96875,230000.234375,210999.84375,203000.03125,198000.203125,182999.890625,178000.09375,174000.1875,168999.859375,165999.859375,162000.046875,158999.984375,846000.8125,833001.375,815999.125,792999.6875,735000.25,715999.5,732999.625,74000.0703125,74000.078125,72000.0703125,70000.0,63000.0625,60999.94140625,65000.0,259999.6875,258999.765625,261000.15625,254999.953125,231999.90625,228999.828125,237000.1875,53000.0,51999.9921875,52000.05078125,48999.95703125,43000.02734375,41999.9921875,42999.96484375,341999.71875,339999.90625,338999.78125,335000.15625,307999.90625,304999.78125,310999.8125,1186999.25,1196000.75,1188999.375,1175001.0,1122999.75,1100999.75,1066000.75,129000.15625,127000.2578125,125000.0,122000.0078125,121000.125,119999.8515625,111000.1171875,42000.0390625,41999.99609375,40999.9609375,40999.98828125,35000.01171875,35000.0234375,37999.984375,425999.84375,427000.1875,427999.5,425000.28125,401000.03125,399000.28125,416000.40625,314001.3125,307995.1875,300998.4375,295002.125,288999.0,284998.71875,278997.96875,138001.15625,134999.890625,131999.15625,127999.9921875,122000.8125,119000.3984375,115000.2109375,362003.25,356997.46875,350998.3125,340995.59375,305997.53125,296003.9375,310000.78125,40000.0,40000.0,36999.83984375,35000.21875,34999.7890625,32999.671875,30000.15625]};
 
 /* ===== core computations for the Unit E3 activity (browser + node) ===== */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -1739,18 +2048,37 @@ function eventStudy(Y,group,G){const T=EV.T,ref=EV.ref,coef=[],se=[],means={T:ne
   return{coef,se,means,dd:diffMeans(dd,group),pre:{W,df:3,p:chi2Upper(W,3)}};}
 
 /* ---------- Part 4: an input that follows each unit's own unobserved level ----------
-   x_it = c a_i + omega z_it + w_it;   y_it = 1 + 1 x_it + 2 a_i + omega z_it + e_it.   a_i never changes; z_it changes every period */
+   x_it = c a_i + sqrt(1 - c^2) g_i + omega z_it + sw w_it;   y_it = 1 + 1 x_it + 2 a_i + omega z_it + e_it.   a_i and g_i never change; z_it changes
+   every period. The unit-level part of x has variance 1 at every c, and c is its correlation with a_i. g_i has its own random stream, so settings
+   with c = 1 or -1 draw exactly the samples they drew before g_i was added */
 const FE={beta:1,theta:2};
-function drawFE(P,rng){const N=P.N,T=P.T,x=new Float64Array(N*T),y=new Float64Array(N*T),a=new Float64Array(N);
-  for(let i=0;i<N;i++){a[i]=rng.norm();for(let t=0;t<T;t++){const z=rng.norm(),xx=P.c*a[i]+P.omega*z+P.sw*rng.norm();x[i*T+t]=xx;y[i*T+t]=1+FE.beta*xx+FE.theta*a[i]+P.omega*z+rng.norm();}}return{x,y,a};}
+function drawFE(P,rng,rng2){const N=P.N,T=P.T,x=new Float64Array(N*T),y=new Float64Array(N*T),a=new Float64Array(N);const q=Math.sqrt(Math.max(0,1-P.c*P.c));
+  for(let i=0;i<N;i++){a[i]=rng.norm();const g=q>0?rng2.norm():0;for(let t=0;t<T;t++){const z=rng.norm(),xx=P.c*a[i]+q*g+P.omega*z+P.sw*rng.norm();x[i*T+t]=xx;y[i*T+t]=1+FE.beta*xx+FE.theta*a[i]+P.omega*z+rng.norm();}}return{x,y,a};}
 function fdSlope(x,y,N,T){const dx=new Float64Array(N*(T-1)),dy=new Float64Array(N*(T-1));for(let i=0;i<N;i++)for(let t=1;t<T;t++){dx[i*(T-1)+t-1]=x[i*T+t]-x[i*T+t-1];dy[i*(T-1)+t-1]=y[i*T+t]-y[i*T+t-1];}let a=0,b=0;for(let j=0;j<dx.length;j++){a+=dx[j]*dy[j];b+=dx[j]*dx[j];}return a/b;}   /* no constant: there is no period effect in this DGP */
-function simFE(P,seed){const rng=makeRng(seed),R=P.R,N=P.N,T=P.T;const PO=new Float64Array(R),FX=new Float64Array(R),FD=new Float64Array(R),PSE=new Float64Array(R),FSE=new Float64Array(R);let cP=0,cF=0,first=null;
-  for(let r=0;r<R;r++){const d=drawFE(P,rng),po=ols([d.x],d.y),fe=feSlope(d.x,d.y,N,T,false);PO[r]=po.b[1];PSE[r]=po.se[1];FX[r]=fe.b;FSE[r]=fe.se;FD[r]=fdSlope(d.x,d.y,N,T);
-    if(Math.abs(po.b[1]-FE.beta)<=tCrit(po.df)*po.se[1])cP++;if(Math.abs(fe.b-FE.beta)<=tCrit(fe.df)*fe.se)cF++;
+/* random effects: a random intercept for every unit, fitted by maximum likelihood on a balanced panel (R: lme4::lmer(REML = FALSE)).
+   lam = var(e) / (var(e) + T var(a)) lies between 0 and 1: at 1 the fit is pooled least squares, near 0 it is fixed effects.
+   For a given lam the slopes are (W + lam B)^-1 (Wy + lam By), with W the within and B the between cross-products (B times T) */
+function reFit(cols,y,N,T){const k=cols.length,n=N*T;const xt=cols.map(c=>demean(c,N,T,false)),yt=demean(y,N,T,false);
+  const um=v=>{const m=new Float64Array(N);let g=0;for(let i=0;i<N;i++){for(let t=0;t<T;t++)m[i]+=v[i*T+t]/T;g+=m[i]/N;}for(let i=0;i<N;i++)m[i]-=g;return m;};
+  const dotp=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;};const xb=cols.map(um),yb=um(y);
+  const Wxx=xt.map(a=>xt.map(b=>dotp(a,b))),Wxy=xt.map(a=>dotp(a,yt)),Wyy=dotp(yt,yt),Bxx=xb.map(a=>xb.map(b=>T*dotp(a,b))),Bxy=xb.map(a=>T*dotp(a,yb)),Byy=T*dotp(yb,yb);
+  const at=u=>{const lam=Math.exp(u),A=Wxx.map((r,i)=>r.map((v,j)=>v+lam*Bxx[i][j])),Ai=k===1?[[1/A[0][0]]]:invSym(A),rhs=Wxy.map((v,i)=>v+lam*Bxy[i]);
+    const b=Ai.map(r=>{let s=0;for(let j=0;j<k;j++)s+=r[j]*rhs[j];return s;});let Q=Wyy+lam*Byy;for(let i=0;i<k;i++)Q-=b[i]*rhs[i];return{lam,b,Ai,Q,dev:n*Math.log(Q/n)-N*u};};
+  /* minimize the deviance over u = log(lam) in [-23, 0]: a coarse scan, then golden section around the best point */
+  const LO=-23,M=46;let best=0,bd=Infinity;for(let j=0;j<=M;j++){const dv=at(LO*(1-j/M)).dev;if(dv<bd){bd=dv;best=j;}}
+  let lo=LO*(1-Math.max(best-1,0)/M),hi=LO*(1-Math.min(best+1,M)/M);const gr=(Math.sqrt(5)-1)/2;let c1=hi-gr*(hi-lo),c2=lo+gr*(hi-lo),f1=at(c1).dev,f2=at(c2).dev;
+  for(let it=0;it<90&&hi-lo>1e-13;it++){if(f1<f2){hi=c2;c2=c1;f2=f1;c1=hi-gr*(hi-lo);f1=at(c1).dev;}else{lo=c1;c1=c2;f1=f2;c2=lo+gr*(hi-lo);f2=at(c2).dev;}}
+  let r=at((lo+hi)/2);const edge=at(0);if(edge.dev<=r.dev)r=edge;const s2=r.Q/n;
+  return{b:r.b,se:r.b.map((v,j)=>Math.sqrt(s2*r.Ai[j][j])),lam:r.lam,theta:1-Math.sqrt(r.lam),s2e:s2,s2a:s2*(1/r.lam-1)/T,dev:r.dev};}
+/* the Hausman test for one coefficient: fixed effects against random effects */
+function hausman(bFE,seFE,bRE,seRE){const dv=seFE*seFE-seRE*seRE;if(!(dv>0))return{H:NaN,p:NaN};const H=(bFE-bRE)*(bFE-bRE)/dv;return{H,p:chi2Upper(H,1)};}
+function simFE(P,seed){const rng=makeRng(seed),rng2=makeRng(seed+7919),R=P.R,N=P.N,T=P.T;const PO=new Float64Array(R),FX=new Float64Array(R),FD=new Float64Array(R),RX=new Float64Array(R),PSE=new Float64Array(R),FSE=new Float64Array(R),RSE=new Float64Array(R);let cP=0,cF=0,cR=0,hR=0,lamSum=0,first=null;
+  for(let r=0;r<R;r++){const d=drawFE(P,rng,rng2),po=ols([d.x],d.y),fe=feSlope(d.x,d.y,N,T,false),re=reFit([d.x],d.y,N,T),hs=hausman(fe.b,fe.se,re.b[0],re.se[0]);PO[r]=po.b[1];PSE[r]=po.se[1];FX[r]=fe.b;FSE[r]=fe.se;FD[r]=fdSlope(d.x,d.y,N,T);RX[r]=re.b[0];RSE[r]=re.se[0];lamSum+=re.theta;
+    if(Math.abs(po.b[1]-FE.beta)<=tCrit(po.df)*po.se[1])cP++;if(Math.abs(fe.b-FE.beta)<=tCrit(fe.df)*fe.se)cF++;if(Math.abs(re.b[0]-FE.beta)<=1.959964*re.se[0])cR++;if(hs.p<0.05)hR++;
     if(r===0){/* the same slope from a regression with a dummy for every unit but one */
-      const cols=[d.x];for(let i=1;i<N;i++){const c=new Float64Array(N*T);for(let t=0;t<T;t++)c[i*T+t]=1;cols.push(c);}const dm=ols(cols,d.y);first={d,po,fe,dummy:{b:dm.b[1],se:dm.se[1]},fd:FD[0]};}}
-  const vx=P.c*P.c+P.omega*P.omega+P.sw*P.sw,vw=P.omega*P.omega+P.sw*P.sw;
-  return{PO,FX,FD,first,R,pooled:{mean:mean(PO),sd:sd(PO),se:mean(PSE),cover:cP/R,plim:FE.beta+(FE.theta*P.c+P.omega*P.omega)/vx},fe:{mean:mean(FX),sd:sd(FX),se:mean(FSE),cover:cF/R,plim:FE.beta+P.omega*P.omega/vw},fd:{mean:mean(FD),sd:sd(FD)},within:vw/vx};}
+      const cols=[d.x];for(let i=1;i<N;i++){const c=new Float64Array(N*T);for(let t=0;t<T;t++)c[i*T+t]=1;cols.push(c);}const dm=ols(cols,d.y);first={d,po,fe,re:{b:re.b[0],se:re.se[0],lam:re.lam,theta:re.theta},haus:hs,dummy:{b:dm.b[1],se:dm.se[1]},fd:FD[0]};}}
+  const vx=1+P.omega*P.omega+P.sw*P.sw,vw=P.omega*P.omega+P.sw*P.sw;
+  return{PO,FX,FD,RX,first,R,pooled:{mean:mean(PO),sd:sd(PO),se:mean(PSE),cover:cP/R,plim:FE.beta+(FE.theta*P.c+P.omega*P.omega)/vx},fe:{mean:mean(FX),sd:sd(FX),se:mean(FSE),cover:cF/R,plim:FE.beta+P.omega*P.omega/vw},re:{mean:mean(RX),sd:sd(RX),se:mean(RSE),cover:cR/R,theta:lamSum/R},hausRej:hR/R,fd:{mean:mean(FD),sd:sd(FD)},within:vw/vx};}
 
 /* ---------- Part 5: a policy in a panel: unit effects, period effects, errors that persist ----------
    y_it = a_i + lambda_t + effect_it D_it + u_it, 10 periods; u follows u_t = phi u_(t-1) + shock. Half the units are treated from period 5
@@ -1784,10 +2112,39 @@ function fitCDD(C,o){const p=cigPanel(C),N=p.N,d=new Float64Array(N),m={Tpre:0,T
   const dm=diffMeans(d,p.big);let tT=0,tC=0,pT=0,pC=0;for(let i=0;i<N;i++){const dp=p.lp[i*2+1]-p.lp[i*2];if(p.big[i]){tT+=p.dtax[i]/nT;pT+=dp/nT;}else{tC+=p.dtax[i]/nC;pC+=dp/nC;}}
   return{p,m,d,yv,dd:dm.est,se:dm.se,t:dm.est/dm.se,pval:tTwoSided(dm.est/dm.se,N-2),nT,nC,dtax:{T:tT,C:tC},dprice:{T:pT,C:pC}};}
 
+/* ---------- traffic deaths in 48 states, 1982 to 1988 ---------- */
+function fatPanel(F){if(F._p)return F._p;const st=[...new Set(F.state)].sort(),N=st.length,YRS=[1982,1983,1984,1985,1986,1987,1988],T=YRS.length;const pos={};F.state.forEach((s,i)=>{pos[s+F.year[i]]=i;});
+  const mk=fn=>{const v=new Float64Array(N*T);st.forEach((s,i)=>{YRS.forEach((yr,t)=>{v[i*T+t]=fn(pos[s+yr]);});});return v;};
+  const p={state:st,N,T,years:YRS,rate:mk(i=>F.fatal[i]/F.pop[i]*1e4),beertax:mk(i=>F.beertax[i]),drinkage:mk(i=>F.drinkage[i]),l1820:mk(i=>Math.log(F.fatal1820[i]/F.pop1820[i]*1e4)),l2124:mk(i=>Math.log(F.fatal2124[i]/F.pop2124[i]*1e4))};
+  p.unit=new Int32Array(N*T);for(let i=0;i<N;i++)for(let t=0;t<T;t++)p.unit[i*T+t]=i;
+  /* up[i]: the first year in which the state's minimum legal drinking age rose (0 if it never changed: those states were at 21 throughout) */
+  p.up=new Int16Array(N);for(let i=0;i<N;i++)for(let t=1;t<T;t++)if(p.drinkage[i*T+t]>p.drinkage[i*T+t-1]+1e-9){p.up[i]=YRS[t];break;}return F._p=p;}
+/* the fatality rate (deaths per 10,000 people) on the beer tax: pooled, random effects, state effects, state and year effects */
+function fitBT(F){const p=fatPanel(F);if(p._bt)return p._bt;const N=p.N,T=p.T,n=N*T,out={};
+  const unitD=[],yearD=[];for(let i=1;i<N;i++){const c=new Float64Array(n);for(let t=0;t<T;t++)c[i*T+t]=1;unitD.push(c);}for(let t=1;t<T;t++){const c=new Float64Array(n);for(let i=0;i<N;i++)c[i*T+t]=1;yearD.push(c);}
+  const run=cols=>{const fit=ols(cols,p.rate),cse=clusterSE(cols,fit,p.unit,N);return{b:fit.b[1],se:fit.se[1],cse:cse[1],r2:fit.r2,b0:fit.b[0],df:fit.df};};
+  out.pooled=run([p.beertax]);out.state=run([p.beertax].concat(unitD));out.twoway=run([p.beertax].concat(yearD,unitD));
+  const re=reFit([p.beertax],p.rate,N,T);out.re={b:re.b[0],se:re.se[0],lam:re.lam,theta:re.theta,s2e:re.s2e,s2a:re.s2a};out.haus=hausman(out.state.b,out.state.se,re.b[0],re.se[0]);
+  const xt=demean(p.beertax,N,T,false);let w=0,tot=0;const gm=mean(p.beertax);for(let i=0;i<n;i++){w+=xt[i]*xt[i];tot+=(p.beertax[i]-gm)*(p.beertax[i]-gm);}out.within=w/tot;out.p=p;return p._bt=out;}
+/* an event study of raising the drinking age. Event time 0 is the first year a state's drinking age rose. Each treated state is compared with the
+   24 states at 21 throughout, over the same calendar years; coefficients are relative to event time -1; standard errors are clustered by state */
+const FWIN={'32':{cohorts:[1985,1986],ks:[-3,-2,-1,0,1,2]},'31':{cohorts:[1985,1986,1987],ks:[-3,-2,-1,0,1]},'22':{cohorts:[1984,1985,1986],ks:[-2,-1,0,1,2]}};
+function fatES(F,o){const p=fatPanel(F),Wn=FWIN[(o&&o.win)||'32'],y=o&&o.out==='2124'?p.l2124:p.l1820,T=p.T,ks=Wn.ks,K=ks.length,y0=p.years[0];
+  const tr=[],ct=[];for(let i=0;i<p.N;i++){if(Wn.cohorts.includes(p.up[i]))tr.push(i);else if(!p.up[i])ct.push(i);}const nT=tr.length,nC=ct.length,G=nT+nC;
+  const w=Wn.cohorts.map(g=>tr.filter(i=>p.up[i]===g).length/nT),Y=(i,yr)=>y[i*T+yr-y0];
+  const D=ks.map(k=>tr.map(i=>Y(i,p.up[i]+k)-Y(i,p.up[i]-1))),M=ks.map(k=>ct.map(j=>{let s=0;Wn.cohorts.forEach((g,q)=>{s+=w[q]*(Y(j,g+k)-Y(j,g-1));});return s;}));
+  const mD=D.map(mean),mM=M.map(mean),coef=ks.map((k,a)=>mD[a]-mM[a]),V=ks.map(()=>new Float64Array(K));
+  for(let a=0;a<K;a++)for(let b=0;b<K;b++){let sT=0,sC=0;for(let i=0;i<nT;i++)sT+=(D[a][i]-mD[a])*(D[b][i]-mD[b]);for(let j=0;j<nC;j++)sC+=(M[a][j]-mM[a])*(M[b][j]-mM[b]);V[a][b]=(sT/(nT*nT)+sC/(nC*nC))*G/(G-1);}
+  const se=ks.map((k,a)=>k===-1?0:Math.sqrt(V[a][a])),pre=[];ks.forEach((k,a)=>{if(k<-1)pre.push(a);});
+  const Vp=pre.map(a=>pre.map(b=>V[a][b])),Vi=pre.length===1?[[1/Vp[0][0]]]:invSym(Vp);let W=0;pre.forEach((a,i)=>pre.forEach((b,j)=>{W+=coef[a]*Vi[i][j]*coef[b];}));
+  const nPost=ks.filter(k=>k>=0).length,nPre=K-nPost,av=ks.map(k=>k>=0?1/nPost:-1/nPre);let est=0,vv=0;for(let a=0;a<K;a++){est+=av[a]*coef[a];for(let b=0;b<K;b++)vv+=av[a]*V[a][b]*av[b];}const dse=Math.sqrt(vv);
+  const means={T:ks.map(k=>mean(tr.map(i=>Y(i,p.up[i]+k)))),C:ks.map(k=>{let s=0;Wn.cohorts.forEach((g,q)=>{s+=w[q]*mean(ct.map(j=>Y(j,g+k)));});return s;})};
+  return{p,ks,coef,se,V,pre:{W,df:pre.length,p:chi2Upper(W,pre.length)},dd:{est,se:dse,t:est/dse,p:tTwoSided(est/dse,G-2)},nT,nC,crit:tCrit(G-2),means,cohorts:Wn.cohorts,treated:tr.map(i=>({state:p.state[i],year:p.up[i]})),controls:ct.map(j=>p.state[j])};}
+
 
 
 /* ===================== shared drawing utilities ===================== */
-const CIG=DATA_CIG;
+const CIG=DATA_CIG,FAT=DATA_FAT;
 const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function rgba(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
@@ -1913,12 +2270,13 @@ function ddTable(id,m,d,row){const g=v=>fmt(v,d);tbl(id,['','before','after','ch
     if(lg('fe.units')){const pick=[0,1,2,3,4].map(k=>Math.floor(k*N/5));pick.forEach((i,k)=>{let mx=0,my=0,x0=Infinity,x1=-Infinity;for(let t=0;t<T;t++){const x=d.x[i*T+t];mx+=x/T;my+=d.y[i*T+t]/T;x0=Math.min(x0,x);x1=Math.max(x1,x);}
         polyline(f,[x0-0.25,x1+0.25],[my+a.fe.b*(x0-0.25-mx),my+a.fe.b*(x1+0.25-mx)],HI[k],null,2.4);for(let t=0;t<T;t++){dot(f.ctx,f.x(d.x[i*T+t]),f.y(d.y[i*T+t]),5.2,css('--panel'));dot(f.ctx,f.x(d.x[i*T+t]),f.y(d.y[i*T+t]),4,HI[k]);}});}
     if(lg('fe.pool'))line(f,a.po.b[0],a.po.b[1],C_.short,null,2.6);if(lg('fe.true'))lineThrough(f,mean(d.x),mean(d.y),FE.beta,C_.truth,[6,4]);f.ctx.restore();
-    const rg=rangeOf([r.PO,r.FX],0.04);hist($('c-fe-hist'),[{vals:r.FX,color:C_.long,show:lg('fe.hf')},{vals:r.PO,color:C_.short,show:lg('fe.hp')}],{xr:[Math.min(rg[0],0.6),Math.max(rg[1],1.4)],xlab:'estimate of β',lines:[{x:1,color:C_.truth,dash:[6,4],show:lg('fe.ht')}]});
+    const rg=rangeOf(lg('fe.hr')?[r.PO,r.FX,r.RX]:[r.PO,r.FX],0.04);hist($('c-fe-hist'),[{vals:r.FX,color:C_.long,show:lg('fe.hf')},{vals:r.RX,color:C_.hold,show:lg('fe.hr')},{vals:r.PO,color:C_.short,show:lg('fe.hp')}],{xr:[Math.min(rg[0],0.6),Math.max(rg[1],1.4)],xlab:'estimate of β',lines:[{x:1,color:C_.truth,dash:[6,4],show:lg('fe.ht')}]});
     tbl('fe-table',['estimator','sample 1','mean over samples','bias','spread (SD)','mean standard error','95% intervals containing <span class="math">β</span>'],[
       {cells:[sw(C_.short)+'Pooled least squares',fmt(a.po.b[1],3),fmt(r.pooled.mean,3),fmt(r.pooled.mean-1,3),fmt(r.pooled.sd,3),fmt(r.pooled.se,3),pct(r.pooled.cover)]},
       {cells:[sw(C_.long)+'Fixed effects (within)',fmt(a.fe.b,3),fmt(r.fe.mean,3),fmt(r.fe.mean-1,3),fmt(r.fe.sd,3),fmt(r.fe.se,3),pct(r.fe.cover)]},
+      {cells:[sw(C_.hold)+'Random effects',fmt(a.re.b,3),fmt(r.re.mean,3),fmt(r.re.mean-1,3),fmt(r.re.sd,3),fmt(r.re.se,3),pct(r.re.cover)]},
       {cells:['First differences',fmt(a.fd,3),fmt(r.fd.mean,3),fmt(r.fd.mean-1,3),fmt(r.fd.sd,3),'–','–']}]);
-    $('fe-line').innerHTML='DGP: <span class="math">y = 1 + 1x + 2a<sub>i</sub> + ε</span>, where <span class="math">a<sub>i</sub></span> is each unit\'s own level, the same in every period and not in the data. True <span class="math">β</span> = 1. '+pct(r.within)+' of the variation in <span class="math">x</span> is within units. In a very large sample pooled least squares would settle at '+fmt(r.pooled.plim,3)+' and fixed effects at '+fmt(r.fe.plim,3)+'.<br>Sample 1: the slope on <span class="math">x</span> in a regression with a dummy for every unit is '+fmt(a.dummy.b,3)+' (standard error '+fmt(a.dummy.se,3)+'); the slope after subtracting each unit\'s averages is '+fmt(a.fe.b,3)+' ('+fmt(a.fe.se,3)+').';}
+    $('fe-line').innerHTML='DGP: <span class="math">y = 1 + 1x + 2a<sub>i</sub> + ε</span>, where <span class="math">a<sub>i</sub></span> is each unit\'s own level, the same in every period and not in the data. Units differ in their average <span class="math">x</span> by the same amount at every setting; the first dial sets how much of that difference follows <span class="math">a<sub>i</sub></span>. True <span class="math">β</span> = 1. '+pct(r.within)+' of the variation in <span class="math">x</span> is within units. In a very large sample pooled least squares would settle at '+fmt(r.pooled.plim,3)+' and fixed effects at '+fmt(r.fe.plim,3)+'.<br>Sample 1: the slope on <span class="math">x</span> in a regression with a dummy for every unit is '+fmt(a.dummy.b,3)+' (standard error '+fmt(a.dummy.se,3)+'); the slope after subtracting each unit\'s averages is '+fmt(a.fe.b,3)+' ('+fmt(a.fe.se,3)+').<br>Random effects in sample 1 subtracts '+pct(a.re.theta)+' of each unit\'s averages (fixed effects subtracts all of them, pooled least squares none) and gives '+fmt(a.re.b,3)+' (standard error '+fmt(a.re.se,3)+'). Hausman test of fixed against random effects in sample 1: '+(isFinite(a.haus.H)?'chi-squared(1) = '+fmt(a.haus.H,2)+', p-value <b>'+pfmt(a.haus.p)+'</b>':'not defined, because the random effects standard error is the larger of the two')+'; over the samples it rejects at 5% in '+pct(r.hausRej)+'.';}
   pair('fe-n','fe-nn',v=>{S.N=v;run(false);});pair('fe-t','fe-tn',v=>{S.T=v;run(false);});pair('fe-c','fe-cn',v=>{S.c=v;run(false);});pair('fe-sw','fe-swn',v=>{S.sw=v;run(false);});pair('fe-om','fe-omn',v=>{S.omega=v;run(false);});
   seg('fe-R',v=>{S.R=+v;run(false);});$('fe-seed').addEventListener('change',()=>run(false));$('fe-draw').addEventListener('click',()=>run(true));
   function load(o){o=Object.assign({},DEF,o);Object.assign(S,{N:o.N,T:o.T,c:o.c,sw:o.sw,omega:o.omega,R:o.R});setPair('fe-n','fe-nn',o.N);setPair('fe-t','fe-tn',o.T);setPair('fe-c','fe-cn',o.c);setPair('fe-sw','fe-swn',o.sw);setPair('fe-om','fe-omn',o.omega);setSeg('fe-R',o.R);$('fe-seed').value=o.seed;$('fe-lock').checked=!!o.lock;run(false);}
@@ -1978,6 +2336,44 @@ function ddTable(id,m,d,row){const g=v=>fmt(v,d);tbl(id,['','before','after','ch
   function load(o){o=Object.assign({},DEF,o);S.level=!!o.level;setSeg('cd-out',S.level?'lev':'log');render();}
   $('cd-restore').addEventListener('click',()=>load(DEF));LABS.cd={load,render,init:()=>load(DEF),state:S};})();
 
+
+/* ===================== Part 5c: traffic deaths, a real event study of raising the drinking age ===================== */
+(function(){const DEF={win:'32',out:'1820'};const S={};
+  function render(){const r=fatES(FAT,S),ks=r.ks,K=ks.length,x0=ks[0]-0.4,x1=ks[K-1]+0.4;
+    let f=frame($('c-fa-means'),[x0,x1],rangeOf([r.means.T,r.means.C],0.15),{xlab:'years since the drinking age first rose',ylab:'average log deaths per 10,000',xticks:ks});clip(f);
+    if(lg('fa.start'))vline(f,-0.5,C_.muted,[4,4],1.5);if(lg('fa.c')){polyline(f,ks,r.means.C,C_.long,null,2.4);marks(f,ks,r.means.C,C_.long,4);}if(lg('fa.t')){polyline(f,ks,r.means.T,C_.short,null,2.4);marks(f,ks,r.means.T,C_.short,4);}f.ctx.restore();
+    let lo=0,hi=0;r.coef.forEach((v,a)=>{lo=Math.min(lo,v-r.crit*r.se[a]);hi=Math.max(hi,v+r.crit*r.se[a]);});const pad=(hi-lo)*0.1;
+    f=frame($('c-fa-coef'),[x0,x1],[lo-pad,hi+pad],{xlab:'years since the drinking age first rose',ylab:'treated minus control, relative to year −1',xticks:ks});clip(f);
+    if(lg('fa.zero'))line(f,0,0,C_.muted,[4,4],1.5);if(lg('fa.start'))vline(f,-0.5,C_.muted,[4,4],1.5);
+    if(lg('fa.dd')){const nPost=ks.filter(k=>k>=0).length,nPre=K-nPost;let pre=0;ks.forEach((k,a)=>{if(k<0)pre+=r.coef[a]/nPre;});polyline(f,[x0,-0.5],[pre,pre],C_.truth,[6,4],2);polyline(f,[-0.5,x1],[pre+r.dd.est,pre+r.dd.est],C_.truth,[6,4],2);}
+    if(lg('fa.coef')){const c=f.ctx;r.coef.forEach((v,a)=>{const x=f.x(ks[a]),col=ks[a]<0?C_.long:C_.short;if(r.se[a]>0){c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x,f.y(v-r.crit*r.se[a]));c.lineTo(x,f.y(v+r.crit*r.se[a]));c.stroke();}dot(c,x,f.y(v),4.5,col);});}f.ctx.restore();
+    $('fa-dd').textContent=fmt(r.dd.est,3);$('fa-se').textContent=fmt(r.dd.se,3);$('fa-ci').textContent=fmt(r.dd.est-r.crit*r.dd.se,3)+' to '+fmt(r.dd.est+r.crit*r.dd.se,3);$('fa-pre').textContent=pfmt(r.pre.p);
+    tbl('fa-table',['years since the change'].concat(ks.map(String)),[{cells:['coefficient'].concat(r.coef.map((v,a)=>ks[a]===-1?'0 (reference)':fmt(v,3)))},{cells:['standard error'].concat(r.se.map((v,a)=>ks[a]===-1?'':fmt(v,3)))},
+      {cells:['states that raised the age, average'].concat(r.means.T.map(v=>fmt(v,3)))},{cells:['states at 21 throughout, same years'].concat(r.means.C.map(v=>fmt(v,3)))}]);
+    const by=r.cohorts.map(g=>g+': '+r.treated.filter(t=>t.year===g).map(t=>t.state).join(', ')).join('; ');
+    $('fa-line').innerHTML='Outcome: the log of traffic deaths per 10,000 people aged '+(S.out==='2124'?'21 to 24':'18 to 20')+'. '+r.nT+' states first raised their minimum legal drinking age in '+by+'. They are compared with the '+r.nC+' states whose age was 21 in every year, over the same calendar years.<br>Difference in differences, the years from the change on against the years before: <b>'+fmt(r.dd.est,3)+'</b>, about '+fmt(100*(Math.exp(r.dd.est)-1),1)+'% (standard error '+fmt(r.dd.se,3)+', clustered by state; t = '+fmt(r.dd.t,2)+', p-value '+pfmt(r.dd.p)+'). Pre-trend test that the coefficients before year −1 are zero: chi-squared('+r.pre.df+') = '+fmt(r.pre.W,2)+', p-value <b>'+pfmt(r.pre.p)+'</b>.';}
+  seg('fa-win',v=>{S.win=v;render();});seg('fa-out',v=>{S.out=v;render();});
+  function load(o){o=Object.assign({},DEF,o);S.win=o.win;S.out=o.out;setSeg('fa-win',o.win);setSeg('fa-out',o.out);render();}
+  $('fa-restore').addEventListener('click',()=>load(DEF));LABS.fa={load,render,init:()=>load(DEF),state:S};})();
+
+/* ===================== Part 5d: traffic deaths and the beer tax: pooled, random effects, fixed effects ===================== */
+(function(){const DEF={spec:'pooled'};const S={};const SPECS=[['pooled','Pooled: no effects'],['re','Random effects'],['state','State fixed effects'],['twoway','State and year fixed effects (two-way)']];
+  function render(){const r=fitBT(FAT),p=r.p,N=p.N,T=p.T,me=r[S.spec],tc=tCrit(N-1);
+    let f=frame($('c-bt-sc'),rangeOf([p.beertax],0.05),rangeOf([p.rate],0.05),{xlab:'beer tax (dollars a case)',ylab:'traffic deaths per 10,000 people'});clip(f);const c=f.ctx;
+    if(lg('bt.join')){c.strokeStyle=rgba(C_.muted,0.55);c.lineWidth=1;for(let i=0;i<N;i++){c.beginPath();for(let t=0;t<T;t++){const px=f.x(p.beertax[i*T+t]),py=f.y(p.rate[i*T+t]);t?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();}}
+    if(lg('bt.pts'))marks(f,p.beertax,p.rate,rgba(C_.train,0.75),2.6);
+    if(lg('bt.lab')){c.font='10px '+css('--font');c.fillStyle=C_.muted;c.textAlign='left';c.textBaseline='bottom';p.state.forEach((s,i)=>c.fillText(s,f.x(p.beertax[i*T+T-1])+4,f.y(p.rate[i*T+T-1])-2));}
+    if(lg('bt.fit'))lineThrough(f,mean(p.beertax),mean(p.rate),me.b,C_.long,null,2.6);f.ctx.restore();
+    const iv=SPECS.map(([k])=>{const q=r[k],h=k==='re'?1.959964*q.se:tc*q.cse;return[q.b-h,q.b,q.b+h];});const rg=rangeOf([iv.map(v=>v[0]),iv.map(v=>v[2]),[0]],0.08);
+    f=frame($('c-bt-est'),rg,[4.6,0.4],{xlab:'coefficient on the beer tax, with 95% interval',noY:true,L:16});clip(f);const g=f.ctx;if(lg('bt.zero'))vline(f,0,C_.muted,[4,4],1.5);
+    if(lg('bt.est'))SPECS.forEach(([k,nm],j)=>{const y=f.y(j+1),col=k===S.spec?C_.long:C_.train;g.strokeStyle=col;g.lineWidth=k===S.spec?3:2;g.beginPath();g.moveTo(f.x(iv[j][0]),y);g.lineTo(f.x(iv[j][2]),y);g.stroke();dot(g,f.x(iv[j][1]),y,k===S.spec?5.5:4.5,col);
+      const right=iv[j][1]>(rg[0]+rg[1])/2;g.font=(k===S.spec?'600 ':'')+'11.5px '+css('--font');g.fillStyle=C_.ink;g.textAlign=right?'right':'left';g.textBaseline='bottom';g.fillText(nm,right?f.x(iv[j][2]):f.x(iv[j][0]),y-9);});f.ctx.restore();
+    tbl('bt-table',['model','coefficient on the beer tax','usual standard error','standard error clustered by state','R²'],SPECS.map(([k,nm])=>{const q=r[k];return{cells:[nm,fmt(q.b,3),fmt(q.se,3),k==='re'?'–':fmt(q.cse,3),k==='re'?'–':fmt(q.r2,3)],cls:k===S.spec?'sel':''};}));
+    $('bt-b').textContent=fmt(me.b,3);$('bt-se').textContent=fmt(me.se,3);$('bt-cse').textContent=S.spec==='re'?'–':fmt(me.cse,3);$('bt-haus').textContent=fmt(r.haus.H,2)+' (p '+pfmt(r.haus.p)+')';
+    $('bt-line').innerHTML='48 states, 1982 to 1988: 336 rows. The outcome is traffic deaths per 10,000 people; the input is the tax on a case of beer in 1988 dollars; '+pct(r.within)+' of the variation in the tax is within states. Random effects subtracts '+pct(r.re.theta)+' of each state\'s averages; its interval uses its own standard error, the others the clustered one. Hausman test of state fixed effects against random effects: chi-squared(1) = '+fmt(r.haus.H,2)+', p-value '+pfmt(r.haus.p)+'.';}
+  seg('bt-spec',v=>{S.spec=v;render();});
+  function load(o){o=Object.assign({},DEF,o);S.spec=o.spec;setSeg('bt-spec',o.spec);render();}
+  $('bt-restore').addEventListener('click',()=>load(DEF));LABS.bt={load,render,init:()=>load(DEF),state:S};})();
 /* ===================== wiring: experiments, code tabs, resize, theme ===================== */
 document.querySelectorAll('[data-load]').forEach(b=>b.addEventListener('click',()=>{const lab=LABS[b.dataset.lab];lab.load(JSON.parse(b.dataset.load));const el=$('lab-'+b.dataset.lab);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}));
 document.querySelectorAll('.code-seg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.code-seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('code-r').hidden=b.dataset.lang!=='r';$('code-py').hidden=b.dataset.lang!=='py';}));
