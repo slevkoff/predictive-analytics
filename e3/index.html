@@ -650,15 +650,15 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div><b>What it costs</b><span>If the assumption fails, the part of the between-unit comparison that it keeps carries the omitted variable bias of pooled least squares, scaled down.</span></div>
   <div><b>The Hausman test</b><span>Compares the two estimates. If the assumption holds, both are centered on the truth and differ only by noise. A difference that is large for its standard error is evidence against the assumption, and for fixed effects.</span></div>
 </div>
-<p>Seen from Week 5, this is a familiar trade. Fixed effects fits a free intercept for every unit. Random effects shrinks those intercepts toward a common value, as ridge shrinks slopes toward zero: fewer effective parameters and less variance, at the price of bias when the shrinkage is not warranted. On this page random effects is fitted by maximum likelihood, as mixed-model software does it. Econometrics packages often use a closely related two-step version, which gives slightly different numbers.</p>
+<p>Seen from Week 5, this is a familiar trade. Fixed effects fits a free intercept for every unit. Random effects shrinks those intercepts toward a common value, as ridge shrinks slopes toward zero: fewer effective parameters and less variance, at the price of bias when the shrinkage is not warranted. On this page random effects is the two-step estimator that econometrics software uses. The first step estimates two variances, that of the noise from the fixed-effects regression and that of the units' levels from a regression of unit averages on unit averages. The second step sets <span class="math">θ</span> from them and runs the regression above. Mixed-model software fits the same model by maximum likelihood, which gives slightly different numbers.</p>
 
 <div class="exp" id="exp12">
   <h3>12. Random effects against fixed effects</h3>
   <div class="settings"><span>x follows the hidden level: 1, then 0</span><span>then within variation 0.4</span><span>seed 52, locked</span><button class="b link" data-lab="fe" data-load='{"N":50,"T":4,"c":1,"sw":1,"omega":0,"R":1000,"seed":52,"lock":true}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>Tick "random effects" in the legend of the right plot. With the first dial at 1, read the random effects row of the table and the Hausman test in the last line under it. Set the first dial to 0 and compare the three estimators again. Then, still at 0, cut the within variation to 0.4.</p>
-    <details class="sol"><summary>Solution</summary><p>Dial at 1: random effects averages 1.168, between fixed effects (0.996) and pooled least squares (1.982), and 44.6% of its intervals contain the true 1. In sample 1 it subtracts 74.5% of each unit's averages and gives 1.013; the Hausman statistic is 52.73, and the test rejects in 100.0% of samples.</p><p>Dial at 0: random effects averages 0.995 with a spread of 0.079; fixed effects 0.996 with a spread of 0.083; pooled least squares 0.993 with a spread of 0.163. Coverage is 94.2%, 94.7% and 82.5%. The Hausman test rejects in 4.0% of samples.</p><p>Dial at 0 and within variation 0.4: the spreads are 0.168 for random effects and 0.208 for fixed effects, both centered (0.993 and 0.990).</p></details></div>
-  <div class="block check"><p class="tag">Checkpoint</p><p>When the hidden level follows <span class="math">x</span>, random effects is centered on 1.17 and the Hausman test rejects in 100.0% of samples. When it does not, random effects is centered on the truth and is the more precise of the two: a spread of 0.079 against 0.083, and 0.168 against 0.208 when <span class="math">x</span> varies little within units.</p>
-    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: random effects subtracts only part of each unit's average, so part of the comparison between units stays in the estimate. When units with a high hidden level have a high <span class="math">x</span>, that part is biased exactly as pooled least squares is, and the estimate lands between the two: 0.168 too high here, against 0.982 for pooled least squares. When the hidden level is unrelated to <span class="math">x</span>, the comparison between units is unbiased and adds information. The gain is small when most of the information is within units anyway (0.079 against 0.083) and larger when <span class="math">x</span> moves little within units (0.168 against 0.208). Pooled least squares is also unbiased in that case, and its reported standard error is too small, because it ignores the level that a unit's rows share: only 82.5% of its intervals cover.</p><p>The Hausman test uses the fact that fixed effects is centered on the truth either way and random effects only under its assumption. A gap between them that is large for its standard error means the assumption fails. With the dial at 0 it rejects in 4.0% of samples, close to its false alarm rate of 5%.</p></details></div>
+    <details class="sol"><summary>Solution</summary><p>Dial at 1: random effects averages 1.450, between fixed effects (0.996) and pooled least squares (1.982), and 0.8% of its intervals contain the true 1. In sample 1 it subtracts 50.5% of each unit's averages and gives 1.314; the Hausman statistic is 232.41, and the test rejects in 100.0% of samples. Across the samples random effects subtracts 50.6% on average.</p><p>Dial at 0: random effects averages 0.995 with a spread of 0.079; fixed effects 0.996 with a spread of 0.083; pooled least squares 0.993 with a spread of 0.163. Coverage is 94.6%, 94.7% and 82.5%. Random effects now subtracts 75.3% of each unit's averages, and the Hausman test rejects in 7.1% of samples.</p><p>Dial at 0 and within variation 0.4: the spreads are 0.168 for random effects and 0.208 for fixed effects, both centered (0.993 and 0.990).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>When the hidden level follows <span class="math">x</span>, random effects is centered on 1.45 and the Hausman test rejects in 100.0% of samples. When it does not, random effects is centered on the truth and is the more precise of the two: a spread of 0.079 against 0.083, and 0.168 against 0.208 when <span class="math">x</span> varies little within units.</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: random effects subtracts only part of each unit's average, so part of the comparison between units stays in the estimate. When units with a high hidden level have a high <span class="math">x</span>, that part is biased exactly as pooled least squares is, and the estimate lands between the two: 0.450 too high here, against 0.982 for pooled least squares. The failure feeds on itself: the first step credits part of the units' levels to <span class="math">x</span>, finds less variation in levels than there is, and so subtracts less (50.6% on average, against 75.3% when the assumption holds). When the hidden level is unrelated to <span class="math">x</span>, the comparison between units is unbiased and adds information. The gain is small when most of the information is within units anyway (0.079 against 0.083) and larger when <span class="math">x</span> moves little within units (0.168 against 0.208). Pooled least squares is also unbiased in that case, and its reported standard error is too small, because it ignores the level that a unit's rows share: only 82.5% of its intervals cover.</p><p>The Hausman test uses the fact that fixed effects is centered on the truth either way and random effects only under its assumption. A gap between them that is large for its standard error means the assumption fails. With the dial at 0 it rejects in 7.1% of samples, not far from the 5% it is designed to give. The test's standard error is built on random effects being the more precise estimator. When the assumption fails badly that can be untrue in a sample, and software then reports the absolute value of the statistic, as this page does.</p></details></div>
   <div class="block think"><p class="tag">Think about it</p><p>A chain wants the effect on sales of a store's floor area, which never changes, along with the effect of price. What can each estimator offer?</p>
     <details class="sol"><summary>Solution</summary><p>Fixed effects can estimate the effect of price and nothing about floor area: an input that is constant within every store is absorbed by the store's own intercept. Random effects returns a coefficient on floor area, on the assumption that a store's unmeasured level is unrelated to floor area and to price. That assumption is hard to believe here, since larger stores are put in better locations. A sensible report gives the fixed-effects estimate for price, and the random-effects coefficient on floor area as a description of how sales differ across stores of different sizes, without reading it as the effect of enlarging a store.</p></details></div>
   <div class="block gotcha"><p class="tag">Gotcha</p><p>The Hausman test compares fixed effects with random effects on one point only: whether the unit's fixed level is related to the inputs. A confounder that changes over time, as in experiment 10, biases both estimators, and the test says nothing about it. Like the pre-trend test, it can also fail to reject simply because the fixed-effects estimate is imprecise.</p></div>
@@ -931,9 +931,9 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <h3>E4. Random effects on data: the beer tax <span class="exttag">extension, optional</span></h3>
   <div class="settings"><span>pooled</span><span>then random effects, state effects, two-way</span><button class="b link" data-lab="bt" data-load='{"spec":"pooled"}' type="button">Load these settings</button></div>
   <div class="block try"><p class="tag">Do this</p><p>In the left plot, compare the direction of the whole cloud with the direction of the short gray lines that join each state's seven years. Read the four rows of the table, the Hausman test, and the share of the variation in the tax that is within states.</p>
-    <details class="sol"><summary>Solution</summary><p>The cloud slopes up: states with higher beer taxes have higher death rates. Pooled least squares gives 0.365 (clustered standard error 0.120). Random effects gives −0.075 (standard error 0.126); it subtracts 86.8% of each state's averages. State fixed effects gives −0.656 (usual standard error 0.188, clustered 0.291), and with year effects as well −0.640 (0.197, 0.353). R² rises from 0.093 to 0.905 when state effects enter. The Hausman statistic is 17.42, with a p-value below 0.0001. Only 1.3% of the variation in the tax is within states.</p></details></div>
-  <div class="block check"><p class="tag">Checkpoint</p><p>The sign changes with the estimator: 0.365 pooled, −0.075 with random effects, −0.656 with state fixed effects. The Hausman test rejects random effects.</p>
-    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the states with the highest beer taxes in these years are a particular set of states, among them Georgia, South Carolina, Alabama and North Carolina, and death rates there are high in every year for reasons that have nothing to do with the tax. Comparing across states reads that lasting difference as an effect of the tax and gets the sign wrong. Within a state, years with a higher tax have fewer deaths, and fixed effects uses only that comparison.</p><p>Random effects subtracts 86.8% of each state's averages, not all of them. Because nearly all the variation in the tax is between states, the part of the cross-state comparison it keeps is enough to pull the estimate from −0.656 most of the way back to zero. The Hausman test says the gap between the two is far too large to be noise, so the assumption behind random effects, that a state's lasting level is unrelated to its beer tax, is rejected. The fixed-effects estimate has its own caution from experiment 11: it rests on 1.3% of the variation in the tax, and its clustered standard error of 0.291 is large for an estimate of −0.656.</p></details></div>
+    <details class="sol"><summary>Solution</summary><p>The cloud slopes up: states with higher beer taxes have higher death rates. Pooled least squares gives 0.365 (clustered standard error 0.120). Random effects gives −0.052 (standard error 0.124); it subtracts 86.2% of each state's averages. State fixed effects gives −0.656 (usual standard error 0.188, clustered 0.291), and with year effects as well −0.640 (0.197, 0.353). R² rises from 0.093 to 0.905 when state effects enter. The Hausman statistic is 18.35, with a p-value below 0.0001. Only 1.3% of the variation in the tax is within states.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The sign changes with the estimator: 0.365 pooled, −0.052 with random effects, −0.656 with state fixed effects. The Hausman test rejects random effects.</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the states with the highest beer taxes in these years are a particular set of states, among them Georgia, South Carolina, Alabama and North Carolina, and death rates there are high in every year for reasons that have nothing to do with the tax. Comparing across states reads that lasting difference as an effect of the tax and gets the sign wrong. Within a state, years with a higher tax have fewer deaths, and fixed effects uses only that comparison.</p><p>Random effects subtracts 86.2% of each state's averages, not all of them. Because nearly all the variation in the tax is between states, the part of the cross-state comparison it keeps is enough to pull the estimate from −0.656 most of the way back to zero. The Hausman test says the gap between the two is far too large to be noise, so the assumption behind random effects, that a state's lasting level is unrelated to its beer tax, is rejected. The fixed-effects estimate has its own caution from experiment 11: it rests on 1.3% of the variation in the tax, and its clustered standard error of 0.291 is large for an estimate of −0.656.</p></details></div>
 </div>
 
 <!-- =================================================================== CORRECTIONS -->
@@ -963,7 +963,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <li>Using experiments 4, 6 and 7, describe two ways the parallel trends assumption can fail and what each does to the estimate. Which of them can an event-study plot reveal, and how reliably?<details class="sol"><summary>Solution</summary><p>A trend of its own in the treated group: with an extra change of 0.5 between two dates the estimate centered on 1.50; in the longer panel, a trend of 0.1 or 0.2 a period moved it to 1.40 and 1.80. An event-study plot can reveal this, as pre-treatment points that drift from zero, but not reliably: the pre-trend test rejected in 77.6% of samples at 0.2, in only 25.3% at 0.1, and in 12.5% at 0.1 with 20 units a group, although coverage of the true effect was already 1.9%.</p><p>Something else happening to the treated group when the treatment starts: a shock of 0.5 moved the estimate to 1.50 with coverage of 0.4%. The plot cannot reveal it. The pre-treatment points were flat and the test rejected in 5.1%, its false alarm rate.</p><p>With only two dates, neither can be checked at all.</p></details></li>
   <li>From experiments 8 and 9: what is a fixed effect, why is pooled least squares biased when the input is related to it, and why do a dummy for every unit and the within transformation give the same slope? Report the numbers.<details class="sol"><summary>Solution</summary><p>A fixed effect is everything about a unit that affects the outcome and does not change over the periods observed. If the input is related to it, it is an omitted variable in pooled least squares: the pooled estimate averaged 1.982 against a truth of 1, with 0.0% coverage. Fixed effects averaged 0.996 with 94.7% coverage.</p><p>A dummy for a unit fits that unit's average exactly, so the slope is determined by deviations from unit averages, which is what the within transformation computes directly. In sample 1 both gave 0.860 with a standard error of 0.075.</p></details></li>
   <li>From experiments 10 and 11: name two limits of fixed effects and show each with a result.<details class="sol"><summary>Solution</summary><p>It does not remove anything that changes over time within a unit. With a time-varying confounder the fixed-effects estimate averaged 1.326, and 1.6% of its intervals contained the truth.</p><p>It uses only variation within units, so it is imprecise when the input changes little within them, and cannot estimate the effect of anything that does not change at all. Reducing the within variation so that only 13.8% of the input's variation was within units raised the spread from 0.083 to 0.208.</p></details></li>
-  <li>From experiment 12: what does random effects assume that fixed effects does not, what does it gain when the assumption holds, what happens when it fails, and how does the Hausman test choose between the two? Report the numbers.<details class="sol"><summary>Solution</summary><p>Random effects assumes that a unit's unmeasured level is unrelated to the inputs, and subtracts only a fraction of each unit's average, keeping part of the comparison between units. Fixed effects makes no such assumption and subtracts all of it.</p><p>When the assumption holds (first dial at 0), random effects is centered on the truth (0.995) and more precise than fixed effects: a spread of 0.079 against 0.083, and 0.168 against 0.208 when the input varies little within units. It can also estimate coefficients on inputs that never change within a unit.</p><p>When it fails (first dial at 1), random effects is biased in the direction of pooled least squares: it averaged 1.168, between fixed effects at 0.996 and pooled at 1.982, and 44.6% of its intervals contained the truth.</p><p>The Hausman test compares the two estimates. A gap that is large for its standard error is evidence against the random-effects assumption. It rejected in 100.0% of samples when the assumption failed and in 4.0% when it held.</p></details></li>
+  <li>From experiment 12: what does random effects assume that fixed effects does not, what does it gain when the assumption holds, what happens when it fails, and how does the Hausman test choose between the two? Report the numbers.<details class="sol"><summary>Solution</summary><p>Random effects assumes that a unit's unmeasured level is unrelated to the inputs, and subtracts only a fraction of each unit's average, keeping part of the comparison between units. Fixed effects makes no such assumption and subtracts all of it.</p><p>When the assumption holds (first dial at 0), random effects is centered on the truth (0.995) and more precise than fixed effects: a spread of 0.079 against 0.083, and 0.168 against 0.208 when the input varies little within units. It can also estimate coefficients on inputs that never change within a unit.</p><p>When it fails (first dial at 1), random effects is biased in the direction of pooled least squares: it averaged 1.450, between fixed effects at 0.996 and pooled at 1.982, and 0.8% of its intervals contained the truth.</p><p>The Hausman test compares the two estimates. A gap that is large for its standard error is evidence against the random-effects assumption. It rejected in 100.0% of samples when the assumption failed and in 7.1% when it held.</p></details></li>
   <li>From experiment 13: what do period effects add to unit effects, and how does two-way fixed effects relate to the difference in differences of Part 1?<details class="sol"><summary>Solution</summary><p>Unit effects alone compare each treated unit after with itself before, which is the before-and-after comparison: with a common trend of 0.2 a period the estimate averaged 2.003 against a truth of 1, and 1.003 with no trend. Period effects remove whatever all units share in each period, learned from the units that are never treated. With both, the estimate averaged 1.004.</p><p>With two groups and one start date, the two-way coefficient on the treatment is the difference in differences: the unit effects stand for the gap between groups and the period effects for the common change. It still rests on parallel trends.</p></details></li>
   <li>From experiments 14 and 15: why does the usual standard error fail in panel data, what does it do to inference, and what does clustering by unit do? Report coverage with and without.<details class="sol"><summary>Solution</summary><p>A unit's errors are related from period to period, so its rows are not independent pieces of evidence, and the usual formula counts them as if they were. With a persistence of 0.8 the usual standard error averaged 0.116 against a true spread of 0.218, and its 95% interval contained the effect in 69.9% of samples; at 0.5, 82.5%; with no persistence, 95.7%. The estimate itself stayed centered (1.006). Effects are declared significant too often.</p><p>The clustered standard error adds up each unit's contributions over time before squaring, treating a unit as one piece of evidence. It averaged 0.218 and restored coverage to 95.1%, with no model of the persistence, and it agreed with the usual formula when there was none (0.162 against 0.163).</p></details></li>
   <li>From experiments 16 and 17: report the price elasticity of cigarette demand with and without state effects, and the difference in differences for the states with larger tax increases. Say what each rests on and what remains unchecked.<details class="sol"><summary>Solution</summary><p>Elasticity: −1.143 across states with a year effect (clustered standard error 0.185) and −1.085 with state and year effects (0.168); with income controlled the two-way estimate is −1.056. The state effects raise R² from 0.525 to 0.966 and barely move the elasticity: lasting differences between states matter a great deal for smoking and little for this coefficient. The within estimate rests on nothing that changed differently across states being related to both price and smoking, and it does not address the simultaneity of price and quantity.</p><p>Difference in differences: log packs fell by 0.336 in the 24 states with the larger tax increases and by 0.167 in the others, a difference of −0.169 (standard error 0.029), or −13.0 packs per person in levels. It rests on parallel trends between the two groups of states, which cannot be checked with two years, and which there is some reason to doubt since states chose their taxes.</p></details></li>
@@ -979,7 +979,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 </div>
 <div id="code-r">
 <div class="codewrap">
-  <div class="codebar"><span>unit_e3_did_and_fixed_effects.R <em>needs sandwich, lmtest and lme4</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <div class="codebar"><span>unit_e3_did_and_fixed_effects.R <em>needs sandwich, lmtest and plm</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
   <pre><code id="src-r">###########################################################################
 ####  PREDICTIVE ANALYTICS, OPTIONAL MODULE: ECONOMETRIC ISSUES        ####
 ####  UNIT E3: DIFFERENCE-IN-DIFFERENCES AND FIXED / RANDOM EFFECTS    ####
@@ -991,10 +991,10 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 ###########################################################################
 
 ## PACKAGES ##
-# install.packages(c(&quot;sandwich&quot;, &quot;lmtest&quot;, &quot;lme4&quot;))   # run once if they are not installed
+# install.packages(c(&quot;sandwich&quot;, &quot;lmtest&quot;, &quot;plm&quot;))   # run once if they are not installed
 library(sandwich)   # vcovCL(): a covariance matrix clustered by unit
 library(lmtest)     # coeftest(): a coefficient table with a covariance matrix of your choice
-library(lme4)       # lmer(): random effects (a random intercept for every unit)
+library(plm)        # plm(): random effects for panel data; phtest(): the Hausman test
 
 ## DATA: read from the data folder beside this script if it is there, otherwise from the course repository ##
 read_course &lt;- function(file) {
@@ -1167,8 +1167,10 @@ fd_slope &lt;- function(d) {                                          # first di
   dx &lt;- diff(d$x)[same]; dy &lt;- diff(d$y)[same]
   sum(dx * dy) / sum(dx^2)
 }
-# random effects with one input on a balanced panel, by maximum likelihood (what lmer(REML = FALSE) computes, written out).
-# lam = var(e) / (var(e) + T var(a)) is between 0 and 1. For a given lam the slope combines the within cross-products (W)
+# random effects with one input on a balanced panel, by the two-step estimator of econometrics software
+# (what plm(model = &quot;random&quot;) computes, written out).
+# Step 1: the fixed-effects regression gives var(e); the regression of unit averages on unit averages gives var(e) + T var(a).
+# Step 2: lam = var(e) / (var(e) + T var(a)) is between 0 and 1, and the slope combines the within cross-products (W)
 # and the between cross-products (B): at lam = 1 it is pooled least squares, near 0 it is fixed effects.
 # theta = 1 - sqrt(lam) is the share of each unit's average that random effects subtracts
 re_slope &lt;- function(d) {
@@ -1176,15 +1178,18 @@ re_slope &lt;- function(d) {
   xt &lt;- within(d$x, d$unit); yt &lt;- within(d$y, d$unit)
   xb &lt;- tapply(d$x, d$unit, mean) - mean(d$x); yb &lt;- tapply(d$y, d$unit, mean) - mean(d$y)
   Wxx &lt;- sum(xt^2); Wxy &lt;- sum(xt * yt); Wyy &lt;- sum(yt^2); Bxx &lt;- T * sum(xb^2); Bxy &lt;- T * sum(xb * yb); Byy &lt;- T * sum(yb^2)
-  at &lt;- function(u) { lam &lt;- exp(u); b &lt;- (Wxy + lam * Bxy) / (Wxx + lam * Bxx); Q &lt;- Wyy + lam * Byy - b * (Wxy + lam * Bxy)
-    list(lam = lam, b = b, Q = Q, deviance = n * log(Q / n) - N * u) }
-  r &lt;- at(optimize(function(u) at(u)$deviance, c(-23, 0), tol = 1e-10)$minimum)
-  if (at(0)$deviance &lt;= r$deviance) r &lt;- at(0)                 # no unit-level variance at all: pooled least squares
-  c(b = r$b, se = sqrt(r$Q / n / (Wxx + r$lam * Bxx)), theta = 1 - sqrt(r$lam))
+  var_e &lt;- (Wyy - Wxy^2 / Wxx) / (N * (T - 1) - 1)             # step 1: from the fixed-effects residuals
+  var_1 &lt;- (Byy - Bxy^2 / Bxx) / (N - 2)                       #         from the residuals of the regression on unit averages
+  lam &lt;- min(1, var_e / var_1)
+  b &lt;- (Wxy + lam * Bxy) / (Wxx + lam * Bxx)                   # step 2
+  Q &lt;- Wyy + lam * Byy - b * (Wxy + lam * Bxy)                 # the sum of squared residuals after subtracting theta times the averages
+  c(b = b, se = sqrt(Q / (n - 2) / (Wxx + lam * Bxx)), theta = 1 - sqrt(lam))
 }
 # the Hausman test for one coefficient: is the gap between fixed and random effects larger than noise?
+# when the random-effects assumption fails, the difference of the two variances can be negative in a sample;
+# the absolute value is taken then, as phtest() does
 hausman &lt;- function(b_fe, se_fe, b_re, se_re) {
-  H &lt;- (b_fe - b_re)^2 / (se_fe^2 - se_re^2)                  # not defined if the random effects standard error is the larger
+  H &lt;- abs((b_fe - b_re)^2 / (se_fe^2 - se_re^2))
   c(statistic = H, p = pchisq(H, 1, lower.tail = FALSE))
 }
 
@@ -1233,12 +1238,13 @@ round(sim_fe()[c(&quot;pooled&quot;, &quot;fe&quot;, &quot;re&quot;, &quot;re_sp
 round(sim_fe(link = 0)[c(&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;, &quot;re_coverage&quot;, &quot;hausman_rejects&quot;)], 3)   # unrelated: unbiased and a little more precise
 round(sim_fe(link = 0, within_sd = 0.4)[c(&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;)], 3)                     # the gain is larger when x moves little within units
 
-# one sample: the function above against lmer, and the Hausman test
+# one sample: the function above against plm, and the Hausman test
 re &lt;- re_slope(d); fe &lt;- fe_slope(d)
-m &lt;- lmer(y ~ x + (1 | unit), data = d, REML = FALSE)
-rbind(written_out = re[c(&quot;b&quot;, &quot;se&quot;)], lmer = c(fixef(m)[[&quot;x&quot;]], sqrt(vcov(m)[&quot;x&quot;, &quot;x&quot;])))   # the same estimate and standard error
-re[[&quot;theta&quot;]]                                                                                # the share of each unit's average that is subtracted
-hausman(fe[[&quot;b&quot;]], fe[[&quot;se&quot;]], re[[&quot;b&quot;]], re[[&quot;se&quot;]])
+m_re &lt;- plm(y ~ x, data = d, index = c(&quot;unit&quot;, &quot;period&quot;), model = &quot;random&quot;)
+m_fe &lt;- plm(y ~ x, data = d, index = c(&quot;unit&quot;, &quot;period&quot;), model = &quot;within&quot;)
+rbind(written_out = re[c(&quot;b&quot;, &quot;se&quot;)], plm = c(coef(m_re)[[&quot;x&quot;]], sqrt(vcov(m_re)[&quot;x&quot;, &quot;x&quot;])))   # the same estimate and standard error
+c(written_out = re[[&quot;theta&quot;]], plm = ercomp(m_re)$theta[[1]])                                  # the share of each unit's average that is subtracted
+hausman(fe[[&quot;b&quot;]], fe[[&quot;se&quot;]], re[[&quot;b&quot;]], re[[&quot;se&quot;]]); phtest(m_fe, m_re)                      # the same statistic
 
 ## EXTENSION E1: first differences ##
 d2 &lt;- draw_fe(T = 2); c(fixed_effects = fe_slope(d2)[[&quot;b&quot;]], first_differences = fd_slope(d2))   # identical with two periods
@@ -1416,12 +1422,12 @@ beer &lt;- function(f) { m &lt;- lm(f, data = fat)
   c(coefficient = coef(m)[[&quot;beertax&quot;]], usual_se = coef(summary(m))[&quot;beertax&quot;, 2], clustered_se = sqrt(clustered(m, fat$state)[&quot;beertax&quot;, &quot;beertax&quot;]), r2 = summary(m)$r.squared) }
 round(rbind(&quot;pooled&quot; = beer(rate ~ beertax), &quot;state fixed effects&quot; = beer(rate ~ beertax + factor(state)),
             &quot;state and year fixed effects&quot; = beer(rate ~ beertax + factor(state) + factor(year))), 3)
-m_re &lt;- lmer(rate ~ beertax + (1 | state), data = fat, REML = FALSE)
-re &lt;- c(b = fixef(m_re)[[&quot;beertax&quot;]], se = sqrt(vcov(m_re)[&quot;beertax&quot;, &quot;beertax&quot;])); round(re, 3)   # random effects: between pooled and fixed effects
-vc &lt;- as.data.frame(VarCorr(m_re))$vcov                                                             # variance of the state level, then of the error
-1 - sqrt(vc[2] / (vc[2] + 7 * vc[1]))                                                               # theta: the share of each state's average subtracted
+m_re &lt;- plm(rate ~ beertax, data = fat, index = c(&quot;state&quot;, &quot;year&quot;), model = &quot;random&quot;)
+re &lt;- c(b = coef(m_re)[[&quot;beertax&quot;]], se = sqrt(vcov(m_re)[&quot;beertax&quot;, &quot;beertax&quot;])); round(re, 3)   # random effects: between pooled and fixed effects
+ercomp(m_re)$theta[[1]]                                                                           # theta: the share of each state's average subtracted
 fe &lt;- beer(rate ~ beertax + factor(state))
 round(hausman(fe[[&quot;coefficient&quot;]], fe[[&quot;usual_se&quot;]], re[[&quot;b&quot;]], re[[&quot;se&quot;]]), 5)                     # rejects: a state's lasting level is related to its beer tax
+phtest(plm(rate ~ beertax, data = fat, index = c(&quot;state&quot;, &quot;year&quot;), model = &quot;within&quot;), m_re)         # the same test from plm
 sum(within(fat$beertax, fat$state)^2) / sum((fat$beertax - mean(fat$beertax))^2)                    # the share of the tax's variation that is within states</code></pre>
 </div>
 </div>
@@ -1446,7 +1452,6 @@ import matplotlib.pyplot as plt
 import statsmodels.formula.api as smf
 from statsmodels.stats.sandwich_covariance import cov_cluster
 from scipy import stats
-from scipy.optimize import minimize_scalar
 
 ## DATA: read from the data folder beside this script if it is there, otherwise from the course repository ##
 def read_course(file):
@@ -1630,8 +1635,10 @@ def fd_slope(x, y):                     # first differences: changes on changes,
     dx, dy = np.diff(x, axis=1), np.diff(y, axis=1)
     return (dx * dy).sum() / (dx ** 2).sum()
 
-# random effects with one input on a balanced panel, by maximum likelihood (what a mixed-model routine computes, written out).
-# lam = var(e) / (var(e) + T var(a)) is between 0 and 1. For a given lam the slope combines the within cross-products (W)
+# random effects with one input on a balanced panel, by the two-step estimator of econometrics software
+# (what R's plm(model = &quot;random&quot;) computes, written out).
+# Step 1: the fixed-effects regression gives var(e); the regression of unit averages on unit averages gives var(e) + T var(a).
+# Step 2: lam = var(e) / (var(e) + T var(a)) is between 0 and 1, and the slope combines the within cross-products (W)
 # and the between cross-products (B): at lam = 1 it is pooled least squares, near 0 it is fixed effects.
 # theta = 1 - sqrt(lam) is the share of each unit's average that random effects subtracts
 def re_slope(x, y):
@@ -1640,21 +1647,18 @@ def re_slope(x, y):
     xb, yb = x.mean(axis=1) - x.mean(), y.mean(axis=1) - y.mean()
     Wxx, Wxy, Wyy = (xt ** 2).sum(), (xt * yt).sum(), (yt ** 2).sum()
     Bxx, Bxy, Byy = T * (xb ** 2).sum(), T * (xb * yb).sum(), T * (yb ** 2).sum()
-    def at(u):
-        lam = np.exp(u); b = (Wxy + lam * Bxy) / (Wxx + lam * Bxx); Q = Wyy + lam * Byy - b * (Wxy + lam * Bxy)
-        return lam, b, Q, n * np.log(Q / n) - N * u
-    u = minimize_scalar(lambda v: at(v)[3], bounds=(-23, 0), method=&quot;bounded&quot;, options=dict(xatol=1e-10)).x
-    if at(0.0)[3] &lt;= at(u)[3]:
-        u = 0.0                                               # no unit-level variance at all: pooled least squares
-    lam, b, Q, _ = at(u)
-    return b, np.sqrt(Q / n / (Wxx + lam * Bxx)), 1 - np.sqrt(lam)
+    var_e = (Wyy - Wxy ** 2 / Wxx) / (N * (T - 1) - 1)        # step 1: from the fixed-effects residuals
+    var_1 = (Byy - Bxy ** 2 / Bxx) / (N - 2)                  #         from the residuals of the regression on unit averages
+    lam = min(1.0, var_e / var_1)
+    b = (Wxy + lam * Bxy) / (Wxx + lam * Bxx)                 # step 2
+    Q = Wyy + lam * Byy - b * (Wxy + lam * Bxy)               # the sum of squared residuals after subtracting theta times the averages
+    return b, np.sqrt(Q / (n - 2) / (Wxx + lam * Bxx)), 1 - np.sqrt(lam)
 
 # the Hausman test for one coefficient: is the gap between fixed and random effects larger than noise?
+# when the random-effects assumption fails, the difference of the two variances can be negative in a sample;
+# the absolute value is taken then, as R's phtest() does
 def hausman(b_fe, se_fe, b_re, se_re):
-    dv = se_fe ** 2 - se_re ** 2
-    if dv &lt;= 0:
-        return np.nan, np.nan                                 # not defined if the random effects standard error is the larger
-    H = (b_fe - b_re) ** 2 / dv
+    H = abs((b_fe - b_re) ** 2 / (se_fe ** 2 - se_re ** 2))
     return H, stats.chi2.sf(H, 1)
 
 def sim_fe(R=1000, N=50, T=4, link=1.0, within_sd=1.0, confounder=0.0):
@@ -1709,13 +1713,13 @@ print(sim_fe()[[&quot;pooled&quot;, &quot;fe&quot;, &quot;re&quot;, &quot;re_spr
 print(sim_fe(link=0)[[&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;, &quot;re_coverage&quot;, &quot;hausman_rejects&quot;]])   # unrelated: unbiased and a little more precise
 print(sim_fe(link=0, within_sd=0.4)[[&quot;fe&quot;, &quot;fe_spread&quot;, &quot;re&quot;, &quot;re_spread&quot;]])                       # the gain is larger when x moves little within units
 
-# one sample: the function above against statsmodels' mixed model, and the Hausman test
+# one sample: random effects, the share of each unit's average it subtracts, and the Hausman test
 b_re, se_re, theta = re_slope(x, y); b_fe, se_fe = fe_slope(x, y)
-mm = smf.mixedlm(&quot;y ~ x&quot;, long, groups=long[&quot;unit&quot;]).fit(reml=False, method=[&quot;powell&quot;])
-print(dict(written_out=round(b_re, 5), mixedlm=round(mm.fe_params[&quot;x&quot;], 5), se=round(se_re, 5), theta=round(theta, 4)))
-# statsmodels reports a standard error from the curvature of its likelihood (mm.bse_fe[&quot;x&quot;]); the one used here is the usual
-# generalized least squares formula, which is also what R's lmer reports
+print(dict(random_effects=round(b_re, 5), se=round(se_re, 5), theta=round(theta, 4), fixed_effects=round(b_fe, 5)))
 print(np.round(hausman(b_fe, se_fe, b_re, se_re), 5))
+# the same estimate comes from subtracting theta times each unit's averages and running least squares on what is left
+xs, ys = x - theta * x.mean(axis=1, keepdims=True), y - theta * y.mean(axis=1, keepdims=True)
+print(np.round(pooled_slope(xs, ys), 5))
 
 ## EXTENSION E1: first differences ##
 x2, y2 = draw_fe(T=2)
@@ -1916,8 +1920,7 @@ tab = pd.DataFrame({&quot;pooled&quot;: beer(&quot;rate ~ beertax&quot;), &quot;
 print(tab.round(3))
 X = fat.pivot(index=&quot;state&quot;, columns=&quot;year&quot;, values=&quot;beertax&quot;).values; Yr = fat.pivot(index=&quot;state&quot;, columns=&quot;year&quot;, values=&quot;rate&quot;).values
 b_re, se_re, theta = re_slope(X, Yr)                                       # random effects: between pooled and fixed effects
-mm = smf.mixedlm(&quot;rate ~ beertax&quot;, fat, groups=fat[&quot;state&quot;]).fit(reml=False, method=[&quot;powell&quot;])
-print(dict(random_effects=round(b_re, 3), se=round(se_re, 3), mixedlm=round(mm.fe_params[&quot;beertax&quot;], 3), theta=round(theta, 4)))
+print(dict(random_effects=round(b_re, 3), se=round(se_re, 3), theta=round(theta, 4)))
 print(np.round(hausman(tab.loc[&quot;state fixed effects&quot;, &quot;coefficient&quot;], tab.loc[&quot;state fixed effects&quot;, &quot;usual_se&quot;], b_re, se_re), 5))   # rejects
 print(round(((X - X.mean(axis=1, keepdims=True)) ** 2).sum() / ((X - X.mean()) ** 2).sum(), 4))   # the share of the tax's variation that is within states</code></pre>
 </div>
@@ -2055,23 +2058,24 @@ const FE={beta:1,theta:2};
 function drawFE(P,rng,rng2){const N=P.N,T=P.T,x=new Float64Array(N*T),y=new Float64Array(N*T),a=new Float64Array(N);const q=Math.sqrt(Math.max(0,1-P.c*P.c));
   for(let i=0;i<N;i++){a[i]=rng.norm();const g=q>0?rng2.norm():0;for(let t=0;t<T;t++){const z=rng.norm(),xx=P.c*a[i]+q*g+P.omega*z+P.sw*rng.norm();x[i*T+t]=xx;y[i*T+t]=1+FE.beta*xx+FE.theta*a[i]+P.omega*z+rng.norm();}}return{x,y,a};}
 function fdSlope(x,y,N,T){const dx=new Float64Array(N*(T-1)),dy=new Float64Array(N*(T-1));for(let i=0;i<N;i++)for(let t=1;t<T;t++){dx[i*(T-1)+t-1]=x[i*T+t]-x[i*T+t-1];dy[i*(T-1)+t-1]=y[i*T+t]-y[i*T+t-1];}let a=0,b=0;for(let j=0;j<dx.length;j++){a+=dx[j]*dy[j];b+=dx[j]*dx[j];}return a/b;}   /* no constant: there is no period effect in this DGP */
-/* random effects: a random intercept for every unit, fitted by maximum likelihood on a balanced panel (R: lme4::lmer(REML = FALSE)).
-   lam = var(e) / (var(e) + T var(a)) lies between 0 and 1: at 1 the fit is pooled least squares, near 0 it is fixed effects.
-   For a given lam the slopes are (W + lam B)^-1 (Wy + lam By), with W the within and B the between cross-products (B times T) */
+/* random effects on a balanced panel by the two-step (feasible generalized least squares) estimator of Swamy and Arora
+   (R: plm::plm(model = "random")). Step 1: the fixed-effects regression gives var(e), and the regression of unit averages on unit
+   averages gives var(e) + T var(a). Step 2: lam = var(e) / (var(e) + T var(a)) lies between 0 and 1, theta = 1 - sqrt(lam) is the share
+   of each unit's average that is subtracted, and the slopes are (W + lam B)^-1 (Wy + lam By), with W the within and B the between
+   cross-products (B times T): at lam = 1 the fit is pooled least squares, near 0 it is fixed effects */
 function reFit(cols,y,N,T){const k=cols.length,n=N*T;const xt=cols.map(c=>demean(c,N,T,false)),yt=demean(y,N,T,false);
   const um=v=>{const m=new Float64Array(N);let g=0;for(let i=0;i<N;i++){for(let t=0;t<T;t++)m[i]+=v[i*T+t]/T;g+=m[i]/N;}for(let i=0;i<N;i++)m[i]-=g;return m;};
   const dotp=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;};const xb=cols.map(um),yb=um(y);
   const Wxx=xt.map(a=>xt.map(b=>dotp(a,b))),Wxy=xt.map(a=>dotp(a,yt)),Wyy=dotp(yt,yt),Bxx=xb.map(a=>xb.map(b=>T*dotp(a,b))),Bxy=xb.map(a=>T*dotp(a,yb)),Byy=T*dotp(yb,yb);
-  const at=u=>{const lam=Math.exp(u),A=Wxx.map((r,i)=>r.map((v,j)=>v+lam*Bxx[i][j])),Ai=k===1?[[1/A[0][0]]]:invSym(A),rhs=Wxy.map((v,i)=>v+lam*Bxy[i]);
-    const b=Ai.map(r=>{let s=0;for(let j=0;j<k;j++)s+=r[j]*rhs[j];return s;});let Q=Wyy+lam*Byy;for(let i=0;i<k;i++)Q-=b[i]*rhs[i];return{lam,b,Ai,Q,dev:n*Math.log(Q/n)-N*u};};
-  /* minimize the deviance over u = log(lam) in [-23, 0]: a coarse scan, then golden section around the best point */
-  const LO=-23,M=46;let best=0,bd=Infinity;for(let j=0;j<=M;j++){const dv=at(LO*(1-j/M)).dev;if(dv<bd){bd=dv;best=j;}}
-  let lo=LO*(1-Math.max(best-1,0)/M),hi=LO*(1-Math.min(best+1,M)/M);const gr=(Math.sqrt(5)-1)/2;let c1=hi-gr*(hi-lo),c2=lo+gr*(hi-lo),f1=at(c1).dev,f2=at(c2).dev;
-  for(let it=0;it<90&&hi-lo>1e-13;it++){if(f1<f2){hi=c2;c2=c1;f2=f1;c1=hi-gr*(hi-lo);f1=at(c1).dev;}else{lo=c1;c1=c2;f1=f2;c2=lo+gr*(hi-lo);f2=at(c2).dev;}}
-  let r=at((lo+hi)/2);const edge=at(0);if(edge.dev<=r.dev)r=edge;const s2=r.Q/n;
-  return{b:r.b,se:r.b.map((v,j)=>Math.sqrt(s2*r.Ai[j][j])),lam:r.lam,theta:1-Math.sqrt(r.lam),s2e:s2,s2a:s2*(1/r.lam-1)/T,dev:r.dev};}
-/* the Hausman test for one coefficient: fixed effects against random effects */
-function hausman(bFE,seFE,bRE,seRE){const dv=seFE*seFE-seRE*seRE;if(!(dv>0))return{H:NaN,p:NaN};const H=(bFE-bRE)*(bFE-bRE)/dv;return{H,p:chi2Upper(H,1)};}
+  const inv=A=>k===1?[[1/A[0][0]]]:invSym(A),solve=(Ai,r)=>Ai.map(row=>{let s=0;for(let j=0;j<k;j++)s+=row[j]*r[j];return s;}),ssr=(yy,b,r)=>{let q=yy;for(let i=0;i<k;i++)q-=b[i]*r[i];return q;};
+  /* step 1: the two variances */
+  const s2e=ssr(Wyy,solve(inv(Wxx),Wxy),Wxy)/(N*(T-1)-k),s21=ssr(Byy,solve(inv(Bxx),Bxy),Bxy)/(N-k-1),lam=Math.min(1,s2e/s21);
+  /* step 2: generalized least squares, which is least squares after subtracting theta times each unit's averages */
+  const A=Wxx.map((r,i)=>r.map((v,j)=>v+lam*Bxx[i][j])),Ai=inv(A),rhs=Wxy.map((v,i)=>v+lam*Bxy[i]),b=solve(Ai,rhs),Q=ssr(Wyy+lam*Byy,b,rhs),s2=Q/(n-k-1);
+  return{b,se:b.map((v,j)=>Math.sqrt(s2*Ai[j][j])),lam,theta:1-Math.sqrt(lam),s2e,s2a:Math.max(0,(s21-s2e)/T)};}
+/* the Hausman test for one coefficient: fixed effects against random effects. When the random-effects assumption fails, the difference
+   of the two variances can come out negative in a sample; the absolute value is used then, as R's plm::phtest does */
+function hausman(bFE,seFE,bRE,seRE){const dv=seFE*seFE-seRE*seRE;if(dv===0)return{H:NaN,p:NaN,neg:false};const H=Math.abs((bFE-bRE)*(bFE-bRE)/dv);return{H,p:chi2Upper(H,1),neg:dv<0};}
 function simFE(P,seed){const rng=makeRng(seed),rng2=makeRng(seed+7919),R=P.R,N=P.N,T=P.T;const PO=new Float64Array(R),FX=new Float64Array(R),FD=new Float64Array(R),RX=new Float64Array(R),PSE=new Float64Array(R),FSE=new Float64Array(R),RSE=new Float64Array(R);let cP=0,cF=0,cR=0,hR=0,lamSum=0,first=null;
   for(let r=0;r<R;r++){const d=drawFE(P,rng,rng2),po=ols([d.x],d.y),fe=feSlope(d.x,d.y,N,T,false),re=reFit([d.x],d.y,N,T),hs=hausman(fe.b,fe.se,re.b[0],re.se[0]);PO[r]=po.b[1];PSE[r]=po.se[1];FX[r]=fe.b;FSE[r]=fe.se;FD[r]=fdSlope(d.x,d.y,N,T);RX[r]=re.b[0];RSE[r]=re.se[0];lamSum+=re.theta;
     if(Math.abs(po.b[1]-FE.beta)<=tCrit(po.df)*po.se[1])cP++;if(Math.abs(fe.b-FE.beta)<=tCrit(fe.df)*fe.se)cF++;if(Math.abs(re.b[0]-FE.beta)<=1.959964*re.se[0])cR++;if(hs.p<0.05)hR++;
@@ -2276,7 +2280,7 @@ function ddTable(id,m,d,row){const g=v=>fmt(v,d);tbl(id,['','before','after','ch
       {cells:[sw(C_.long)+'Fixed effects (within)',fmt(a.fe.b,3),fmt(r.fe.mean,3),fmt(r.fe.mean-1,3),fmt(r.fe.sd,3),fmt(r.fe.se,3),pct(r.fe.cover)]},
       {cells:[sw(C_.hold)+'Random effects',fmt(a.re.b,3),fmt(r.re.mean,3),fmt(r.re.mean-1,3),fmt(r.re.sd,3),fmt(r.re.se,3),pct(r.re.cover)]},
       {cells:['First differences',fmt(a.fd,3),fmt(r.fd.mean,3),fmt(r.fd.mean-1,3),fmt(r.fd.sd,3),'–','–']}]);
-    $('fe-line').innerHTML='DGP: <span class="math">y = 1 + 1x + 2a<sub>i</sub> + ε</span>, where <span class="math">a<sub>i</sub></span> is each unit\'s own level, the same in every period and not in the data. Units differ in their average <span class="math">x</span> by the same amount at every setting; the first dial sets how much of that difference follows <span class="math">a<sub>i</sub></span>. True <span class="math">β</span> = 1. '+pct(r.within)+' of the variation in <span class="math">x</span> is within units. In a very large sample pooled least squares would settle at '+fmt(r.pooled.plim,3)+' and fixed effects at '+fmt(r.fe.plim,3)+'.<br>Sample 1: the slope on <span class="math">x</span> in a regression with a dummy for every unit is '+fmt(a.dummy.b,3)+' (standard error '+fmt(a.dummy.se,3)+'); the slope after subtracting each unit\'s averages is '+fmt(a.fe.b,3)+' ('+fmt(a.fe.se,3)+').<br>Random effects in sample 1 subtracts '+pct(a.re.theta)+' of each unit\'s averages (fixed effects subtracts all of them, pooled least squares none) and gives '+fmt(a.re.b,3)+' (standard error '+fmt(a.re.se,3)+'). Hausman test of fixed against random effects in sample 1: '+(isFinite(a.haus.H)?'chi-squared(1) = '+fmt(a.haus.H,2)+', p-value <b>'+pfmt(a.haus.p)+'</b>':'not defined, because the random effects standard error is the larger of the two')+'; over the samples it rejects at 5% in '+pct(r.hausRej)+'.';}
+    $('fe-line').innerHTML='DGP: <span class="math">y = 1 + 1x + 2a<sub>i</sub> + ε</span>, where <span class="math">a<sub>i</sub></span> is each unit\'s own level, the same in every period and not in the data. Units differ in their average <span class="math">x</span> by the same amount at every setting; the first dial sets how much of that difference follows <span class="math">a<sub>i</sub></span>. True <span class="math">β</span> = 1. '+pct(r.within)+' of the variation in <span class="math">x</span> is within units. In a very large sample pooled least squares would settle at '+fmt(r.pooled.plim,3)+' and fixed effects at '+fmt(r.fe.plim,3)+'.<br>Sample 1: the slope on <span class="math">x</span> in a regression with a dummy for every unit is '+fmt(a.dummy.b,3)+' (standard error '+fmt(a.dummy.se,3)+'); the slope after subtracting each unit\'s averages is '+fmt(a.fe.b,3)+' ('+fmt(a.fe.se,3)+').<br>Random effects in sample 1 subtracts '+pct(a.re.theta)+' of each unit\'s averages (fixed effects subtracts all of them, pooled least squares none) and gives '+fmt(a.re.b,3)+' (standard error '+fmt(a.re.se,3)+'). Hausman test of fixed against random effects in sample 1: '+(isFinite(a.haus.H)?'chi-squared(1) = '+fmt(a.haus.H,2)+', p-value <b>'+pfmt(a.haus.p)+'</b>'+(a.haus.neg?' (in this sample the random effects standard error is the larger of the two, so the absolute value of the statistic is used)':''):'not defined')+'; over the samples it rejects at 5% in '+pct(r.hausRej)+', and random effects subtracts '+pct(r.re.theta)+' of the averages on average.';}
   pair('fe-n','fe-nn',v=>{S.N=v;run(false);});pair('fe-t','fe-tn',v=>{S.T=v;run(false);});pair('fe-c','fe-cn',v=>{S.c=v;run(false);});pair('fe-sw','fe-swn',v=>{S.sw=v;run(false);});pair('fe-om','fe-omn',v=>{S.omega=v;run(false);});
   seg('fe-R',v=>{S.R=+v;run(false);});$('fe-seed').addEventListener('change',()=>run(false));$('fe-draw').addEventListener('click',()=>run(true));
   function load(o){o=Object.assign({},DEF,o);Object.assign(S,{N:o.N,T:o.T,c:o.c,sw:o.sw,omega:o.omega,R:o.R});setPair('fe-n','fe-nn',o.N);setPair('fe-t','fe-tn',o.T);setPair('fe-c','fe-cn',o.c);setPair('fe-sw','fe-swn',o.sw);setPair('fe-om','fe-omn',o.omega);setSeg('fe-R',o.R);$('fe-seed').value=o.seed;$('fe-lock').checked=!!o.lock;run(false);}
