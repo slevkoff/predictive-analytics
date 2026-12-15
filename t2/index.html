@@ -326,7 +326,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 <main>
 <p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="https://slevkoff.github.io/predictive-analytics/t2/T2%20-%20Forecasting%20and%20Validation%20in%20Time.pptx" download style="color:var(--accent);">Download the Unit T2 slides (PowerPoint)</a></p>
 <h1>Unit T2: Forecasting and Validation in Time</h1>
-<p class="lede">Predictive Analytics, optional module on time series forecasting, Unit T2. Six parts in three groups. Unit T1 described series and the processes behind them. This unit forecasts them. You start with four forecasts that need no model at all and find out how hard they are to beat. Then you fit an autoregression with the least-squares solution of Week 3, choose how many lags it should have the way Weeks 4 to 6 chose complexity, and learn why a holdout sample has to come last in time. You finish with exponential smoothing, seasonal terms, and a table of lagged inputs that any learner in the course can use, including one input that looks very good and may not be available when the forecast is needed. These are things you will see again in a forecasting class.</p>
+<p class="lede">Predictive Analytics, optional module on time series forecasting, Unit T2. Six parts in three groups. Unit T1 described series and the processes behind them. This unit forecasts them. You start with four forecasts that need no model at all and find out how hard they are to beat. Then you fit an autoregression with the least-squares solution of Week 3, choose how many lags it should have the way Weeks 4 to 6 chose complexity, and learn why a holdout sample has to come last in time. You finish with exponential smoothing, seasonal terms, and a table of lagged inputs that any learner in the course can use, including one input that looks very good and will not exist when the forecast is needed. These are things you will see again in a forecasting class.</p>
 <ul class="toc">
   <li><a href="#part1">Part 1. Benchmarks</a></li>
   <li><a href="#part2">Part 2. Autoregression by least squares</a></li>
@@ -792,22 +792,23 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 
 <!-- =================================================================== PART 6 -->
 <h2 id="part6"><span class="partno">Part 6</span>Any learner on lags</h2>
-<p>Part 2 turned a series into a table: one row per date, the value on that date as the output, and earlier values as the inputs. Once a forecasting problem is a table, it is a supervised learning problem, and every learner in this course can be pointed at it: least squares, ridge and the lasso, trees and forests, a neural network. The columns need not stop at lags of the series itself. A promotion flag, a price, yesterday's advertising spend and day-of-week dummies are all legitimate inputs.</p>
-<p>One rule decides whether a column may be used, and it has nothing to do with how well the column predicts: <strong>would you know its value at the moment the forecast is made?</strong> Yesterday's sales pass. A promotion that marketing scheduled last month passes. A quantity that is only measured during or after the day being forecast fails, however strongly it is related to that day's sales. A model given such a column has been handed part of the answer. Its holdout error will be excellent, and the model will be useless on the day it is needed, because the column will be empty. This is the same <strong>leak</strong> as in Part 4, arriving through an input instead of through the split.</p>
-<p>The panel builds the table for daily sales. The output is the day's sales. Tick the inputs, pick least squares or ridge (Week 5, on standardized inputs), and read the errors. The first 292 days train the model and the last 73 are held out at the end.</p>
+<p>Part 2 turned a series into a table: one row per date, the value on that date as the output, and earlier values as the inputs. Once a forecasting problem is a table, it is a supervised learning problem, and every learner in this course can be pointed at it: least squares, ridge and the lasso, trees and forests, a neural network. The columns need not stop at lags of the series itself. A promotion flag, a price, advertising spend and day-of-week dummies are all legitimate inputs.</p>
+<p>One rule decides whether a column may be used, and it has nothing to do with how well the column predicts: <strong>would you know its value at the moment the forecast is made?</strong> Yesterday's sales pass. A promotion that marketing scheduled last month passes. So does the day's advertising spend, which in this file is observed before the day's sales are. A quantity that is only measured as the day's sales come in, or afterward, fails, however strongly it is related to those sales. A model given such a column has been handed part of the answer. Its holdout error will be excellent, and the model will be useless on the day it is needed, because the column will be empty. This is the same <strong>leak</strong> as in Part 4, arriving through an input instead of through the split.</p>
+<p>The panel builds the table for daily sales. The output is the day's sales. Tick the inputs, pick least squares or ridge (Week 5, on standardized inputs), and read the errors. The first 292 days train the model and the last 73 are held out at the end. Two of the columns on offer fail the rule. Impressions are counted during the day, alongside the sales. The centered 7-day average of sales is the moving average of Unit T1: for each day it averages the three days before, the day itself and the three days after, so it contains the value being forecast and three values from its future.</p>
 
 <section class="lab" id="lab-ft" aria-label="Any learner on lags">
   <div class="controls">
     <div class="ctl"><span class="t">Lags of sales used as inputs</span>
       <div class="lamrow"><input type="range" id="ft-p" min="0" max="7" step="1" value="7"><input type="number" id="ft-pn" min="0" max="7" step="1" value="7" aria-label="Lags of sales"></div></div>
-    <div class="ctl"><span class="t">Known before the day</span>
+    <div class="ctl"><span class="t">Known before the day's sales</span>
       <label class="check"><input type="checkbox" id="ft-promo" checked> <span>Promo, same day (scheduled in advance)</span></label>
       <label class="check"><input type="checkbox" id="ft-price"> <span>Price, same day (set in advance)</span></label>
       <label class="check"><input type="checkbox" id="ft-ad1" checked> <span>AdSpend, lag 1 (yesterday's)</span></label>
+      <label class="check"><input type="checkbox" id="ft-ad"> <span>AdSpend, same day (observed before the day's sales)</span></label>
       <label class="check"><input type="checkbox" id="ft-dow"> <span>Day-of-week dummies (6)</span></label></div>
-    <div class="ctl"><span class="t">Measured on the day itself</span>
-      <label class="check"><input type="checkbox" id="ft-imp"> <span>Impressions, same day</span></label>
-      <label class="check"><input type="checkbox" id="ft-ad"> <span>AdSpend, same day</span></label></div>
+    <div class="ctl"><span class="t">Not known when the forecast is made</span>
+      <label class="check"><input type="checkbox" id="ft-imp"> <span>Impressions, same day (counted during the day)</span></label>
+      <label class="check"><input type="checkbox" id="ft-ma"> <span>Sales, centered 7-day average (uses the next 3 days)</span></label></div>
     <div class="ctl"><span class="t">Learner</span>
       <div class="seg" id="ft-learner"><button type="button" data-v="ls">Least squares</button><button type="button" data-v="ridge">Ridge</button></div></div>
     <div class="ctl"><span class="t">Ridge penalty λ</span>
@@ -831,30 +832,30 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
     <div class="panel">
       <h3>Standardized coefficients</h3>
       <canvas id="c-ft-coef" style="height:300px"></canvas>
-      <div class="legend"><label class="lgck"><input type="checkbox" data-lg="ft.bars" checked><i></i><span>coefficient (red: an input measured on the day itself)</span></label></div>
+      <div class="legend"><label class="lgck"><input type="checkbox" data-lg="ft.bars" checked><i></i><span>coefficient (red: an input that is not known when the forecast is made)</span></label></div>
     </div>
   </div>
 </section>
 
 <div class="exp" id="exp16">
   <h3>16. Ridge on lags, Promo and lagged AdSpend</h3>
-  <div class="settings"><span>7 lags of sales</span><span>Promo</span><span>AdSpend, lag 1</span><span>ridge, λ = 50</span><button class="b link" data-lab="ft" data-load='{"p":7,"promo":true,"price":false,"ad1":true,"dow":false,"imp":false,"ad":false,"learner":"ridge","lam":50}' type="button">Load these settings</button></div>
-  <div class="block try"><p class="tag">Do this</p><p>Nine inputs, all known before the day begins: the last seven days of sales, whether a promotion is scheduled, and yesterday's advertising spend. Read E<sub>in</sub> and E<sub>out</sub> and compare E<sub>out</sub> with the mean forecast's. Switch the learner to least squares, then back to ridge with λ = 1,000. Last, untick everything except Promo (set the lags to 0) with least squares.</p>
-    <details class="sol"><summary>Solution</summary><p>Ridge with λ = 50: E<sub>in</sub> = 6,741 and E<sub>out</sub> = 7,095, against 7,450 for the mean forecast. Least squares: 6,725 and 7,105. Ridge with λ = 1,000: 7,047 and 7,275. Promo alone, by least squares, with two parameters: 6,821 and 7,161.</p><p>The coefficient chart shows where the gain comes from. Promo has the largest standardized coefficient by far, 2,015 at λ = 50, and the lags and yesterday's advertising are small.</p></details></div>
-  <div class="block check"><p class="tag">Checkpoint</p><p>This is the first model in the unit to beat the mean forecast on daily sales by a clear margin. Which input did it, and how much did the seven lags and the ridge penalty add?</p>
-    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: sales have almost no memory, so lags cannot help much, but they respond to promotions, and a promotion is known in advance.</p><p>Promo alone takes E<sub>out</sub> from 7,450 to 7,161. Adding seven lags and lagged AdSpend takes it to 7,105, and ridge at λ = 50 to 7,095: small further gains from eight more parameters. Seven lags without Promo are worse than the mean (7,464). A heavy penalty (λ = 1,000) shrinks Promo's coefficient along with the useless ones and gives back half the gain. The lesson of Unit T1 holds: this series cannot be forecast from its own past, and the improvement came from a different kind of information.</p></details></div>
-  <div class="block think"><p class="tag">Think about it</p><p>Tick Price and the day-of-week dummies as well, 16 inputs in all, and compare least squares with ridge at λ = 100. When does the ridge penalty earn its place in a forecasting model?</p>
+  <div class="settings"><span>7 lags of sales</span><span>Promo</span><span>AdSpend, lag 1</span><span>ridge, λ = 50</span><button class="b link" data-lab="ft" data-load='{"p":7,"promo":true,"price":false,"ad1":true,"dow":false,"imp":false,"ad":false,"ma":false,"learner":"ridge","lam":50}' type="button">Load these settings</button><button class="b link" data-lab="ft" data-load='{"p":7,"promo":true,"price":false,"ad1":true,"dow":false,"imp":false,"ad":true,"ma":false,"learner":"ls","lam":50}' type="button">Load these settings (add same-day AdSpend, least squares)</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Start with nine inputs: the last seven days of sales, whether a promotion is scheduled, and yesterday's advertising spend. Read E<sub>in</sub> and E<sub>out</sub> and compare E<sub>out</sub> with the mean forecast's. Switch the learner to least squares, then back to ridge with λ = 1,000. Then untick everything except Promo (set the lags to 0) with least squares. Last, load the second settings, which add the day's own advertising spend. It is observed before the day's sales are, so it is as legitimate an input as the promotion flag.</p>
+    <details class="sol"><summary>Solution</summary><p>Ridge with λ = 50: E<sub>in</sub> = 6,741 and E<sub>out</sub> = 7,095, against 7,450 for the mean forecast. Least squares: 6,725 and 7,105. Ridge with λ = 1,000: 7,047 and 7,275. Promo alone, by least squares, with two parameters: 6,821 and 7,161. In the coefficient chart Promo has the largest standardized coefficient by far, 2,015 at λ = 50, and the lags and yesterday's advertising are small.</p><p>With same-day AdSpend added, by least squares: E<sub>in</sub> = 4,754 and E<sub>out</sub> = 5,118. The holdout error falls by 28%, and the orange line now follows the red triangles. The new coefficient is 5,375, several times any other, and Promo's coefficient falls from 2,361 to −14.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>These are the first models in the unit to beat the mean forecast on daily sales by a clear margin. Which inputs did it, and how much did the seven lags and the ridge penalty add? Why did Promo's coefficient collapse when same-day AdSpend came in?</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: sales have almost no memory, so lags cannot help much, but they respond to promotions and to advertising, and both are known before the day's sales are.</p><p>Promo alone takes E<sub>out</sub> from 7,450 to 7,161. Adding seven lags and lagged AdSpend takes it to 7,105, and ridge at λ = 50 to 7,095: small further gains from eight more parameters, and seven lags without Promo are worse than the mean (7,464). The day's advertising spend takes it to 5,118. A heavy penalty (λ = 1,000) shrinks the useful coefficients along with the useless ones and gives back half of Promo's gain. Promo's coefficient collapsed because promotion days are also heavy advertising days. Once the model can see the spend itself, the promotion flag has nothing left to add. The lesson of Unit T1 holds: this series cannot be forecast from its own past, and every improvement came from a different kind of information.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Go back to the first settings and tick Price and the day-of-week dummies as well, 16 inputs in all, and compare least squares with ridge at λ = 100. When does the ridge penalty earn its place in a forecasting model?</p>
     <details class="sol"><summary>Solution</summary><p>With 17 parameters least squares has E<sub>in</sub> = 6,637 and E<sub>out</sub> = 7,138: the in-sample error is lower than with 10 parameters and the holdout error is higher. Ridge at λ = 100 has 6,691 and 7,103, giving back a little in-sample fit and recovering the holdout error. The penalty earns its place when there are many inputs for the number of rows and most of them are weak, which is the usual state of a table of lags and calendar dummies. It is the overfitting remedy of Week 5 in a new setting, and λ should be chosen by rolling-origin error.</p></details></div>
 </div>
 
 <div class="exp" id="exp17">
-  <h3>17. Inputs measured on the day itself</h3>
-  <div class="settings"><span>the inputs of experiment 16</span><span>least squares</span><button class="b link" data-lab="ft" data-load='{"p":7,"promo":true,"price":false,"ad1":true,"dow":false,"imp":true,"ad":false,"learner":"ls","lam":50}' type="button">Load these settings (add same-day Impressions)</button><button class="b link" data-lab="ft" data-load='{"p":7,"promo":true,"price":false,"ad1":true,"dow":false,"imp":false,"ad":true,"learner":"ls","lam":50}' type="button">Load these settings (add same-day AdSpend)</button></div>
-  <div class="block try"><p class="tag">Do this</p><p>Two columns of the sales file are measured on the day being forecast: the number of ad impressions served that day, and the advertising spend recorded for that day. Add same-day Impressions to the model of experiment 16 and read E<sub>out</sub>. Then add same-day AdSpend instead.</p>
-    <details class="sol"><summary>Solution</summary><p>With same-day Impressions: E<sub>in</sub> = 6,725 and E<sub>out</sub> = 7,108, the same as without it (7,105). Its standardized coefficient is −42, the smallest in the chart. With same-day AdSpend: E<sub>in</sub> = 4,754 and E<sub>out</sub> = 5,118. The holdout error drops by 28%, the orange line follows the red triangles closely, the new coefficient is 5,375, several times any other, and Promo's coefficient collapses from 2,361 to −14.</p></details></div>
-  <div class="block check"><p class="tag">Checkpoint</p><p>An E<sub>out</sub> of 5,118 against 7,105 looks like a breakthrough. What single question decides whether it is one?</p>
-    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: advertising spend on a day moves closely with sales on that day, while yesterday's spend, in experiment 16, had one of the smallest coefficients in the model. All of this column's power comes from the day being forecast.</p><p>The question is whether the value is known when the forecast is made. If tomorrow's spend is a budget that marketing has already fixed, it is a legitimate input of the same kind as the promotion flag, and 5,118 is real. If the column records what was actually spent, for example pay-per-click charges that rise and fall with the day's shoppers, then it is measured during the day, it is partly caused by the sales it is predicting, and it will not exist when tomorrow's forecast is due. The data file does not say which, so the honest report gives 7,105 and names what would be needed to justify 5,118. The page marks such a model with a warning, and nothing in the errors themselves can tell you.</p></details></div>
-  <div class="block gotcha"><p class="tag">Gotcha</p><p>A leaked input does not announce itself. The model trains without complaint, the holdout error improves, and an end holdout does not catch it, because the leak is in a column, not in the split. Same-day Impressions were equally unavailable in advance and simply happened not to help. The only defense is to ask of every column, before fitting anything: on the date of the forecast, would this cell be filled in?</p></div>
+  <h3>17. Inputs that are not known when the forecast is made</h3>
+  <div class="settings"><span>7 lags, Promo, AdSpend (lag 1 and same day)</span><span>least squares</span><button class="b link" data-lab="ft" data-load='{"p":7,"promo":true,"price":false,"ad1":true,"dow":false,"imp":true,"ad":true,"ma":false,"learner":"ls","lam":50}' type="button">Load these settings (add same-day Impressions)</button><button class="b link" data-lab="ft" data-load='{"p":7,"promo":true,"price":false,"ad1":true,"dow":false,"imp":false,"ad":true,"ma":true,"learner":"ls","lam":50}' type="button">Load these settings (add the centered 7-day average)</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The best model so far, from experiment 16, has an E<sub>out</sub> of 5,118. Two more columns could be added to its table. The first is the number of ad impressions served on the day, which is counted while the day's sales are coming in. The second is the centered 7-day moving average of sales from Unit T1, a smoothed version of the series that someone computed for a chart and left in the table. Add each one in turn and read E<sub>out</sub>.</p>
+    <details class="sol"><summary>Solution</summary><p>With same-day Impressions: E<sub>in</sub> = 4,753 and E<sub>out</sub> = 5,135, no better than without it. Its standardized coefficient is −131, small next to the 5,377 on same-day AdSpend.</p><p>With the centered 7-day average: E<sub>in</sub> = 4,415 and E<sub>out</sub> = 4,659, the lowest holdout error in the unit, 9% below the model without it. Its coefficient is 2,396, the second largest, and the coefficients on the second and third lags of sales swing to −1,230 and −748.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>An E<sub>out</sub> of 4,659 is the best result on this page. Why is it worth nothing? What are the large negative coefficients on the lags doing?</p>
+    <details class="sol"><summary>Solution</summary><p>Why the numbers come out this way: the centered average for a day is one seventh of that day's own sales plus one seventh of each of the three days before and the three days after. The answer is inside the input.</p><p>The model has learned to take the average and subtract out the earlier days, which it also has as lags. That is what the negative coefficients on the lags are for. What is left is the day itself and the three days that follow it. On the date the forecast is made, none of those four values exists, so the column cannot be filled in and the model cannot be run. The holdout error measured how well the model can extract the answer from a column that contains it, and says nothing about forecasting. The honest result for this table is 5,118.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A leaked input does not announce itself. The model trains without complaint, the holdout error improves, and a holdout at the end does not catch it, because the leak is in a column, not in the split. Same-day Impressions were just as unavailable and simply happened not to help; a model that used them would fail on the day it was needed all the same. Leaks often enter through preprocessing done on the whole series before the split: a centered smoother, an average or a scaling computed over all the rows. The only defense is to ask of every column, before fitting anything: on the date of the forecast, would this cell be filled in?</p></div>
 </div>
 
 
@@ -879,7 +880,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <li>From experiment 10, explain what leaks in a random holdout of a time series. Report E<sub>out</sub> under a random holdout and a holdout at the end for the k nearest dates and for the AR(12), and say why one model is affected and the other is not.<details class="sol"><summary>Solution</summary><p>A random holdout leaves training rows on both sides of almost every holdout row, so a model that can use neighbors in time fills in gaps instead of forecasting. Information from after the forecast date reaches the prediction.</p><p>Storm series, k nearest dates with k = 2: 1,429 on the random holdout and 3,224 at the end, 2.26 times worse. AR(12): 1,412 and 1,489. On the simulated random walk the nearest-dates model goes from 0.91 to 13.01. The nearest-dates model uses the following month when it has one, and at the end of the series it has none. The autoregression only ever uses earlier values, so its task is the same under both schemes. A random holdout measures interpolation, and flexible learners given the date are good at interpolation.</p></details></li>
   <li>From experiments 11 and 12, describe the rolling origin. Report the average, the standard deviation and the standard error of the six-month RMSE with 5 and with 20 origins, and explain when a sliding window beats an expanding one.<details class="sol"><summary>Solution</summary><p>Choose several origins near the end of the series. From each, fit the model on rows before the origin and forecast the next h rows; average the errors. It is the time-ordered counterpart of cross-validation: every test row comes after the rows that trained its model.</p><p>Storm series, AR(12), six months ahead. Five origins: average 1,399, standard deviation 1,035, standard error 463, with single origins from 648 to 3,169. Twenty origins: average 1,332, standard deviation 666, standard error 149. One origin alone gave 1,458 and could have given anything in that range.</p><p>An expanding window uses all earlier rows; a sliding window uses the last W. On the series whose mean jumps from 10 to 16, expanding averages 1.69 and a sliding window of 40 averages 1.01, because the old rows describe a process that is gone. On the stable storm series the expanding window is better, 1,332 against 1,407 for W = 60, because more rows mean less noisy coefficients.</p></details></li>
   <li>From experiments 13 to 15, explain what the smoothing weight α controls and report the best α for daily sales, the wandering level and the random walk. Then compare the seasonal naive forecast, the autoregression with a seasonal lag, and the regression on a trend and dummies on the storm series.<details class="sol"><summary>Solution</summary><p>Exponential smoothing updates a level by ℓ<sub>t</sub> = αy<sub>t</sub> + (1 − α)ℓ<sub>t−1</sub> and forecasts with it. α is the share of each new value treated as a lasting change: at 1 the method is the naive forecast, and near 0 it is a long average. The best α (lowest E<sub>in</sub>) is 0.04 for daily sales, 0.21 for the wandering level and 1.00 for the random walk, in order of how persistent each series is.</p><p>Storm series, one-step E<sub>out</sub>: seasonal naive 1,771 with no parameters; autoregression on lags 1 and 12, 1,600 with three (coefficients 0.213 and 0.769); trend and 11 month dummies, 1,494 with thirteen. Dropping the trend raises the last figure to 1,917, because the holdout rows sit above the level of the training rows. On daily sales the seasonal naive forecast is the worst method (10,973 against 7,450 for the mean), and the seasonal lag's coefficient is 0.010: there is no weekly season to use.</p></details></li>
-  <li>From experiments 16 and 17, explain how a forecasting problem becomes a supervised learning table and state the rule for which columns may be in it. Report E<sub>out</sub> for the mean, for ridge on lags, Promo and lagged AdSpend, and with each same-day column added, and say which results you would report to a manager.<details class="sol"><summary>Solution</summary><p>Each date is a row, the value on that date is the output, and the inputs are earlier values of the series plus anything else known in advance; any learner can then be fitted. The rule: a column may be used only if its value is known at the moment the forecast is made.</p><p>Mean forecast: 7,450. Ridge (λ = 50) on seven lags, Promo and yesterday's AdSpend: 7,095, almost all of it from Promo (Promo alone gives 7,161). Adding same-day Impressions: 7,108, no change. Adding same-day AdSpend: 5,118.</p><p>I would report 7,095 as the forecast accuracy available today, driven by scheduled promotions. The 5,118 depends on knowing tomorrow's advertising spend today. If spend is a budget fixed in advance, it is a valid input and worth using. If it is recorded after the fact and moves with the day's shoppers, it is a leak: the holdout error looks excellent and the model cannot be run when it is needed. The errors cannot settle this; only knowing how the column is produced can.</p></details></li>
+  <li>From experiments 16 and 17, explain how a forecasting problem becomes a supervised learning table and state the rule for which columns may be in it. Report E<sub>out</sub> for the mean, for ridge on lags, Promo and lagged AdSpend, with same-day AdSpend added, and with each of the two unavailable columns added. Say which result you would report to a manager.<details class="sol"><summary>Solution</summary><p>Each date is a row, the value on that date is the output, and the inputs are earlier values of the series plus anything else known in advance; any learner can then be fitted. The rule: a column may be used only if its value is known at the moment the forecast is made.</p><p>Mean forecast: 7,450. Ridge (λ = 50) on seven lags, Promo and yesterday's AdSpend: 7,095, almost all of it from Promo (Promo alone gives 7,161; seven lags alone give 7,464). Adding the day's own AdSpend, which is observed before the day's sales, by least squares: 5,118. Adding same-day Impressions to that: 5,135, no gain. Adding the centered 7-day average of sales: 4,659.</p><p>I would report 5,118, the error of the best model whose inputs are all known before the day's sales, and say that it comes from promotions and advertising, not from the sales history. The 4,659 is a leak: the centered average contains the day being forecast and the three days after it, so the column cannot exist when the forecast is made. Impressions are counted during the day and are just as unavailable; they happened not to help. The errors cannot tell a leaked column from a legitimate one. Only knowing when each column's values become available can.</p></details></li>
 </ol>
 
 <!-- =================================================================== SCRIPTS -->
@@ -1125,28 +1126,34 @@ round(trend_dummies(sales, 7, 292))         # 8 parameters: 7,174 / 7,441 (the m
 d &lt;- sales_df; n &lt;- nrow(d); rows &lt;- 8:n
 tab &lt;- data.frame(sapply(1:7, function(l) d$Sales[rows - l])); names(tab) &lt;- paste0(&quot;sales_lag&quot;, 1:7)
 tab$Promo &lt;- d$Promo[rows]; tab$AdSpend_lag1 &lt;- d$AdSpend[rows - 1]
-tab$Impressions_same_day &lt;- d$Impressions[rows]; tab$AdSpend_same_day &lt;- d$AdSpend[rows]
+tab$AdSpend_same_day &lt;- d$AdSpend[rows]                                # observed before the day&#x27;s sales are, so it may be used
+tab$Impressions_same_day &lt;- d$Impressions[rows]                        # counted during the day: NOT known when the forecast is made
+# the centered 7-day average of sales (Unit T1&#x27;s moving average): the three days before, the day itself and the three days after
+tab$Sales_centered_avg7 &lt;- sapply(rows, function(t) mean(d$Sales[max(1, t - 3):min(n, t + 3)]))   # contains the answer and its future: a leak
 y_tab &lt;- d$Sales[rows]; tr &lt;- which(rows &lt;= 292); ho &lt;- which(rows &gt; 292)          # train: days 8 to 292; holdout: the last 73 days
 # ridge on standardized inputs, the Week 5 form: squared errors plus lambda times the squared coefficients; lambda = 0 is least squares
 ridge_fit &lt;- function(cols, lambda = 0) { X &lt;- as.matrix(tab[, cols, drop = FALSE]); mu &lt;- colMeans(X[tr, , drop = FALSE]); s &lt;- apply(X[tr, , drop = FALSE], 2, sd)
   Z &lt;- sweep(sweep(X, 2, mu), 2, s, &quot;/&quot;); yb &lt;- mean(y_tab[tr]); b &lt;- solve(t(Z[tr, ]) %*% Z[tr, ] + lambda * diag(length(cols)), t(Z[tr, ]) %*% (y_tab[tr] - yb)); pred &lt;- yb + Z %*% b
   list(coefficients = round(setNames(as.numeric(b), cols)), errors = round(c(parameters = length(cols) + 1, E_in = rmse(y_tab[tr], pred[tr]), E_out = rmse(y_tab[ho], pred[ho])))) }
-known &lt;- c(paste0(&quot;sales_lag&quot;, 1:7), &quot;Promo&quot;, &quot;AdSpend_lag1&quot;)
+lagged &lt;- c(paste0(&quot;sales_lag&quot;, 1:7), &quot;Promo&quot;, &quot;AdSpend_lag1&quot;)
+known  &lt;- c(lagged, &quot;AdSpend_same_day&quot;)                                # every input known before the day&#x27;s sales
 
-## Experiment 16: ridge on lags, Promo and lagged AdSpend
+## Experiment 16: ridge on lags, Promo and lagged AdSpend, and then the day&#x27;s own AdSpend
 round(rmse(y_tab[ho], mean(y_tab[tr])))     # the mean forecast: 7,450
-ridge_fit(known, 50)                        # E_in 6,741, E_out 7,095; Promo has by far the largest coefficient
-ridge_fit(known, 0)$errors                  # least squares: 6,725 and 7,105
-ridge_fit(known, 1000)$errors               # too much shrinkage: 7,047 and 7,275
+ridge_fit(lagged, 50)                       # E_in 6,741, E_out 7,095; Promo has by far the largest coefficient
+ridge_fit(lagged, 0)$errors                 # least squares: 6,725 and 7,105
+ridge_fit(lagged, 1000)$errors              # too much shrinkage: 7,047 and 7,275
 ridge_fit(&quot;Promo&quot;, 0)$errors                # Promo alone: 6,821 and 7,161
 ridge_fit(paste0(&quot;sales_lag&quot;, 1:7), 0)$errors   # seven lags alone: 7,128 and 7,464, worse than the mean
-coef(lm(y_tab[tr] ~ ., data = tab[tr, known]))[c(&quot;Promo&quot;, &quot;AdSpend_lag1&quot;)]   # lm() agrees once the coefficients are put back in the inputs&#x27; own units
-ridge_fit(known, 0)$coefficients[c(&quot;Promo&quot;, &quot;AdSpend_lag1&quot;)] / apply(tab[tr, c(&quot;Promo&quot;, &quot;AdSpend_lag1&quot;)], 2, sd)
+ridge_fit(known, 0)                         # with same-day AdSpend: 4,754 and 5,118; its coefficient is 5,375 and Promo&#x27;s falls to -14
+cor(d$Sales, d$AdSpend); cor(d$Promo, d$AdSpend)                       # 0.73 and 0.47: spend moves with sales, and promotion days are heavy advertising days
+coef(lm(y_tab[tr] ~ ., data = tab[tr, lagged]))[c(&quot;Promo&quot;, &quot;AdSpend_lag1&quot;)]   # lm() agrees once the coefficients are put back in the inputs&#x27; own units
+ridge_fit(lagged, 0)$coefficients[c(&quot;Promo&quot;, &quot;AdSpend_lag1&quot;)] / apply(tab[tr, c(&quot;Promo&quot;, &quot;AdSpend_lag1&quot;)], 2, sd)
 
-## Experiment 17: inputs measured on the day itself. Would you know them when the forecast is made?
-ridge_fit(c(known, &quot;Impressions_same_day&quot;), 0)$errors    # 6,725 and 7,108: no help
-ridge_fit(c(known, &quot;AdSpend_same_day&quot;), 0)               # 4,754 and 5,118: a large gain that is real only if tomorrow&#x27;s spend is known today
-cor(d$Sales, d$AdSpend); cor(d$Sales[-1], d$AdSpend[-n]) # same-day spend moves with sales (0.73); yesterday&#x27;s does not (0.05)
+## Experiment 17: inputs that are not known when the forecast is made
+ridge_fit(c(known, &quot;Impressions_same_day&quot;), 0)$errors    # 4,753 and 5,135: no help, and unavailable in advance all the same
+ridge_fit(c(known, &quot;Sales_centered_avg7&quot;), 0)            # 4,415 and 4,659: the best error in the unit, and worthless: the column contains the answer
+# the model uses the lags to subtract the past out of the average (large negative coefficients on lags 2 and 3) and keeps the day and its future
 
 ###########################################################################
 ####  EXTENSIONS                                                       ####
@@ -1434,31 +1441,37 @@ print({k: round(v) for k, v in trend_dummies(sales, 7, 292).items()})           
 ###########################################################################
 
 # the table: one row per day from day 8, the day&#x27;s sales as the output, earlier values and known-in-advance columns as inputs
-d = sales_df; n = len(d); rows = np.arange(7, n)
-tab = pd.DataFrame({f&quot;sales_lag{l}&quot;: d[&quot;Sales&quot;].to_numpy()[rows - l] for l in range(1, 8)})
+d = sales_df; n = len(d); rows = np.arange(7, n); s_all = d[&quot;Sales&quot;].to_numpy(dtype=float)
+tab = pd.DataFrame({f&quot;sales_lag{l}&quot;: s_all[rows - l] for l in range(1, 8)})
 tab[&quot;Promo&quot;] = d[&quot;Promo&quot;].to_numpy()[rows]; tab[&quot;AdSpend_lag1&quot;] = d[&quot;AdSpend&quot;].to_numpy()[rows - 1]
-tab[&quot;Impressions_same_day&quot;] = d[&quot;Impressions&quot;].to_numpy()[rows]; tab[&quot;AdSpend_same_day&quot;] = d[&quot;AdSpend&quot;].to_numpy()[rows]
-y_tab = d[&quot;Sales&quot;].to_numpy(dtype=float)[rows]; tr = rows &lt; 292; ho = rows &gt;= 292    # train: days 8 to 292; holdout: the last 73 days
+tab[&quot;AdSpend_same_day&quot;] = d[&quot;AdSpend&quot;].to_numpy()[rows]              # observed before the day&#x27;s sales are, so it may be used
+tab[&quot;Impressions_same_day&quot;] = d[&quot;Impressions&quot;].to_numpy()[rows]      # counted during the day: NOT known when the forecast is made
+# the centered 7-day average of sales (Unit T1&#x27;s moving average): the three days before, the day itself and the three days after
+tab[&quot;Sales_centered_avg7&quot;] = [s_all[max(0, t - 3):min(n, t + 4)].mean() for t in rows]   # contains the answer and its future: a leak
+y_tab = s_all[rows]; tr = rows &lt; 292; ho = rows &gt;= 292               # train: days 8 to 292; holdout: the last 73 days
 def ridge_fit(cols, lam=0.0):
     &quot;&quot;&quot;Ridge on standardized inputs, the Week 5 form: squared errors plus lambda times the squared coefficients; lambda = 0 is least squares.&quot;&quot;&quot;
     X = tab[cols].to_numpy(dtype=float); mu = X[tr].mean(axis=0); s = X[tr].std(axis=0, ddof=1); Z = (X - mu) / s
     model = Ridge(alpha=lam).fit(Z[tr], y_tab[tr]) if lam &gt; 0 else sm.OLS(y_tab[tr], sm.add_constant(Z[tr])).fit()
     pred = model.predict(Z) if lam &gt; 0 else model.predict(sm.add_constant(Z)); coef = model.coef_ if lam &gt; 0 else model.params[1:]
     return pd.Series(coef, index=cols).round(), {&quot;parameters&quot;: len(cols) + 1, &quot;E_in&quot;: round(rmse(y_tab[tr], pred[tr])), &quot;E_out&quot;: round(rmse(y_tab[ho], pred[ho]))}
-known = [f&quot;sales_lag{l}&quot; for l in range(1, 8)] + [&quot;Promo&quot;, &quot;AdSpend_lag1&quot;]
+lagged = [f&quot;sales_lag{l}&quot; for l in range(1, 8)] + [&quot;Promo&quot;, &quot;AdSpend_lag1&quot;]
+known  = lagged + [&quot;AdSpend_same_day&quot;]                               # every input known before the day&#x27;s sales
 
-## Experiment 16: ridge on lags, Promo and lagged AdSpend
+## Experiment 16: ridge on lags, Promo and lagged AdSpend, and then the day&#x27;s own AdSpend
 print(round(rmse(y_tab[ho], np.full(ho.sum(), y_tab[tr].mean()))))    # the mean forecast: 7,450
-print(*ridge_fit(known, 50), sep=&quot;\n&quot;)                                # E_in 6,741, E_out 7,095; Promo has by far the largest coefficient
-print(ridge_fit(known)[1])                                            # least squares: 6,725 and 7,105
-print(ridge_fit(known, 1000)[1])                                      # too much shrinkage: 7,047 and 7,275
+print(*ridge_fit(lagged, 50), sep=&quot;\n&quot;)                               # E_in 6,741, E_out 7,095; Promo has by far the largest coefficient
+print(ridge_fit(lagged)[1])                                           # least squares: 6,725 and 7,105
+print(ridge_fit(lagged, 1000)[1])                                     # too much shrinkage: 7,047 and 7,275
 print(ridge_fit([&quot;Promo&quot;])[1])                                        # Promo alone: 6,821 and 7,161
-print(ridge_fit(known[:7])[1])                                        # seven lags alone: 7,128 and 7,464, worse than the mean
+print(ridge_fit(lagged[:7])[1])                                       # seven lags alone: 7,128 and 7,464, worse than the mean
+print(*ridge_fit(known), sep=&quot;\n&quot;)                                    # with same-day AdSpend: 4,754 and 5,118; its coefficient is 5,375 and Promo&#x27;s falls to -14
+print(round(np.corrcoef(d[&quot;Sales&quot;], d[&quot;AdSpend&quot;])[0, 1], 2), round(np.corrcoef(d[&quot;Promo&quot;], d[&quot;AdSpend&quot;])[0, 1], 2))   # 0.73 and 0.47: spend moves with sales, and promotion days are heavy advertising days
 
-## Experiment 17: inputs measured on the day itself. Would you know them when the forecast is made?
-print(ridge_fit(known + [&quot;Impressions_same_day&quot;])[1])                 # 6,725 and 7,108: no help
-print(*ridge_fit(known + [&quot;AdSpend_same_day&quot;]), sep=&quot;\n&quot;)             # 4,754 and 5,118: a large gain that is real only if tomorrow&#x27;s spend is known today
-print(round(np.corrcoef(d[&quot;Sales&quot;], d[&quot;AdSpend&quot;])[0, 1], 2), round(np.corrcoef(d[&quot;Sales&quot;][1:], d[&quot;AdSpend&quot;][:-1])[0, 1], 2))   # same-day spend moves with sales (0.73); yesterday&#x27;s does not (0.05)
+## Experiment 17: inputs that are not known when the forecast is made
+print(ridge_fit(known + [&quot;Impressions_same_day&quot;])[1])                 # 4,753 and 5,135: no help, and unavailable in advance all the same
+print(*ridge_fit(known + [&quot;Sales_centered_avg7&quot;]), sep=&quot;\n&quot;)          # 4,415 and 4,659: the best error in the unit, and worthless: the column contains the answer
+# the model uses the lags to subtract the past out of the average (large negative coefficients on lags 2 and 3) and keeps the day and its future
 
 ###########################################################################
 ####  EXTENSIONS                                                       ####
@@ -1899,11 +1912,13 @@ function setRange(rid,nid,min,max,v){[$(rid),$(nid)].forEach(e=>{e.min=min;e.max
   LABS.sm={load,render,init:()=>load({})};})();
 
 /* ===================== Part 6: any learner on lags ===================== */
-(function(){const DEF={p:7,promo:true,price:false,ad1:true,dow:false,imp:false,ad:false,learner:'ls',lam:50};const S=Object.assign({},DEF);
+(function(){const DEF={p:7,promo:true,price:false,ad1:true,dow:false,imp:false,ad:false,ma:false,learner:'ls',lam:50};const S=Object.assign({},DEF);
   const y=DATA.SALES.map(Number),n=y.length,T=292,FIRST=7;
-  function build(){const names=[],X=[],yv=[];for(let l=1;l<=S.p;l++)names.push('sales, lag '+l);if(S.promo)names.push('Promo (same day)');if(S.price)names.push('Price (same day)');if(S.ad1)names.push('AdSpend, lag 1');
-    if(S.dow)for(let j=1;j<7;j++)names.push(DOW[j]+' dummy');if(S.imp)names.push('Impressions (same day)');if(S.ad)names.push('AdSpend (same day)');
-    for(let t=FIRST;t<n;t++){const r=[];for(let l=1;l<=S.p;l++)r.push(y[t-l]);if(S.promo)r.push(DATA.PROMO[t]);if(S.price)r.push(DATA.PRICE[t]);if(S.ad1)r.push(DATA.AD[t-1]);if(S.dow)for(let j=1;j<7;j++)r.push(t%7===j?1:0);if(S.imp)r.push(DATA.IMP[t]);if(S.ad)r.push(DATA.AD[t]);X.push(r);yv.push(y[t]);}
+  /* centered 7-day average of sales: the three days before, the day itself and the three days after (fewer at the very end of the year) */
+  const MA7=y.map((_,t)=>{let s=0,k=0;for(let j=Math.max(0,t-3);j<=Math.min(n-1,t+3);j++){s+=y[j];k++;}return s/k;});
+  function build(){const names=[],X=[],yv=[];for(let l=1;l<=S.p;l++)names.push('sales, lag '+l);if(S.promo)names.push('Promo (same day)');if(S.price)names.push('Price (same day)');if(S.ad1)names.push('AdSpend, lag 1');if(S.ad)names.push('AdSpend (same day)');
+    if(S.dow)for(let j=1;j<7;j++)names.push(DOW[j]+' dummy');if(S.imp)names.push('Impressions (same day)');if(S.ma)names.push('Sales, centered 7-day average');
+    for(let t=FIRST;t<n;t++){const r=[];for(let l=1;l<=S.p;l++)r.push(y[t-l]);if(S.promo)r.push(DATA.PROMO[t]);if(S.price)r.push(DATA.PRICE[t]);if(S.ad1)r.push(DATA.AD[t-1]);if(S.ad)r.push(DATA.AD[t]);if(S.dow)for(let j=1;j<7;j++)r.push(t%7===j?1:0);if(S.imp)r.push(DATA.IMP[t]);if(S.ma)r.push(MA7[t]);X.push(r);yv.push(y[t]);}
     return{names,X,y:yv};}
   function compute(){const B=build();S.B=B;const ntr=T-FIRST;const ytr=B.y.slice(0,ntr),yho=B.y.slice(ntr);S.mu=mean(ytr);S.emean=rmse(yho,yho.map(()=>S.mu));S.einMean=rmse(ytr,ytr.map(()=>S.mu));
     if(!B.names.length){S.fit=null;S.pred=B.y.map(()=>S.mu);S.ein=S.einMean;S.eout=S.emean;}
@@ -1917,15 +1932,15 @@ function setRange(rid,nid,min,max,v){[$(rid),$(nid)].forEach(e=>{e.min=min;e.max
     const B=S.B,k=B.names.length;const cv=$('c-ft-coef');cv.style.height=Math.max(120,26*k+46)+'px';
     if(!k)message(cv,'No inputs ticked: the model is the mean of the training rows.');
     else{const b=S.fit.b;const mx=Math.max(...b.map(Math.abs))*1.15||1;const g=frame(cv,[-mx,mx],[k-0.5,-0.5],{noY:true,L:170,xlab:'change in predicted sales for a one standard deviation change in the input'});clip(g);vline(g,0,css('--muted'),null,1);
-      if(lg('ft.bars'))b.forEach((v,i)=>{const leak=/Impressions|AdSpend \(same/.test(B.names[i]);g.ctx.fillStyle=rgba(leak?css('--truth'):css('--fit'),0.8);const x0=g.x(0),x1=g.x(v);g.ctx.fillRect(Math.min(x0,x1),g.y(i)-8,Math.abs(x1-x0),16);});
+      if(lg('ft.bars'))b.forEach((v,i)=>{const leak=/Impressions|centered/.test(B.names[i]);g.ctx.fillStyle=rgba(leak?css('--truth'):css('--fit'),0.8);const x0=g.x(0),x1=g.x(v);g.ctx.fillRect(Math.min(x0,x1),g.y(i)-8,Math.abs(x1-x0),16);});
       g.ctx.restore();g.ctx.fillStyle=css('--ink');g.ctx.font='12px '+css('--font');g.ctx.textAlign='right';g.ctx.textBaseline='middle';B.names.forEach((nm,i)=>g.ctx.fillText(nm,g.L-8,g.y(i)));}
-    const leak=S.imp||S.ad;$('ft-k').textContent=k+1;$('ft-ein').textContent=fmt(S.ein,0);$('ft-eout').textContent=fmt(S.eout,0);$('ft-mean').textContent=fmt(S.emean,0);
-    $('ft-badge').innerHTML=leak?'<span class="badge warn">uses a value from the day being forecast</span>':'<span class="badge ok">every input is known the day before</span>';
+    const leak=S.imp||S.ma;$('ft-k').textContent=k+1;$('ft-ein').textContent=fmt(S.ein,0);$('ft-eout').textContent=fmt(S.eout,0);$('ft-mean').textContent=fmt(S.emean,0);
+    $('ft-badge').innerHTML=leak?'<span class="badge warn">uses a value that is not known when the forecast is made</span>':'<span class="badge ok">every input is known before the day&rsquo;s sales</span>';
     $('ft-line').textContent='Daily sales, 2018. Training rows: days 8 to 292; holdout: the last 73 days. '+(S.learner==='ridge'?'Ridge with λ = '+fmt(S.lam,0)+' on standardized inputs.':'Least squares.')+(S.fit?' Standardized coefficients: '+B.names.map((nm,i)=>nm+' '+sgn(S.fit.b[i],0)).join('; ')+'.':'');
     $('ft-lam').disabled=$('ft-lamn').disabled=S.learner!=='ridge';}
-  pair('ft-p','ft-pn',v=>{S.p=v;compute();});['promo','price','ad1','dow','imp','ad'].forEach(k=>$('ft-'+k).addEventListener('change',e=>{S[k]=e.target.checked;compute();}));
+  pair('ft-p','ft-pn',v=>{S.p=v;compute();});['promo','price','ad1','dow','imp','ad','ma'].forEach(k=>$('ft-'+k).addEventListener('change',e=>{S[k]=e.target.checked;compute();}));
   seg('ft-learner',v=>{S.learner=v;compute();});pair('ft-lam','ft-lamn',v=>{S.lam=v;compute();});
-  function load(o){o=Object.assign({},DEF,o);Object.assign(S,o);setPair('ft-p','ft-pn',o.p);['promo','price','ad1','dow','imp','ad'].forEach(k=>{$('ft-'+k).checked=!!o[k];S[k]=!!o[k];});setSeg('ft-learner',o.learner);setPair('ft-lam','ft-lamn',o.lam);compute();}
+  function load(o){o=Object.assign({},DEF,o);Object.assign(S,o);setPair('ft-p','ft-pn',o.p);['promo','price','ad1','dow','imp','ad','ma'].forEach(k=>{$('ft-'+k).checked=!!o[k];S[k]=!!o[k];});setSeg('ft-learner',o.learner);setPair('ft-lam','ft-lamn',o.lam);compute();}
   $('ft-restore').addEventListener('click',()=>load({}));
   LABS.ft={load,render,init:()=>load({})};})();
 
