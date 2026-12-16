@@ -475,6 +475,16 @@ details[open] summary{margin-bottom:.4rem}
 </table></div>
 <p>Each time you loop, add three lines to your prompt log: what you tried, why it failed, what you changed.</p>
 
+<div class="box">
+<h3 id="p2-routes">A time-series or a text project</h3>
+<p>You may build the project on data ordered in time, or on text. Both are optional routes. The fifteen weeks of the course do not cover them; the optional modules on the <a href="https://slevkoff.github.io/predictive-analytics/">course site</a> do, and you work through the units named below before <a href="#p8">Part 8</a>. Everything else in this document still applies: two prediction problems, the benchmark, and the four deliverables. Say in your proposal (<a href="#milestones">Milestone 1</a>) that you are taking one of these routes.</p>
+<div class="scroll"><table>
+<tr><th>Route</th><th>Work through first</th><th>What changes in this project</th></tr>
+<tr><td><strong>Time series.</strong> One row is a period: a day, a week, a month.</td><td>Units <a href="https://slevkoff.github.io/predictive-analytics/t1/">T1</a> and <a href="https://slevkoff.github.io/predictive-analytics/t2/">T2</a>. Add <a href="https://slevkoff.github.io/predictive-analytics/t3/">T3</a> if Holt-Winters or ARIMA will be among your candidates.</td><td><strong>Size:</strong> the size rule counts periods, and a series shorter than about 500 periods needs the instructor's approval, like any short data set. <strong>Inputs:</strong> lags of the target and calendar variables count as inputs. No input may use a value from the period being predicted, or from a later one, unless it is known in advance. <strong>Validation (<a href="#p9">Part 9</a>):</strong> split in time. Fit on the earlier periods, hold out the latest ones, and cross-validate with a rolling origin. Never split the rows at random. <strong>Benchmark:</strong> the naive and the seasonal naive forecasts join the benchmark table.</td></tr>
+<tr><td><strong>Text.</strong> One row is a document: a review, a message, a report.</td><td>Unit <a href="https://slevkoff.github.io/predictive-analytics/n1/">N1</a>. Units <a href="https://slevkoff.github.io/predictive-analytics/n2/">N2</a> and <a href="https://slevkoff.github.io/predictive-analytics/n3/">N3</a> if you use topics or document vectors.</td><td><strong>Inputs:</strong> the text column becomes numeric inputs: word counts or TF-IDF weights, or document vectors. These count toward the numeric variables of the scorecard. The data must still hold a variable for each of your two targets. <strong>Leakage:</strong> build the vocabulary, and anything else learned from the text, on the training rows only. <strong>Complexity (<a href="#p10">Part 10</a>):</strong> the inputs will outnumber what the rows can support, so every candidate with coefficients is regularized. <strong>Privacy:</strong> the privacy line of the scorecard applies to the text itself. Remove names, phone numbers and addresses before anything is published.</td></tr>
+</table></div>
+</div>
+
 <aside class="check"><div class="check-title">Checkpoint</div><ul>
 <li>The scorecard has no fails, and each concern has a stated resolution.</li>
 <li>You downloaded the file yourself and can state from memory: what one row is, the period covered, and the number of rows and columns.</li>
