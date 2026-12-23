@@ -373,7 +373,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
   <div><b>1 · Embed a word</b><span>A column of its own, or 50 numbers.</span></div>
   <div><b>2 · Embed a document</b><span>Combine the vectors of its words into one.</span></div>
   <div><b>3 · Compare</b><span>Cosines: nearest documents, and search.</span></div>
-  <div><b>4 · Predict</b><span>Feed the vectors to the softmax of Week 9.</span></div>
+  <div><b>4 · Predict</b><span>Feed the vectors to the softmax of Week 11.</span></div>
   <div><b>5 · Compress</b><span>Fewer numbers, fewer bits per number.</span></div>
   <div><b>6 · Know the limits</b><span>An average forgets order and context.</span></div>
 </div>
@@ -573,7 +573,7 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 
 <!-- =================================================================== PART 4 -->
 <h2 id="part4"><span class="partno">Part 4</span>Vectors as inputs to a model</h2>
-<p>An encoding is also the input to a predictive model. Take one model, the softmax regression of Week 9 with the ridge penalty of Week 5 (λ = 0.001), and one task, predicting which of the eight event types a storm report was filed under. Fit it twice. Once on the <strong>TF-IDF word counts</strong> of Unit N1, with the vocabulary and the idf weights taken from the training rows only. Once on the <strong>document embeddings</strong> of Part 2, stop words left out. Nothing else differs.</p>
+<p>An encoding is also the input to a predictive model. Take one model, the softmax regression of Week 11 with the ridge penalty of Week 5 (λ = 0.001), and one task, predicting which of the eight event types a storm report was filed under. Fit it twice. Once on the <strong>TF-IDF word counts</strong> of Unit N1, with the vocabulary and the idf weights taken from the training rows only. Once on the <strong>document embeddings</strong> of Part 2, stop words left out. Nothing else differs.</p>
 <div class="elements">
   <div><b>Word counts</b><span>One input per word of the training vocabulary. With <span class="math">V</span> words and 8 classes the model has 8 × (<span class="math">V</span> + 1) parameters, and <span class="math">V</span> grows with the number of training rows.</span></div>
   <div><b>Embeddings</b><span>50 inputs, whatever the training set. The model has 8 × 51 = 408 parameters. The vectors themselves were learned earlier, from text without labels.</span></div>
