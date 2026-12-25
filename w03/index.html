@@ -504,14 +504,13 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
     <li><a href="#part5">Part 5. The pseudoinverse, one step at a time</a></li>
     <li><a href="#part6">Part 6. Check it in code</a></li>
     <li><a href="#writeup">Write-up</a></li>
-    <li><a href="#project">Course project: start the Predictive Analytics Project</a></li>
     <li><a href="#scripts">R and Python scripts</a></li>
   </ul>
   <p class="lede-note">Every matrix on this page is live. Edit the entries in Part 1, resample the data in Part 3, and hover (or tap) any number to see exactly where it comes from.</p>
   <div class="meta"><span>Work in pairs</span><span>About 90 minutes</span><span>Paper and pencil, plus this page</span><span>Code in R or Python</span><span>No data file for the page: its data are simulated from a seed</span></div>
   <div class="prose wide">
   <p>This activity follows the Week 3 deck. Every fit on this page uses every point that was drawn, so the cost <i>C</i>(<span class="vec">β</span><sup>*</sup>) = Σ<i>û</i><sub><i>i</i></sub><sup>2</sup> is measured on the same rows the model was fitted to. Divided by <i>N</i>, it is the in-sample mean squared error, this page's measure of the expected in-sample error, <i>E</i><sub>in</sub>. Nothing here measures the expected out-of-sample error, <i>E</i><sub>out</sub>, the error on points the model has not seen. The gap between the two, <i>E</i><sub>out</sub> − <i>E</i><sub>in</sub>, is the generalization error, and Week 4 is where you first compute it. The complexity of a model is determined by the number of parameters used to describe it. In matrix form that number is the number of columns of <i>X</i>: <i>K</i> + 1 for <i>K</i> inputs and an intercept. When <i>N</i> equals the number of parameters the fit is exact and <i>E</i><sub>in</sub> is zero, which says nothing about <i>E</i><sub>out</sub>.</p>
-  <p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item, and where two panels sit side by side on a wide screen their Hide and Both buttons let one take the full width. There are 16 guided experiments. The two marked <em>extension</em>, E1 and E2, are optional. The course project starts this week: the section after the write-up, separate from the experiments, says what is due. The solutions quote the numbers for the settings their buttons load (seed 7 in Part 3 unless a solution says otherwise); with another seed your numbers will differ, and the solution says what should stay the same.</p>
+  <p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item, and where two panels sit side by side on a wide screen their Hide and Both buttons let one take the full width. There are 16 guided experiments. The two marked <em>extension</em>, E1 and E2, are optional. The solutions quote the numbers for the settings their buttons load (seed 7 in Part 3 unless a solution says otherwise); with another seed your numbers will differ, and the solution says what should stay the same.</p>
   </div>
 
   <div class="intro">
@@ -1280,28 +1279,6 @@ html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],
 </ol>
 </section>
 
-<section id="project">
-<h2><span class="partno">Course project · assigned with Week 3</span>Start the Predictive Analytics Project</h2>
-<div class="prose"><p>Weeks 1 and 2 each ended with a setup session: a script checked against the page, a repository, a history of commits, a standing instruction. Those were the preparation. This week the project they prepared you for begins, and it runs beside the weekly activities for the rest of the course.</p>
-<p>The full instructions are on their own page: <a href="https://slevkoff.github.io/predictive-analytics/project/">The Predictive Analytics Project</a>. In brief, you frame a business problem three ways, find and document real data that can answer it, and solve two prediction problems with it, one with a numeric target and one with a yes-or-no target. For each you set up competing models, benchmark them on rows they were not fitted to, and tune or regularize them. You deliver the result as an interactive web page, a report typeset in LaTeX, a slide deck and a recorded talk, all regenerated from one public GitHub repository.</p>
-<p>Only the first three parts are due now, and they need nothing beyond Weeks 1 to 3. The later parts use each tool as the course reaches it; the milestones table on the project page says which week each one depends on. If you completed the BUAN 314 or BUAN 370 project, read <a href="https://slevkoff.github.io/predictive-analytics/project/#carry">the section on carrying that work over</a> before anything else: most of this week's work may already be done.</p>
-<p>This section has no Solution tabs. There is no answer key for your own project, so its checkpoint lists what must be true before you move on.</p></div>
-  <div class="note do" style="max-width:none">
-          <span class="kind">Do this</span>
-          <p>On the project page:</p>
-          <ol>
-          <li>Read <a href="https://slevkoff.github.io/predictive-analytics/project/#glance">At a glance</a> and <a href="https://slevkoff.github.io/predictive-analytics/project/#rules">How this project works</a>.</li>
-          <li>Work through <a href="https://slevkoff.github.io/predictive-analytics/project/#p0">Part 0</a>. Your GitHub account, Git, your IDE and your AI tool are in place from the setup sessions; the Overleaf account is new.</li>
-          <li>Work through <a href="https://slevkoff.github.io/predictive-analytics/project/#p1">Part 1</a>: write your business problem as three statements, descriptive, predictive and prescriptive, and rewrite them in your own words.</li>
-          <li>Work through <a href="https://slevkoff.github.io/predictive-analytics/project/#p2">Part 2</a> as far as a shortlist of candidate data sources. Open every link yourself.</li>
-          <li>Submit the three statements and the shortlist as Milestone 1, as directed on the course site.</li>
-          </ol>
-        </div>
-  <div class="note check" style="max-width:none">
-          <span class="kind">Checkpoint</span>
-          <p>Each of your three statements names a decision-maker, a decision, an outcome measure with units, a scope and a value. The predictive statement names a numeric target, a yes-or-no target, and the moment the prediction is made. Every source on your shortlist is one you have opened and can describe: who published it, and what one row is. The final wording is yours.</p>
-        </div>
-</section>
 
 <section id="scripts">
 <h2>Replicate this activity in your own IDE</h2>

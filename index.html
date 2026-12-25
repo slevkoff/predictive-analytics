@@ -10,11 +10,11 @@
 <style>
   /* University of San Diego palette for the page; one color for each part of the course */
   :root { color-scheme: light dark; --bg: #F3F6FA; --panel: #FFFFFF; --ink: #1B2733; --muted: #51606F; --rule: #D3DEE9; --accent: #0074C8;
-          --c1: #003B70; --c2: #0074C8; --c3: #0E7C7B; --c4: #6D28D9; --c5: #B45309; --c6: #2E7D32; --c7: #51606F;
+          --c0: #5B6B8C; --c1: #003B70; --c2: #0074C8; --c3: #0E7C7B; --c4: #6D28D9; --c5: #B45309; --c6: #2E7D32; --c7: #51606F;
           --c8: #BE123C; --c9: #0E7490; --c10: #A21CAF; }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #00182F; --panel: #06284A; --ink: #E4EDF6; --muted: #A5B6C8; --rule: #1D4470; --accent: #75BEE9;
-            --c1: #D6EAFB; --c2: #75BEE9; --c3: #4FC3C1; --c4: #C4A6FF; --c5: #F2B46A; --c6: #7BD38F; --c7: #A5B6C8;
+            --c0: #B4C0DC; --c1: #D6EAFB; --c2: #75BEE9; --c3: #4FC3C1; --c4: #C4A6FF; --c5: #F2B46A; --c6: #7BD38F; --c7: #A5B6C8;
             --c8: #FB8FA3; --c9: #67D5E8; --c10: #E9A1F2; }
   }
   * { box-sizing: border-box; }
@@ -25,7 +25,7 @@
   p.by { margin: 0 0 28px; font-size: 1rem; font-weight: 500; }
   h1 .sub { display: block; margin-top: 6px; font-size: .58em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
   .pw { --c: var(--c7); position: relative; margin: 0 0 18px; }
-  .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); } .p5 { --c: var(--c5); } .p6 { --c: var(--c6); }
+  .p0 { --c: var(--c0); } .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); } .p5 { --c: var(--c5); } .p6 { --c: var(--c6); }
   .p8 { --c: var(--c8); } .p9 { --c: var(--c9); } .p10 { --c: var(--c10); }
   /* The heading above the optional modules. */
   p.sect { margin: 34px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: .8rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
@@ -73,15 +73,23 @@
 <main>
   <h1>Predictive Analytics <span class="sub">Foundations of Artificial Intelligence</span></h1>
   <p class="by">S. Levkoff, PhD, CAP&reg;</p>
+  <div class="pw p0">
+    <section class="part">
+      <h2><span class="pn">Before Week 1</span>Mathematical Preliminaries</h2>
+      <ul>
+        <li><a class="main" href="w00/"><span class="label">Week 0</span><span class="title">The Mathematical Toolkit</span></a><span class="links"><span class="mat"><a href="w00/W00%20-%20The%20Mathematical%20Toolkit.pptx" download>Lecture Slides</a> <span class="n">(45)</span></span><span class="mat"><a href="w00/problem-set.html">Problem Set</a> <a href="w00/problem-set.pdf">PDF</a></span><span class="mat"><a href="w00/">Interactive Lab</a> <span class="n">(2 h 30 min)</span></span><span class="mat side"><a href="w00/#setup">Setup session 1: IDE, AI assistant and GitHub</a> <span class="n">(1 h 15 min)</span></span></span></li>
+      </ul>
+    </section>
+  </div>
   <div class="pw p1">
     <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part1-left-dark.webp"><img src="images/part1-left-light.webp" alt=""></picture>
     <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part1-right-dark.webp"><img src="images/part1-right-light.webp" alt=""></picture>
     <section class="part">
       <h2><span class="pn">Part I</span>One Step Learning with Linear Regression</h2>
       <ul>
-        <li><a class="main" href="w01/"><span class="label">Week 1</span><span class="title">The Learning Problem</span></a><span class="links"><span class="mat"><a href="w01/W01%20-%20The%20Learning%20Problem.pptx" download>Lecture Slides</a> <span class="n">(89)</span></span><span class="mat"><a href="w01/">Interactive Lab</a> <span class="n">(2 h 15 min)</span></span><span class="mat side"><a href="w01/#setup">Setup session 1: IDE, AI assistant and GitHub</a> <span class="n">(1 h 15 min)</span></span></span></li>
-        <li><a class="main" href="w02/"><span class="label">Week 2</span><span class="title">Linear vs. Nonlinear Models, Transformations and Complexity</span></a><span class="links"><span class="mat"><a href="w02/W02%20-%20Linear%20vs%20Nonlinear%20Models,%20Transformations%20and%20Complexity.pptx" download>Lecture Slides</a> <span class="n">(48)</span></span><span class="mat"><a href="w02/">Interactive Lab</a> <span class="n">(2 h 30 min)</span></span><span class="mat side"><a href="w02/#setup2">Setup session 2: changing code by prompt</a> <span class="n">(1 h)</span></span></span></li>
-        <li><a class="main" href="w03/"><span class="label">Week 3</span><span class="title">Regression in Matrix Form and the One-Step Pseudoinverse Solution</span></a><span class="links"><span class="mat"><a href="w03/W03%20-%20Regression%20in%20Matrix%20Form%20and%20the%20One-Step%20Solution.pptx" download>Lecture Slides</a> <span class="n">(65)</span></span><span class="mat"><a href="w03/">Interactive Lab</a> <span class="n">(2 h 45 min)</span></span><span class="mat side"><a href="w03/#project">Course project: start, Parts 0 to 2</a></span></span></li>
+        <li><a class="main" href="w01/"><span class="label">Week 1</span><span class="title">The Learning Problem</span></a><span class="links"><span class="mat"><a href="w01/W01%20-%20The%20Learning%20Problem.pptx" download>Lecture Slides</a> <span class="n">(88)</span></span><span class="mat"><a href="w01/">Interactive Lab</a> <span class="n">(2 h 15 min)</span></span><span class="mat side"><a href="w01/#setup2">Setup session 2: changing code by prompt</a> <span class="n">(1 h)</span></span></span></li>
+        <li><a class="main" href="w02/"><span class="label">Week 2</span><span class="title">Linear vs. Nonlinear Models, Transformations and Complexity</span></a><span class="links"><span class="mat"><a href="w02/W02%20-%20Linear%20vs%20Nonlinear%20Models,%20Transformations%20and%20Complexity.pptx" download>Lecture Slides</a> <span class="n">(48)</span></span><span class="mat"><a href="w02/">Interactive Lab</a> <span class="n">(2 h 30 min)</span></span><span class="mat side"><a href="w02/#project">Course project: start, Parts 0 to 2</a></span></span></li>
+        <li><a class="main" href="w03/"><span class="label">Week 3</span><span class="title">Regression in Matrix Form and the One-Step Pseudoinverse Solution</span></a><span class="links"><span class="mat"><a href="w03/W03%20-%20Regression%20in%20Matrix%20Form%20and%20the%20One-Step%20Solution.pptx" download>Lecture Slides</a> <span class="n">(65)</span></span><span class="mat"><a href="w03/">Interactive Lab</a> <span class="n">(2 h 45 min)</span></span></span></li>
       </ul>
     </section>
   </div>
