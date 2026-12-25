@@ -2110,6 +2110,16 @@ const labs={};
   const plot=$('d-plot');const keys=['u1','u2','v1','v2','c'];
   const pr=(a,b)=>`(${tidy(a,4)}, ${tidy(b,4)})`;const par=v=>v<0?`(${tidy(v,4)})`:tidy(v,4);
   function write(){keys.forEach(k=>{$('d-'+k).value=S[k];});}
+  /* a label beside the tip of the arrow to (x, y), on the side away from a neighbouring arrow to (ox, oy), so that no arrow covers it;
+     side is the side to use when the two arrows lie on one line (1 = counterclockwise), along is how far past the tip, in pixels */
+  function tip(F,x,y,text,color,ox,oy,side,along){
+    const ax=F.X(0),ay=F.Y(0),bx=F.X(x),by=F.Y(y),len=Math.hypot(bx-ax,by-ay);if(len<3){F.label(x,y,text,color,7,9);return;}
+    const ux=(bx-ax)/len,uy=(by-ay)/len,cr=x*oy-y*ox,s=Math.abs(cr)>1e-9?-Math.sign(cr):side;
+    const g=F.ctx;g.save();g.fillStyle=color;g.font='600 11px "IBM Plex Sans",sans-serif';g.textAlign='left';g.textBaseline='middle';
+    /* past the tip; where that would leave the plot, behind the tip instead */
+    const w=g.measureText(text).width,at=a=>{const px=bx+a*ux+11*s*uy,py=by+a*uy-11*s*ux;return{py,left:px-bx>3?px:px-bx<-3?px-w:px-w/2};},
+      inside=q=>q.left>=F.L+2&&q.left+w<=F.L+F.pw-2&&q.py>=F.T+7&&q.py<=F.T+F.ph-7;let q=at(along);if(!inside(q))q=at(-14);const left=q.left,py=q.py;
+    g.fillText(text,clamp(left,F.L+2,Math.max(F.L+2,F.L+F.pw-2-w)),clamp(py,F.T+7,F.T+F.ph-7));g.restore();}
   function draw(){
     const {u1,u2,v1,v2,c}=S;const dot=u1*v1+u2*v2,lu=Math.hypot(u1,u2),lv=Math.hypot(v1,v2),dist=Math.hypot(u1-v1,u2-v2),cos=lu>0&&lv>0?clamp(dot/(lu*lv),-1,1):NaN,ang=Math.acos(cos)*180/Math.PI;
     $('d-u-v').textContent=pr(u1,u2);$('d-v-v').textContent=pr(v1,v2);$('d-c-v').textContent=tidy(c,2);
@@ -2117,10 +2127,12 @@ const labs={};
     if(!held){const m=Math.max(Math.abs(u1),Math.abs(u2),Math.abs(v1),Math.abs(v2),Math.abs(u1+v1),Math.abs(u2+v2),Math.abs(c*u1),Math.abs(c*u2));R=[6,9,13,17].find(r=>r>=m+0.5)||17;}
     const F=frame(plot,{xmin:-R,xmax:R,ymin:-R,ymax:R,equal:true,left:40,bottom:24});const t=F.th;FV=F;
     F.seg(-R,0,R,0,t.rule,1.5);F.seg(0,-R,0,R,t.rule,1.5);
-    if(layer('d-plot','sum')){F.seg(u1,u2,u1+v1,u2+v2,t.constc,1,[4,4]);F.seg(v1,v2,u1+v1,u2+v2,t.constc,1,[4,4]);F.arrow(0,0,u1+v1,u2+v2,t.constc,2.5);F.label(u1+v1,u2+v2,'u + v',t.constc);}
-    if(layer('d-plot','cu')){F.arrow(0,0,c*u1,c*u2,alpha(t.median,0.6),5);F.label(c*u1,c*u2,tidy(c,2)+'u',t.median,7,9);}
+    if(layer('d-plot','sum')){F.seg(u1,u2,u1+v1,u2+v2,t.constc,1,[4,4]);F.seg(v1,v2,u1+v1,u2+v2,t.constc,1,[4,4]);F.arrow(0,0,u1+v1,u2+v2,t.constc,2.5);tip(F,u1+v1,u2+v2,'u + v',t.constc,c*u1,c*u2,u1||u2?1:-1,8);}
+    if(layer('d-plot','cu')){F.arrow(0,0,c*u1,c*u2,alpha(t.median,0.6),5);
+      /* where cu ends near the tip of u, its label moves past both tips, clear of the label of u */
+      const gap=(c-1)*Math.hypot(F.X(u1)-F.X(0),F.Y(u2)-F.Y(0));tip(F,c*u1,c*u2,tidy(c,2)+'u',t.median,u1+v1,u2+v2,-1,c>0&&gap>-22&&gap<10?18-gap:8);}
     if(layer('d-plot','dist'))F.seg(u1,u2,v1,v2,t.mean,2,[5,4]);
-    if(layer('d-plot','uv')){F.arrow(0,0,u1,u2,t.fit,2.5);F.arrow(0,0,v1,v2,t.truth,2.5);F.label(u1,u2,'u',t.fit,-14,-9);F.label(v1,v2,'v',t.truth,8,9);}
+    if(layer('d-plot','uv')){F.arrow(0,0,u1,u2,t.fit,2.5);F.arrow(0,0,v1,v2,t.truth,2.5);tip(F,u1,u2,'u',t.fit,v1,v2,-1,2);tip(F,v1,v2,'v',t.truth,u1,u2,1,2);}
     F.dot(0,0,t.ink,3);
     $('d-u').textContent=pr(u1,u2);$('d-v').textContent=pr(v1,v2);$('d-sum').textContent=pr(u1+v1,u2+v2);$('d-cu').textContent=pr(c*u1,c*u2);$('d-cu-k').textContent=`${tidy(c,2)}u, the scalar multiple`;
     $('d-dot').textContent=fm(dot,4);$('d-lu').textContent=fm(lu,4);$('d-lv').textContent=fm(lv,4);$('d-dist').textContent=fm(dist,4);
