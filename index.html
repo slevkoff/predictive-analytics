@@ -37,7 +37,7 @@
      It fills the margin up to a largest size, shrinks with the window, and goes when the margin is too narrow. */
   .deco { position: absolute; z-index: 0; top: 50%; transform: translateY(-50%); pointer-events: none;
           width: min((100vw - 100%) / 2 - 44px, 390px); height: min(100%, 280px); }
-  .p6 .deco { height: min(100% + 14px, 280px); }   /* a one-week part: let its plots stand a little taller than the box */
+  .p0 .deco, .p6 .deco { height: min(100% + 14px, 280px); }   /* a one-week part: let its plots stand a little taller than the box */
   .deco.left { right: calc(100% + 26px); }
   .deco.right { left: calc(100% + 26px); }
   .deco img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -74,6 +74,8 @@
   <h1>Predictive Analytics <span class="sub">Foundations of Artificial Intelligence</span></h1>
   <p class="by">S. Levkoff, PhD, CAP&reg;</p>
   <div class="pw p0">
+    <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part0-left-dark.webp"><img src="images/part0-left-light.webp" alt=""></picture>
+    <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part0-right-dark.webp"><img src="images/part0-right-light.webp" alt=""></picture>
     <section class="part">
       <h2><span class="pn">Before Week 1</span>Mathematical Preliminaries</h2>
       <ul>
